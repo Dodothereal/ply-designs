@@ -1,0 +1,15 @@
+{
+  "name": "ply-designs-checks",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local tests for the published HTML files",
+  "scripts": {
+    "test": "node check.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
