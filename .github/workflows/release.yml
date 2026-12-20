@@ -1,0 +1,67 @@
+name: Release templates
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*/index.html'
+      - '*/preview.webp'
+      - '*/demo.mp4'
+      - 'CREDITS.md'
+      - '.github/catalog.json'
+      - '.github/check.cjs'
+      - '.github/package*.json'
+      - '.github/release.py'
+      - '.github/release-notes.md'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: release-templates
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Package every root template and both call app kits
+        run: python3 -B .github/release.py dist
+      - name: Check offline use and two-way calls in Chrome
+        run: |
+          npm ci --prefix .github --ignore-scripts --no-audit --no-fund
+          CHROME_BIN="$(command -v google-chrome)" node .github/check.cjs dist
+      - name: Publish the complete set as the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v1.0.$((GITHUB_RUN_NUMBER - 1))"
+          if gh release view "$tag" --json isDraft --jq '.isDraft' | grep -qx false; then
+            echo "Release $tag has already been published."
+            exit 0
+          fi
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" != "$GITHUB_SHA" ]]; then
+            git fetch --no-tags --depth=1 origin main
+            if ! git diff --quiet HEAD FETCH_HEAD -- '*/index.html' '*/demo.mp4' '*/preview.webp' CREDITS.md .github; then
+              echo "A newer build has superseded this commit."
+              exit 0
+            fi
+          fi
+          python3 -B .github/release.py --check dist
+          gh release create "$tag" --target "$GITHUB_SHA" --latest \
+            --title "Ply Designs · $tag" --notes-file .github/release-notes.md \
+            dist/*.html dist/*.zip dist/SHA256SUMS.txt
