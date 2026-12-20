@@ -1,0 +1,7 @@
+* text=auto eol=lf
+# Preserve exactly the bytes people get from Releases, including on Windows.
+*.html -text
+*.mp4 binary
+*.webp binary
+*.woff2 binary
+*.zip binary

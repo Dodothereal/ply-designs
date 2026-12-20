@@ -1,0 +1,58 @@
+[
+  {
+    "folder": "ply",
+    "name": "Ply",
+    "file": "Ply.html",
+    "title": "Workspaces and controls",
+    "blurb": "Explore 29 workspaces, 13 controls and 141 animated SVG icons. Open Inspect to take a working example with you.",
+    "cue": "Switch charts, follow a flow, then open Git and Photos.",
+    "alt": "A terrain chart of sample token usage with model and cache breakdowns."
+  },
+  {
+    "folder": "ply-keyboard",
+    "name": "Ply Keyboard",
+    "file": "Ply-Keyboard.html",
+    "title": "Keyboard stats",
+    "blurb": "See how often each key is used, how long it stays down and which combinations travel together.",
+    "cue": "Tilt the board into Relief, trace shortcuts and unfold the number pad.",
+    "alt": "A keyboard heatmap with a numeric keypad, per-key counts and a time-of-day graph."
+  },
+  {
+    "folder": "ply-mac",
+    "name": "Ply Mac",
+    "file": "Ply-Mac.html",
+    "title": "Mac keyboard stats",
+    "blurb": "Inspect key travel on a Mac-style keyboard. Replay the measured hold for one key or change the physical layout.",
+    "cue": "Select E, replay its switch and compare typing patterns.",
+    "alt": "A dark Mac-style keyboard with an activity graph and ranked keys."
+  },
+  {
+    "folder": "spris",
+    "name": "Spris",
+    "file": "Spris.html",
+    "title": "Streaming and playback",
+    "blurb": "Browse a film library, manage downloads and move between the full player and a floating player. Scenes stay hidden until requested.",
+    "cue": "Switch features, search for Sintel and save it to My List.",
+    "alt": "Spris showing Charge above a row of film covers."
+  },
+  {
+    "folder": "tandem",
+    "name": "Tandem",
+    "file": "Tandem.html",
+    "kit": "Tandem-app.zip",
+    "title": "Calls with a floating dock",
+    "blurb": "Keep both cameras and both screens in view. The floating dock puts call controls below the conversation.",
+    "cue": "Focus a camera, turn off video and open messages.",
+    "alt": "Two preview cameras above two shared screens with a floating call dock."
+  },
+  {
+    "folder": "tandem-ply",
+    "name": "Tandem Ply",
+    "file": "Tandem-Ply.html",
+    "kit": "Tandem-Ply-app.zip",
+    "title": "Calls with a side rail",
+    "blurb": "Compare two shared screens with a draggable divider. The controls move from a side rail to the bottom on a phone.",
+    "cue": "Switch layouts, drag the comparison divider and search for a command.",
+    "alt": "Comparing two shared screens alongside a pair of camera previews."
+  }
+]
