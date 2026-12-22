@@ -49,7 +49,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="v1.0.$((GITHUB_RUN_NUMBER - 1))"
+          tag="v2.0.$((GITHUB_RUN_NUMBER - 2))"
           if gh release view "$tag" --json isDraft --jq '.isDraft' | grep -qx false; then
             echo "Release $tag has already been published."
             exit 0

@@ -1,5 +1,7 @@
 # Ply Mac
 
+**Ply 2.0** · The newest iteration of Ply.
+
 [Download HTML](https://github.com/Dodothereal/ply-designs/releases/latest/download/Ply-Mac.html) · [Watch the recording](https://cdn.jsdelivr.net/gh/Dodothereal/ply-designs@main/ply-mac/demo.mp4) · [Source](index.html)
 
 [![A dark Mac-style keyboard with an activity graph and ranked keys.](preview.webp)](https://cdn.jsdelivr.net/gh/Dodothereal/ply-designs@main/ply-mac/demo.mp4)

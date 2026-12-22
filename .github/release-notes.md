@@ -1,3 +1,7 @@
+## Ply 2.0
+
+**Ply Mac** is the newest iteration of Ply and the lead design for 2.0. Ply and Ply Keyboard remain available as earlier editions. The template files are unchanged from v1.0.0.
+
 ## Get the templates
 
 Download **Ply-Designs.zip** for the six standalone HTML files and their credits. You can also download just one HTML file and open it in your browser. No build or account is required.

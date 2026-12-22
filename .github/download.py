@@ -16,11 +16,11 @@ from release import BUNDLE, CHECKS, ITEMS, run
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("tag", help="Release tag, e.g. v1.0.0")
+    parser.add_argument("tag", help="Release tag, e.g. v2.0.0")
     parser.add_argument("folder", type=Path, help="New local directory")
     args = parser.parse_args()
     if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", args.tag):
-        parser.error("Expected a release tag in the form v1.0.0")
+        parser.error("Expected a release tag in the form v2.0.0")
     url = "https://github.com/Dodothereal/ply-designs/releases/download/" + args.tag
     dest = args.folder.resolve()
     dest.mkdir(parents=True, exist_ok=False)

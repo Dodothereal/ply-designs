@@ -29,7 +29,7 @@ The [release workflow](.github/workflows/release.yml) runs on changes to a templ
 To verify a public release, start from its tagged checkout. Use its tag and a fresh missing directory, then run the browser checks against the downloaded files.
 
 ```sh
-python3 -B .github/download.py v1.0.0 release-files
+python3 -B .github/download.py v2.0.0 release-files
 npm ci --prefix .github --ignore-scripts --no-audit --no-fund
 BROWSER_CHANNEL=chrome node .github/check.cjs release-files
 ```
