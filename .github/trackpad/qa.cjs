@@ -40,15 +40,25 @@ async function exportFile(p, name) {
   await press(p, 'export')
   return getDownload(p, menu(p, name))
 }
-async function checkLayout(p, width, height) {
+async function checkLayout(p, width, height, model = 'macbook') {
   await p.setViewportSize({ width, height })
   await p.evaluate(
     () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
   )
   const rect = await pad(p).boundingBox()
+  assert.equal(await act(p, 'model', model).getAttribute('aria-pressed'), 'true')
+  const ratio = model === 'macbook' ? 1.6 : 160 / 114.9
   assert.ok(
-    rect && rect.width > 245 && Math.abs(rect.width / rect.height - 160 / 114.9) < 0.01,
-    `Glass geometry at ${width}`
+    rect && rect.width > 245 && Math.abs(rect.width / rect.height - ratio) < 0.01,
+    `Glass geometry for ${model} at ${width}`
+  )
+  const frame = await p.locator('.tp-instrument').boundingBox()
+  assert.ok(
+    rect.x >= frame.x - 0.1 &&
+      rect.y >= frame.y - 0.1 &&
+      rect.x + rect.width <= frame.x + frame.width + 0.1 &&
+      rect.y + rect.height <= frame.y + frame.height + 0.1,
+    'All glass is reachable'
   )
   const overflows = await host(p).evaluate(el =>
     [
@@ -90,7 +100,20 @@ async function explore(p, url) {
     counts,
     [...counts].sort((a, b) => b - a)
   )
+  assert.equal(await act(p, 'breakdown').innerText(), 'Touch balance')
+  const boxBefore = await pad(p).boundingBox()
+  await press(p, 'model', 'magic')
+  await checkLayout(p, 1440, 900, 'magic')
+  assert.ok((await pad(p).boundingBox()).width > boxBefore.width)
+  assert.equal(await total(p), n)
+  await act(p, 'model', 'magic').press('Home')
+  await checkLayout(p, 1440, 900)
+  await press(p, 'device')
+  await menu(p, 'Density contours').click()
+  await press(p, 'device')
+  await menu(p, 'Density contours').click()
   await press(p, 'view', 'clicks')
+  assert.equal(await act(p, 'breakdown').innerText(), 'Click types')
   assert.equal(await total(p), clicks)
   assert.equal(
     (await summary(p)).reduce((a, b) => a + b),
@@ -98,6 +121,11 @@ async function explore(p, url) {
   )
   await p.keyboard.press('3')
   assert.equal(await total(p), swipes)
+  assert.equal(await act(p, 'breakdown').innerText(), 'Swipe direction')
+  await press(p, 'next-breakdown')
+  assert.equal(await act(p, 'breakdown').innerText(), 'Touch balance')
+  await press(p, 'prev-breakdown')
+  assert.equal(await act(p, 'breakdown').innerText(), 'Swipe direction')
   await p.keyboard.press('1')
   await pad(p).hover()
   assert.match(await p.locator('.tp-reading').innerText(), /within 5 mm/)
@@ -163,6 +191,8 @@ async function record(p) {
   await p.mouse.move(...at(0.65, 0.5))
   await p.mouse.wheel(75, 0)
   await waitTotal(p, 4)
+  await press(p, 'model', 'magic')
+  assert.equal(await total(p), 4)
   await press(p, 'pause')
   await p.mouse.click(...at(0.5, 0.5))
   assert.equal(await total(p), 4)
@@ -186,6 +216,8 @@ async function record(p) {
   await p.reload()
   await pad(p).waitFor()
   assert.equal(await context(p).innerText(), 'Sample data')
+  assert.equal(await act(p, 'model', 'magic').getAttribute('aria-pressed'), 'true')
+  await press(p, 'model', 'macbook')
   await context(p).click()
   await menu(p, 'My gestures').click()
   assert.equal(await total(p), 4)
@@ -235,6 +267,33 @@ async function exchange(p) {
   await waitTotal(p, 3)
   assert.equal(await context(p).innerText(), 'Mac recording')
   assert.deepEqual(await summary(p), [2, 1])
+  // The swipe begins in Top center but also passes through the center.
+  // Local counts follow the path. The ranking counts just its start.
+  await pad(p).hover()
+  assert.equal(await p.locator('.tp-probe-main span').textContent(), '1 gesture within 5 mm')
+  assert.deepEqual(await p.locator('.tp-probe-parts span').allTextContents(), ['0 clicks', '1 swipe'])
+  assert.equal(await p.locator('.tp-line.tp-hover').getAttribute('data-keyed'), '4')
+  await press(p, 'view', 'clicks')
+  const box = await pad(p).boundingBox()
+  await pad(p).hover({ position: { x: box.width * 0.75, y: box.height * 0.28 } })
+  assert.deepEqual(await p.locator('.tp-probe-parts span').allTextContents(), ['0 primary', '1 secondary'])
+  await press(p, 'view', 'map')
+  assert.equal(await p.locator('.tp-line.tp-hover').count(), 0)
+  assert.deepEqual(await p.locator('.tp-half strong').allTextContents(), ['33.3%', '66.7%'])
+  await p.locator('.tp-half[data-side=left]').click()
+  await waitTotal(p, 1)
+  assert.deepEqual(await summary(p), [1, 0])
+  await press(p, 'model', 'magic')
+  assert.equal(await act(p, 'clear-zone').textContent(), 'Left half')
+  assert.deepEqual(await summary(p), [1, 0])
+  await p.locator('.tp-half[data-side=right]').click()
+  await waitTotal(p, 2)
+  assert.deepEqual(await summary(p), [1, 1])
+  const selected = JSON.parse((await exportFile(p, 'Gesture data')).bytes)
+  assert.deepEqual(selected.events, native.events.slice(1))
+  await press(p, 'clear-zone')
+  await press(p, 'breakdown')
+  await menu(p, 'Swipe direction').click()
   assert.equal(await p.locator('.tp-stat').filter({ hasText: 'Down' }).locator('strong').innerText(), '100%')
   for (const z of [0, 1, 2])
     assert.equal(await p.locator(`.tp-line[data-keyed="${z}"] .num`).first().textContent(), '1')
@@ -249,10 +308,22 @@ async function exchange(p) {
   const csv = (await exportFile(p, 'Gesture list')).bytes.toString()
   assert.match(csv, /Top center,Down,mac/)
   assert.equal(csv.split('\r\n').length, 4)
-  const img = (await exportFile(p, 'Heatmap image')).bytes
-  assert.equal(img.toString('ascii', 1, 4), 'PNG')
-  assert.equal(img.readUInt32BE(16), 2400)
-  assert.equal(img.readUInt32BE(20), 1724)
+  for (const [model, glass, framed] of [
+    ['macbook', 1500, 1013],
+    ['magic', 1724, 1774],
+  ]) {
+    await press(p, 'model', model)
+    for (const [label, h] of [
+      ['Heatmap image', glass],
+      ['Device image', framed],
+    ]) {
+      const img = (await exportFile(p, label)).bytes
+      assert.equal(img.toString('ascii', 1, 4), 'PNG')
+      assert.equal(img.readUInt32BE(16), 2400)
+      assert.equal(img.readUInt32BE(20), h)
+    }
+  }
+  await press(p, 'model', 'macbook')
   await press(p, 'options')
   await menu(p, 'Record on a Mac').click()
   const swift = await getDownload(p, p.getByRole('button', { name: 'Save Swift file' }))
@@ -286,11 +357,35 @@ async function mobile(p, url) {
   await p.goto(url + '#trackpad')
   await pad(p).waitFor()
   await checkLayout(p, 390, 844)
+  await act(p, 'model', 'magic').tap()
+  await checkLayout(p, 390, 844, 'magic')
+  await act(p, 'model', 'macbook').tap()
+  await checkLayout(p, 390, 844)
   await rail(p, 'keyboard').tap()
   await p.locator('.kd-device:visible').waitFor()
   await rail(p, 'trackpad').tap()
   await pad(p).tap()
   await act(p, 'clear-zone').waitFor()
+  await act(p, 'clear-zone').tap()
+  const glass = await pad(p).boundingBox()
+  const point = {
+    clientX: glass.x + glass.width * 0.5,
+    clientY: glass.y + glass.height * 0.5,
+    pointerId: 22,
+    pointerType: 'touch',
+    isPrimary: true,
+    button: 0,
+  }
+  await pad(p).dispatchEvent('pointerdown', point)
+  await p.locator('.tp-reading').waitFor()
+  assert.equal(await p.locator('.tp-reading b').textContent(), 'Center')
+  await pad(p).dispatchEvent('pointermove', { ...point, clientX: glass.x + glass.width * 0.78 })
+  assert.equal(await p.locator('.tp-reading b').textContent(), 'Middle right')
+  await pad(p).dispatchEvent('pointerup', point)
+  await pad(p).dispatchEvent('click', { ...point, detail: 1 })
+  assert.equal(await p.locator('.tp-reading').isVisible(), false)
+  assert.equal(await act(p, 'clear-zone').isVisible(), false, 'Touch inspection must not select a zone')
+  await pad(p).tap()
   await act(p, 'clear-zone').tap()
   await act(p, 'start').tap()
   await pad(p).tap()
@@ -315,6 +410,9 @@ async function mobile(p, url) {
   }
   await act(p, 'finish').tap()
   await checkLayout(p, 320, 640)
+  await act(p, 'model', 'magic').tap()
+  await checkLayout(p, 320, 640, 'magic')
+  await act(p, 'model', 'macbook').tap()
   await checkLayout(p, 768, 1024)
   console.log('Trackpad Stats mobile navigation, touch input and small screens passed')
 }
@@ -323,6 +421,14 @@ async function motion(p, url) {
   await p.goto(url)
   await pad(p).waitFor()
   const n = await total(p)
+  for (const name of ['magic', 'macbook', 'magic', 'macbook'])
+    await act(p, 'model', name).evaluate(b => b.click())
+  await p.waitForFunction(
+    () =>
+      document.querySelectorAll('.tp-deck').length === 1 &&
+      document.querySelector('.tp-pad').getAnimations().length === 0
+  )
+  await checkLayout(p, 1440, 900)
   for (const key of ['3', '2', '1', '2', '1']) await p.keyboard.press(key)
   await p.locator('.tp-transition').waitFor({ state: 'hidden' })
   assert.equal(await total(p), n)

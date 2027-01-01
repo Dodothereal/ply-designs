@@ -6,7 +6,7 @@ The recordings and screenshots show the templates running with their bundled exa
 
 ### Trackpad Stats
 
-The glass, housing, sensor field, gesture paths and direction chart are drawn in code. The proportions follow the 160 × 114.9 mm [Magic Trackpad](https://www.apple.com/shop/product/mxka3am/a/magic-trackpad-usb%E2%80%91c-black-multi-touch-surface). The optional Mac recorder uses [AppKit touch coordinates](https://developer.apple.com/documentation/appkit/nstouch/normalizedposition). The bundled examples, screenshots and walkthrough use generated data and scripted gestures.
+The two devices and the gesture displays are drawn in code. The MacBook reuses the key engravings from Keyboard Stats. The [MacBook Pro input layout](https://www.notebookcheck.net/Apple-MacBook-Pro-16-2023-M3-Max-Review-M3-Max-challenges-HX-CPUs-from-AMD-Intel.766414.0.html) informed the palm rest and speaker grilles. The standalone model follows the proportions of the 160 × 114.9 mm [Magic Trackpad](https://www.apple.com/shop/product/mxka3am/a/magic-trackpad-usb%E2%80%91c-black-multi-touch-surface). The optional Mac recorder uses [AppKit touch coordinates](https://developer.apple.com/documentation/appkit/nstouch/normalizedposition). The bundled examples, screenshots and walkthrough use generated data and scripted gestures.
 
 ### Integrated AULA F99 Pro model
 

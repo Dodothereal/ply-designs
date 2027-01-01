@@ -1,6 +1,7 @@
 """Install the Trackpad Stats workspace into the offline Ply Mac document."""
 
 import json
+import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -8,6 +9,24 @@ HERE = Path(__file__).resolve().parent
 
 def read(name):
     return (HERE / name).read_text(encoding="utf-8").rstrip()
+
+
+def deck_legends(source):
+    """Reuse just the required Mac key engravings, including in an Inspect export."""
+    script = source.split('<script data-part="keyboard">', 1)[1].split("</script>", 1)[0]
+    art = script.split("const macArt = {", 1)[1].split("    }", 1)[0]
+    symbols = dict(re.findall(r"^      (Fn|Ctrl|Cmd|Opt): '([^']+)'", art, re.M))
+    alphabet = script.split("const engravings = {", 1)[1].split("const fnArt = {", 1)[0]
+    letters = {
+        key: [float(width), path]
+        for key, width, path in re.findall(
+            r"^      ([a-z]): \[\s*([\d.]+),\s*'([^']+)'", alphabet, re.M
+        )
+    }
+    used = set("fncontroloptioncommand")
+    if len(symbols) != 4 or not used.issubset(letters):
+        raise ValueError("Missing Mac palm rest legends")
+    return json.dumps({**symbols, **{c: letters[c] for c in sorted(used)}})
 
 
 def trackpad_edition(source):
@@ -52,11 +71,14 @@ def install(source):
     chrome = chrome.replace(".keyboard", ".trackpad").replace("kd-", "tp-")
     css = chrome + read("trackpad.css")
     script = read("workspace.js")
-    for section in ("data", "glass", "surface", "charts", "session"):
+    for section in ("data", "deck", "glass", "surface", "charts", "session"):
         token = f"    // include {section}"
         if script.count(token) != 1:
             raise ValueError(f"Missing workspace section: {section}")
         script = script.replace(token, read(section + ".js"))
+    if script.count("'__DECK_LEGENDS__'") != 1:
+        raise ValueError("Missing Mac deck legend placeholder")
+    script = script.replace("'__DECK_LEGENDS__'", deck_legends(source))
     recorder = (HERE.parent.parent / "ply-mac" / "TrackpadRecorder.swift").read_text(encoding="utf-8")
     if script.count("'__MAC_RECORDER__'") != 1:
         raise ValueError("Missing Mac recorder download")

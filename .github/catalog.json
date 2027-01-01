@@ -31,9 +31,9 @@
     "name": "Ply Trackpad",
     "file": "Ply-Trackpad.html",
     "title": "Trackpad stats",
-    "blurb": "See where clicks land and follow swipe paths across a Magic Trackpad.",
-    "cue": "Inspect a spot, compare clicks and swipes, then select a zone or replay the latest gestures.",
-    "alt": "A dark glass trackpad with a silver heatmap, click marks, swipe arrows and a direction chart."
+    "blurb": "Map clicks and swipes on a MacBook or a Magic Trackpad.",
+    "cue": "Inspect a spot, switch trackpads and select a half to replay gestures that started there.",
+    "alt": "A MacBook palm rest with a click and swipe heatmap, ranked zones and touch balance."
   },
   {
     "folder": "spris",

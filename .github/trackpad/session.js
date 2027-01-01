@@ -59,7 +59,9 @@
       if (!local || local.origin !== 'surface') return []
       try {
         const cutoff = dayAt(currentDay(), -364)
-        return parseData(local).filter(e => e.t >= cutoff).slice(-2000)
+        return parseData(local)
+          .filter(e => e.t >= cutoff)
+          .slice(-2000)
       } catch {
         return []
       }
@@ -110,6 +112,7 @@
       zone = brush = null
       source = k
       mode = 'map'
+      lens = null
       chart = 'time'
       updateSource()
       setRange(k === 'sample' ? '7' : 'all')
@@ -215,9 +218,11 @@
         [
           `${countFmt(selected.length)} gestures in view`,
           rowItem('photo', 'Heatmap image', () => {
-            const c = layer(2400, 1724)
-            paintPad(c.getContext('2d'), 2400, 1724, contactField(selected), selected)
-            c.toBlob(file => file && saveBlob(file, basename + '.png'))
+            exportImage(selected, false).toBlob(file => file && saveBlob(file, basename + '.png'))
+          }),
+          rowItem('trackpad', 'Device image', () => {
+            const name = basename + '-' + profile.name.replace(' ', '-') + '.png'
+            exportImage(selected, true).toBlob(file => file && saveBlob(file, name))
           }),
           rowItem(
             'jsonview',
@@ -285,6 +290,7 @@
       session = { since: performance.now(), elapsed: 0, paused: false, previous: source }
       sources.session = []
       mode = 'map'
+      lens = null
       chart = 'time'
       source = 'session'
       span = 'all'
@@ -324,6 +330,7 @@
       toast(n ? `${countFmt(n)} ${n === 1 ? 'gesture' : 'gestures'} · Session ended` : 'No gestures recorded')
     }
     function suspend() {
+      cancelTouch()
       if (recording()) togglePause()
       stopReplay()
       inspectPad(null)
@@ -371,8 +378,29 @@
       feedback(p)
       if (sources.session.length >= 10000) endSession()
     }
+    // A quick tap still selects its zone. Wait for a deliberate hold before
+    // inspecting a spot so touching the glass to scroll stays effortless.
+    let touchProbe = null,
+      suppressTap = false
+    function cancelTouch() {
+      if (!touchProbe) return
+      clearTimeout(touchProbe.timer)
+      touchProbe = null
+      if (suppressTap && probe) inspectPad(null)
+    }
     function pointerDown(e) {
       if (!e.isPrimary || (e.button !== 0 && e.button !== 2)) return
+      cancelTouch()
+      suppressTap = false
+      if (e.pointerType === 'touch' && !session && !replay) {
+        const point = position(e)
+        const timer = setTimeout(() => {
+          suppressTap = true
+          inspectPad(point)
+        }, 330)
+        touchProbe = { id: e.pointerId, x: e.clientX, y: e.clientY, timer }
+        return
+      }
       if (!recording()) return
       finishWheel()
       if (!recording()) return
@@ -395,6 +423,7 @@
       contact.points.push(point)
     }
     function pointerUp(e) {
+      if (touchProbe?.id === e.pointerId) return cancelTouch()
       if (!contact || contact.id !== e.pointerId || !recording()) return
       extend(position(e))
       const ended = contact
@@ -425,6 +454,7 @@
     pad.onpointerdown = pointerDown
     pad.onpointerup = pointerUp
     pad.onlostpointercapture = pad.onpointercancel = e => {
+      if (touchProbe?.id === e.pointerId) cancelTouch()
       if (contact?.id === e.pointerId) {
         contact = null
         updateHeader(false)
@@ -433,6 +463,11 @@
     }
     pad.onpointermove = e => {
       if (!e.isPrimary) return
+      if (touchProbe?.id === e.pointerId) {
+        if (suppressTap) inspectPad(position(e))
+        else if (Math.hypot(e.clientX - touchProbe.x, e.clientY - touchProbe.y) > 8) cancelTouch()
+        return
+      }
       if (contact?.id === e.pointerId) {
         extend(position(e))
         drawOverlay()
@@ -440,12 +475,12 @@
     }
     pad.addEventListener('wheel', wheel, { passive: false })
     pad.oncontextmenu = e => {
-      if (session) e.preventDefault()
+      if (session || touchProbe || suppressTap) e.preventDefault()
     }
     pad.onpointerleave = pad.onblur = () => inspectPad(null)
     pad.onkeydown = padKey
     pad.onclick = e => {
-      if (session || !e.detail) return
+      if (session || !e.detail || suppressTap) return
       if (replay) return stopReplay()
       selectZone(zoneOf(position(e)))
     }

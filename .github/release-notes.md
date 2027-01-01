@@ -1,6 +1,10 @@
 ## Ply 2.0
 
-**[Ply Trackpad](https://ply-designs.dodothereal.chatgpt.site/ply-trackpad/)** maps clicks and swipe paths on a Magic Trackpad. Explore a zone, drag across the activity chart or replay the last gestures. Start a session to record on the drawn pad. For physical contact positions, [use the optional Mac recorder](https://github.com/Dodothereal/ply-designs/tree/main/ply-trackpad#record-physical-positions-on-a-mac) and open its JSON file.
+**[Ply Trackpad](https://ply-designs.dodothereal.chatgpt.site/ply-trackpad/)** now opens on a MacBook palm rest. The switch below the glass moves the same heatmap to a Magic Trackpad. Dots show where clicks cluster and short lines follow your swipes.
+
+Hover or touch and hold to inspect a spot. Select a half in **Touch balance**, filter the timeline and replay those gestures. Export just the glass or the full device as a PNG.
+
+**Start session** records gestures on the illustrated pad. For physical contact positions, [use the optional Mac recorder](https://github.com/Dodothereal/ply-designs/tree/main/ply-trackpad#record-physical-positions-on-a-mac) and open its JSON file.
 
 **Ply Mac** and **Ply Trackpad** include both workspaces. Use the keyboard and trackpad icons to switch between them. The **Mac / AULA F99 Pro** switch remains below the keyboard.
 
@@ -13,7 +17,7 @@ Download **Ply-Designs.zip** for the seven standalone HTML files and their credi
 | **Ply.html** | Workspaces, charts, controls and animated SVG icons |
 | **Ply-Keyboard.html** | Keyboard activity, shortcuts, key holds and layout changes |
 | **Ply-Mac.html** | Mac and AULA F99 Pro models, keyboard layouts and individual key travel |
-| **Ply-Trackpad.html** | Gesture heatmap, primary and secondary clicks, swipe direction and replay |
+| **Ply-Trackpad.html** | MacBook and Magic Trackpad heatmaps, touch balance and replay |
 | **Spris.html** | Streaming, playback, downloads and a spoiler-safe scene picker |
 | **Tandem.html** | Two-person calls with a floating dock |
 | **Tandem-Ply.html** | Two-person calls with a side rail and a screen comparison view |

@@ -10,9 +10,9 @@ Pick a key to see its count and hold time, then replay the switch travel. Compar
 
 ## Trackpad Stats
 
-Select the trackpad icon beside Keyboard Stats or [open Trackpad Stats directly](https://ply-designs.dodothereal.chatgpt.site/ply-mac/#trackpad). Switch between the heatmap, click marks and swipe paths. Pick a zone or drag across the activity chart, then replay the selection.
+Select the trackpad icon beside Keyboard Stats or [open Trackpad Stats directly](https://ply-designs.dodothereal.chatgpt.site/ply-mac/#trackpad). Use the switch below the glass to view the same clicks and swipes on a MacBook or a Magic Trackpad. Hover or touch and hold to inspect a spot. Select a zone or a half, drag across the activity chart and replay the selection.
 
-[![Trackpad Stats with a silver heatmap, gesture paths and direction compass](../ply-trackpad/preview.webp)](https://ply-designs.dodothereal.chatgpt.site/?watch=ply-trackpad)
+[![Trackpad Stats with a MacBook heatmap, ranked zones and touch balance](../ply-trackpad/preview.webp)](https://ply-designs.dodothereal.chatgpt.site/?watch=ply-trackpad)
 
 **Start session** records interactions on the illustrated pad. To map physical touch positions, follow the [Mac recorder instructions](../ply-trackpad/#record-physical-positions-on-a-mac). [Ply Trackpad](../ply-trackpad/) contains the same workspaces and opens on the trackpad.
 

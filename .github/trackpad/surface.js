@@ -25,6 +25,7 @@
       transition.width = transition.height = 0
     }
     function drawSurface(animate = false) {
+      fitDevice()
       const dissolve = animate && !still && !session && surface.clientWidth && surface.animate
       if (dissolve) {
         if (fade) {
@@ -56,48 +57,49 @@
     }
     function position(event) {
       const rect = pad.getBoundingClientRect(),
-        b = rect.width * inset
+        b = rect.width * profile.inset
       return [
         clamp((event.clientX - rect.x - b) / (rect.width - 2 * b)),
         clamp((event.clientY - rect.y - b) / (rect.height - 2 * b)),
       ]
     }
     function focusZone(ctx, w, h, z) {
-      const x = ((z % 3) * w) / 3,
-        y = (Math.floor(z / 3) * h) / 3
-      ctx.fillStyle = '#09090996'
+      const half = typeof z === 'string'
+      const width = half ? w / 2 : w / 3,
+        height = half ? h : h / 3
+      const x = half ? (z === 'left' ? 0 : width) : (z % 3) * width
+      const y = half ? 0 : Math.floor(z / 3) * height
+      const edge = Math.max(0, (w * (profile.corner - profile.inset)) / (1 - 2 * profile.inset) - 1.5)
+      const inner = Math.max(4, w * 0.016)
+      const corners = [
+        x === 0 && y === 0 ? edge : inner,
+        x + width >= w - 0.01 && y === 0 ? edge : inner,
+        x + width >= w - 0.01 && y + height >= h - 0.01 ? edge : inner,
+        x === 0 && y + height >= h - 0.01 ? edge : inner,
+      ]
+      ctx.fillStyle = '#090909ad'
       ctx.beginPath()
       ctx.rect(0, 0, w, h)
-      ctx.rect(x, y, w / 3, h / 3)
+      ctx.roundRect(x + 1.5, y + 1.5, width - 3, height - 3, corners)
       ctx.fill('evenodd')
-      ctx.lineWidth = 1
-      ctx.strokeStyle = '#ffffff6b'
-      ctx.strokeRect(x + 0.5, y + 0.5, w / 3 - 1, h / 3 - 1)
-      ctx.strokeStyle = '#f0f0f0'
-      ctx.lineWidth = 1.65
-      for (let i = 0; i < 4; i++) {
-        const a = i % 2 ? -1 : 1,
-          b = i < 2 ? 1 : -1
-        const u = x + (a < 0 ? w / 3 - 1 : 1),
-          v = y + (b < 0 ? h / 3 - 1 : 1)
-        ctx.beginPath()
-        ctx.moveTo(u + 10 * a, v)
-        ctx.lineTo(u, v)
-        ctx.lineTo(u, v + 10 * b)
-        ctx.stroke()
-      }
+      ctx.lineWidth = 1.1
+      ctx.strokeStyle = '#fffd'
+      ctx.beginPath()
+      ctx.roundRect(x + 1.5, y + 1.5, width - 3, height - 3, corners)
+      ctx.stroke()
     }
     function drawOverlay() {
       const dims = sizeCanvas(overlay)
       if (!dims) return
       const [ctx, width, height] = dims
-      const b = width * inset,
+      const b = width * profile.inset,
         w = width - 2 * b,
         h = height - 2 * b
       ctx.save()
       glass(ctx, width, height)
+      ctx.clip()
       ctx.translate(b, b)
-      if (grid || zone != null || previewZone != null) {
+      if (grid || typeof (previewZone ?? zone) === 'number') {
         ctx.setLineDash([2, 4])
         ctx.strokeStyle = '#ffffff69'
         ctx.lineWidth = 1
@@ -158,21 +160,54 @@
       }
       ctx.restore()
     }
-    function inspectPad(point) {
+    function markProbe(point) {
+      if (probe) zoneButtons[zoneOf(probe)].classList.remove('tp-hover')
       probe = point
+      if (probe) zoneButtons[zoneOf(probe)].classList.add('tp-hover')
+    }
+    function inspectPad(point) {
+      markProbe(point)
       if (point && !recording() && !replay) {
         const [x, y] = point
-        const n = heat.counts[Math.round(x * (cols - 1)) + Math.round(y * (rows - 1)) * cols]
+        const k = cellAt(point)
+        const n = heat.counts[k]
         const region = zoneOf(point)
-        const value = `${countFmt(n)} ${n === 1 ? 'gesture' : 'gestures'}`
-        set(reading, `<b>${zones[region]}</b><span>${value} within 5 mm</span>`)
+        const kind = mode === 'map' ? 'gesture' : mode === 'clicks' ? 'click' : 'swipe'
+        const value = `${countFmt(n)} ${kind}${n === 1 ? '' : 's'} within 5 mm`
+        const detail = $('.tp-probe-parts', reading)
+        $('b', reading).textContent = zones[region]
+        $('.tp-probe-main span', reading).textContent = value
+        detail.hidden = !n || mode === 'swipes'
+        if (!detail.hidden) {
+          const rhs = mode === 'map' ? heat.swipes[k] : heat.secondaries[k]
+          detail.firstChild.textContent =
+            mode === 'map'
+              ? `${countFmt(n - rhs)} ${n - rhs === 1 ? 'click' : 'clicks'}`
+              : `${countFmt(n - rhs)} primary`
+          detail.lastChild.textContent =
+            mode === 'map'
+              ? `${countFmt(rhs)} ${rhs === 1 ? 'swipe' : 'swipes'}`
+              : `${countFmt(rhs)} secondary`
+        }
         reading.hidden = false
-        const x0 = pad.offsetLeft + x * pad.offsetWidth,
-          y0 = pad.offsetTop + y * pad.offsetHeight
-        reading.style.left =
-          clamp(x0 - reading.offsetWidth / 2, 0, instrument.clientWidth - reading.offsetWidth) + 'px'
-        reading.style.top = (y0 < reading.offsetHeight + 24 ? y0 + 18 : y0 - reading.offsetHeight - 18) + 'px'
-        if (document.activeElement === pad) announce(zones[region] + ', ' + value + ' within 5 millimeters')
+        const rect = pad.getBoundingClientRect(),
+          frame = instrument.getBoundingClientRect()
+        const b = rect.width * profile.inset
+        const x0 = rect.left - frame.left + b + x * (rect.width - 2 * b)
+        const y0 = rect.top - frame.top + b + y * (rect.height - 2 * b)
+        const gap = Math.max(16, (rect.width * 5) / WIDTH + 6)
+        reading.style.left = clamp(x0 - reading.offsetWidth / 2, 0, frame.width - reading.offsetWidth) + 'px'
+        reading.style.top =
+          (y0 < reading.offsetHeight + gap ? y0 + gap : y0 - reading.offsetHeight - gap) + 'px'
+        if (document.activeElement === pad)
+          announce(
+            zones[region] +
+              ', ' +
+              value +
+              (detail.hidden
+                ? ''
+                : ', ' + detail.firstChild.textContent + ', ' + detail.lastChild.textContent)
+          )
       } else reading.hidden = true
       drawOverlay()
     }
@@ -181,11 +216,13 @@
       zone = zone === id ? null : id
       previewZone = null
       refresh(true, true)
-      announce((zone == null ? 'All zones' : zones[zone]) + ', ' + countFmt(facts.detail.total) + ' gestures')
+      announce(
+        (zone == null ? 'All zones' : zoneName(zone)) + ', ' + countFmt(facts.detail.total) + ' gestures'
+      )
     }
     function padKey(e) {
       if (session || e.altKey || e.ctrlKey || e.metaKey) return
-      const z = probe ? zoneOf(probe) : (zone ?? 4)
+      const z = probe ? zoneOf(probe) : typeof zone === 'number' ? zone : 4
       let x = z % 3,
         y = Math.floor(z / 3)
       switch (e.key) {
@@ -232,6 +269,7 @@
       if (replay) return stopReplay()
       const events = facts.detail.events
       if (session || !events.length) return
+      cancelTouch()
       inspectPad(null)
       const recent = events.slice(-12)
       let index = 0,

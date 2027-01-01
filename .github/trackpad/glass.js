@@ -1,15 +1,21 @@
     // A sensor cell represents about 1.43 mm in both directions. Count a
     // stroke once per cell, even if it doubles back or reports 120 samples/s.
     const cols = 112,
-      rows = 80,
       radius = 3.5
-    const luma = q => 31 + 53 * Math.pow(Math.pow(clamp(q), 0.53), 1.31)
+    const luma = q => 33 + 145 * Math.pow(clamp(q), 0.66)
     function contactField(events) {
+      const { rows } = profile
       const counts = new Uint32Array(cols * rows),
-        seen = new Uint32Array(counts.length)
+        seen = new Uint32Array(counts.length),
+        secondaries = new Uint32Array(counts.length),
+        axisX = new Float32Array(counts.length),
+        axisY = new Float32Array(counts.length),
+        paths = new Float32Array(counts.length)
       let peak = 0,
-        id = 0
-      function stamp(x, y) {
+        id = 0,
+        secondary = false,
+        stroke = false
+      function stamp(x, y, a = 0, b = 0) {
         const yMax = Math.min(rows - 1, Math.floor(y + radius))
         for (let j = Math.max(0, Math.ceil(y - radius)); j <= yMax; j++) {
           const half = Math.sqrt(Math.max(0, radius * radius - (j - y) ** 2))
@@ -19,50 +25,87 @@
             if (seen[k] === id) continue
             seen[k] = id
             peak = Math.max(peak, ++counts[k])
+            if (secondary) secondaries[k]++
+            if (stroke) {
+              axisX[k] += a
+              axisY[k] += b
+              paths[k]++
+            }
           }
         }
       }
       for (const e of events) {
         id++
+        secondary = e.k === 'secondary'
+        stroke = swiped(e)
         let x = e.p[0][0] * (cols - 1),
           y = e.p[0][1] * (rows - 1)
-        stamp(x, y)
+        let started = false
         for (let i = 1; i < e.p.length; i++) {
           const u = e.p[i][0] * (cols - 1),
             v = e.p[i][1] * (rows - 1)
-          const steps = Math.ceil(Math.hypot(u - x, v - y) / 1.3)
-          for (let n = 1; n <= steps; n++) stamp(mix(x, u, n / steps), mix(y, v, n / steps))
+          const dx = u - x,
+            dy = v - y,
+            length2 = dx * dx + dy * dy
+          if (!length2) continue
+          // Average the local angle modulo a half turn. A return stroke
+          // reinforces its outbound axis, while perpendicular paths cancel.
+          const a = (dx * dx - dy * dy) / length2,
+            b = (2 * dx * dy) / length2
+          const steps = Math.ceil(Math.sqrt(length2) / 1.3)
+          for (let n = started ? 1 : 0; n <= steps; n++)
+            stamp(mix(x, u, n / steps), mix(y, v, n / steps), a, b)
+          started = true
           x = u
           y = v
         }
+        if (!started) stamp(x, y)
       }
-      const field = Float32Array.from(counts, n => (peak ? n / peak : 0))
+      const field = Float32Array.from(counts)
+      const swipes = Uint32Array.from(paths)
       const temp = new Float32Array(counts.length)
       // Separable binomial blur on the display channel only. Probes and the
       // legend use unsmoothed counts, including along the four edges.
-      for (let pass = 0; pass < 3; pass++) {
-        for (let j = 0; j < rows; j++)
-          for (let i = 0; i < cols; i++) {
-            const k = j * cols + i
-            temp[k] =
-              (6 * field[k] +
-                4 * (field[k - (i ? 1 : 0)] + field[k + (i < cols - 1 ? 1 : 0)]) +
-                field[k - Math.min(i, 2)] +
-                field[k + Math.min(cols - i - 1, 2)]) /
-              16
-          }
-        for (let j = 0; j < rows; j++)
-          for (let i = 0; i < cols; i++) {
-            const k = j * cols + i
-            field[k] =
-              (6 * temp[k] +
-                4 * (temp[k - (j ? cols : 0)] + temp[k + (j < rows - 1 ? cols : 0)]) +
-                temp[k - Math.min(j, 2) * cols] +
-                temp[k + Math.min(rows - j - 1, 2) * cols]) /
-              16
-          }
+      function blur(field) {
+        for (let pass = 0; pass < 3; pass++) {
+          for (let j = 0; j < rows; j++)
+            for (let i = 0; i < cols; i++) {
+              const k = j * cols + i
+              temp[k] =
+                (6 * field[k] +
+                  4 * (field[k - (i ? 1 : 0)] + field[k + (i < cols - 1 ? 1 : 0)]) +
+                  field[k - Math.min(i, 2)] +
+                  field[k + Math.min(cols - i - 1, 2)]) /
+                16
+            }
+          for (let j = 0; j < rows; j++)
+            for (let i = 0; i < cols; i++) {
+              const k = j * cols + i
+              field[k] =
+                (6 * temp[k] +
+                  4 * (temp[k - (j ? cols : 0)] + temp[k + (j < rows - 1 ? cols : 0)]) +
+                  temp[k - Math.min(j, 2) * cols] +
+                  temp[k + Math.min(rows - j - 1, 2) * cols]) /
+                16
+            }
+        }
       }
-      return { counts, peak, field }
+      if (peak) {
+        blur(field)
+        if (mode === 'map' && events.length > 24) {
+          blur(paths)
+          blur(axisX)
+          blur(axisY)
+        }
+        for (let i = 0; i < field.length; i++) {
+          if (!field[i]) continue
+          paths[i] /= field[i]
+          axisX[i] /= field[i]
+          axisY[i] /= field[i]
+          field[i] /= peak
+        }
+      }
+      return { counts, peak, field, axisX, axisY, paths, swipes, secondaries }
     }
     function rounded(ctx, x, y, w, h, r) {
       ctx.beginPath()
@@ -92,75 +135,48 @@
       for (const [pos, color] of stops) g.addColorStop(pos, color)
       return g
     }
-    const inset = 0.008,
-      corner = 0.058
     function glass(ctx, w, h) {
+      const { inset, corner } = profile
       const b = w * inset
       rounded(ctx, b, b, w - b * 2, h - b * 2, w * (corner - inset))
     }
     // Light catches the polished rim, then breaks at the rubber gasket.
     // The glass and the position overlay share the same inset and curvature.
     function housing(ctx, w, h) {
-      const bevel = (b, fill, lip = 0) => {
-        rounded(ctx, b * w, b * w, w * (1 - 2 * b), h - w * (2 * b + lip), w * (corner - b))
-        ctx.fillStyle = fill
+      const { corner } = profile
+      if (model === 'macbook') {
+        rounded(ctx, 0, 0, w, h, w * corner)
+        ctx.fillStyle = gradient(ctx.createLinearGradient(0, 0, w * 0.09, h), [
+          [0, '#1b1b1c'],
+          [0.12, '#666668'],
+          [0.54, '#4c4c4d'],
+          [1, '#646466'],
+        ])
         ctx.fill()
+        glass(ctx, w, h)
+        ctx.clip()
+        return
       }
-      const vertical = stops => gradient(ctx.createLinearGradient(0, 0, 0, h), stops)
-      const across = stops => gradient(ctx.createLinearGradient(0, 0, w, h * 0.38), stops)
-      bevel(
-        0,
-        vertical([
-          [0, '#e1e1e1'],
-          [0.04, '#747575'],
-          [0.6, '#535354'],
-          [0.95, '#797979'],
-          [1, '#292929'],
-        ])
-      )
-      bevel(
-        0.0011,
-        across([
-          [0, '#999a9a'],
-          [0.06, '#eaeaea'],
-          [0.17, '#898a8a'],
-          [0.46, '#c7c7c7'],
-          [0.75, '#707070'],
-          [0.94, '#c4c5c6'],
-          [1, '#626363'],
-        ]),
-        0.0016
-      )
-      bevel(
-        0.0029,
-        vertical([
-          [0, '#393939'],
-          [0.035, '#696969'],
-          [0.63, '#484848'],
-          [0.98, '#3c3c3c'],
-          [1, '#929292'],
-        ]),
-        0.0011
-      )
-      bevel(0.0046, '#0b0b0c')
-      bevel(
-        0.0062,
-        across([
-          [0, '#b4b4b4'],
-          [0.045, '#6b6b6b'],
-          [0.23, '#4d4d4d'],
-          [0.46, '#343434'],
-          [0.68, '#454545'],
-          [0.88, '#303030'],
-          [1, '#6a6a6a'],
-        ])
-      )
+      rounded(ctx, 0, 0, w, h, w * corner)
+      ctx.fillStyle = gradient(ctx.createLinearGradient(0, 0, 0.24 * w, h), [
+        [0, '#ababac'],
+        [0.16, '#7c7c7e'],
+        [0.45, '#4e4e50'],
+        [0.8, '#3f3f41'],
+        [1, '#242426'],
+      ])
+      ctx.fill()
+      const b = 0.0017 * w
+      rounded(ctx, b, b, w - 2 * b, h - 2 * b, w * corner - b)
+      ctx.fillStyle = '#353537'
+      ctx.fill()
       glass(ctx, w, h)
       ctx.clip()
     }
     // Marching squares. Resolve saddle cells at the mean so opposing
     // fingers form separate islands until their concentrations actually meet.
     function contours(ctx, field, w, h) {
+      const { rows } = profile
       const dx = w / (cols - 1),
         dy = h / (rows - 1),
         path = new Path2D()
@@ -199,22 +215,16 @@
         [1, '#00000012'],
       ])
       ctx.fillRect(0, 0, w, h)
-      if (!grain) {
-        grain = layer(192, 192)
-        const g = grain.getContext('2d'),
-          pixels = g.createImageData(192, 192)
-        const random = randomStream(219)
-        for (let k = 0; k < pixels.data.length; k += 4) {
-          pixels.data[k] = pixels.data[k + 1] = pixels.data[k + 2] = random() < 0.5 ? 0 : 255
-          pixels.data[k + 3] = random() * 6
-        }
-        g.putImageData(pixels, 0, 0)
+      if (model === 'magic') {
+        ctx.fillStyle = gradient(ctx.createLinearGradient(0.18 * w, 0, w, 0.45 * h), [
+          [0, '#ffffff0d'],
+          [0.49, '#ffffff03'],
+          [0.88, '#00000009'],
+          [1, '#00000015'],
+        ])
+        ctx.fillRect(0, 0, w, h)
       }
-      ctx.save()
-      ctx.resetTransform()
-      ctx.fillStyle = ctx.createPattern(grain, 'repeat')
-      ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height)
-      ctx.restore()
+      texture(ctx, 0.38)
       glass(ctx, w, h)
       ctx.strokeStyle = '#10101050'
       ctx.lineWidth = w * 0.003
@@ -242,126 +252,210 @@
       ctx.stroke()
       return [x * w, y * h]
     }
-    // A small set of spatially separated, unmodified strokes is easier to
-    // read than thousands of overlapping arrows. Sampling affects ink only.
-    function sampleTrails(paths, limit) {
-      if (paths.length <= limit) return paths
-      const result = []
-      const gap = limit < 12 ? 22 : 12
-      const step = Math.max(1, Math.floor(paths.length / 240))
-      for (let i = paths.length - 1; i >= 0 && result.length < limit; i -= step) {
-        const e = paths[i],
-          first = e.p[0],
-          last = e.p.at(-1)
-        if (distance(first, last) < 14) continue
+    const cellAt = ([u, v]) => Math.round(u * (cols - 1)) + Math.round(v * (profile.rows - 1)) * cols
+    // Pick real paths through the densest areas. Cap the comparison work,
+    // and keep the endpoints and midpoints of adjacent arrows separated.
+    function sampleTrails(paths, field) {
+      if (paths.length <= 9) return paths
+      const candidates = []
+      const stride = Math.ceil(paths.length / 480)
+      for (let i = paths.length - 1; i >= 0; i -= stride) {
+        const { p } = paths[i]
+        const length = distance(p[0], p.at(-1))
+        if (length < 11) continue
+        const points = [p[0], p[Math.floor(p.length / 2)], p.at(-1)]
+        const score = points.reduce((sum, point) => sum + field[cellAt(point)], 0) * Math.min(1, length / 33)
+        candidates.push({ event: paths[i], points, score })
+      }
+      candidates.sort((a, b) => b.score - a.score)
+      const chosen = []
+      for (const path of candidates) {
+        if (chosen.length >= 7) break
+        if (path.score < candidates[0].score * 0.17) break
         if (
-          result.every(
-            other =>
-              distance(first, other.p[0]) > gap &&
-              distance(last, other.p.at(-1)) > gap &&
-              distance(first, other.p.at(-1)) > gap * 0.55 &&
-              distance(last, other.p[0]) > gap * 0.55
+          chosen.every(({ points }) =>
+            points.every((a, i) =>
+              path.points.every((b, j) => distance(a, b) > (i === 1 || j === 1 ? 8 : 14))
+            )
           )
         )
-          result.push(e)
+          chosen.push(path)
       }
-      return result
+      return chosen.length ? chosen.map(c => c.event) : paths.slice(-5)
     }
-    function drawSensors(ctx, field, w, h) {
-      const dx = w / (cols - 1),
-        dy = h / (rows - 1)
-      for (let j = 1; j < rows; j++)
-        for (let i = 1; i < cols; i++) {
-          const value = field[j * cols + i]
-          if (value < 0.025) continue
-          const glow = clamp(value * 1.12)
-          ctx.fillStyle = `rgba(255,255,255,${0.03 + glow * 0.84})`
-          dot(ctx, i * dx, j * dy, dx * (0.105 + 0.218 * glow))
-        }
-    }
-    function traceInk(ctx, events, w, h) {
-      const clicks = events.filter(e => !swiped(e)),
-        paths = events.filter(swiped)
-      const detailed = mode === 'swipes',
-        individual = paths.length < 8
-      const lines = sampleTrails(paths, detailed ? 34 : 7)
-      ctx.lineCap = ctx.lineJoin = 'round'
-      for (const [i, e] of lines.entries()) {
-        const start = e.p[0],
-          end = e.p.at(-1)
-        const strong = individual || i < (detailed ? 9 : 4)
-        const alpha = individual ? 0.93 : strong ? (detailed ? 0.87 : 0.65) : detailed ? 0.36 : 0.29
-        const g = ctx.createLinearGradient(start[0] * w, start[1] * h, end[0] * w, end[1] * h)
-        const thickness = Math.max(0.65, w * (individual ? 0.0036 : strong ? 0.0026 : 0.0019))
-        if (individual) {
-          ctx.lineWidth = thickness * 2.7
-          ctx.strokeStyle = '#121212a8'
-          strokePath(ctx, e.p, w, h)
-        }
-        ctx.lineWidth = thickness
-        ctx.strokeStyle = gradient(g, [
-          [0, '#ffffff3b'],
-          [0.7, '#ffffffd6'],
-          [1, '#ffffff'],
-        ])
-        ctx.globalAlpha = alpha
-        const [x, y] = strokePath(ctx, e.p, w, h)
-        ctx.fillStyle = ctx.strokeStyle = '#fff'
-        let j = e.p.length - 2
-        while (j > 0 && distance(e.p[j], end) < 3) j--
-        const angle = Math.atan2(y - e.p[j][1] * h, x - e.p[j][0] * w)
-        const len = Math.max(3, w * (individual ? 0.017 : strong ? 0.011 : 0.008))
-        ctx.beginPath()
-        for (const s of [-1, 1]) {
-          ctx.moveTo(x, y)
-          ctx.lineTo(x - len * Math.cos(angle + s * 0.6), y - len * Math.sin(angle + s * 0.6))
-        }
-        if (individual) {
-          ctx.strokeStyle = '#121212d0'
-          ctx.lineWidth = thickness * 2.5
-          ctx.stroke()
-          ctx.lineWidth = thickness
-          ctx.strokeStyle = '#fff'
-        }
-        ctx.stroke()
-        if (strong) {
-          const r = Math.max(1.5, w * (individual ? 0.0058 : 0.0038))
-          if (individual) {
-            ctx.fillStyle = '#151515cc'
-            dot(ctx, start[0] * w, start[1] * h, r * 1.6)
-            ctx.fillStyle = '#fff'
+    function drawSensors(ctx, heat, w, h) {
+      const { rows } = profile
+      const { field, axisX, axisY, paths } = heat
+      // Evenly spaced contacts on the glass. Dots elongate along the
+      // measured stroke axis. Opposing directions are separated in Swipes.
+      const nx = Math.round(clamp(w / 6.65, 46, 74))
+      const ny = Math.round((nx * h) / w)
+      const dx = w / nx,
+        dy = h / ny
+      ctx.save()
+      ctx.lineCap = 'round'
+      ctx.strokeStyle = ctx.fillStyle = '#fff'
+      for (let j = 0; j < ny; j++)
+        for (let i = 0; i < nx; i++) {
+          const x = (i + 0.5) * dx,
+            y = (j + 0.5) * dy
+          const k = Math.round((x / w) * (cols - 1)) + Math.round((y / h) * (rows - 1)) * cols
+          const v = field[k]
+          if (v < 0.002) continue
+          const p = Math.sqrt(v)
+          const stretch = clamp(Math.hypot(axisX[k], axisY[k]) * 1.28 - 0.06)
+          // A crossing without a dominant angle should read as a dot.
+          const flow = smooth(clamp((paths[k] - 0.12) / 0.65)) * smooth(clamp(stretch / 0.21))
+          const r = dx * 0.387 * (0.43 + 0.56 * Math.pow(v, 0.35))
+          ctx.globalAlpha = Math.min(0.99, p * 0.98 + 0.02)
+          if (flow < 0.04) dot(ctx, x, y, r)
+          else {
+            const angle = Math.atan2(axisY[k], axisX[k]) * 0.5
+            const length = (0.17 + 0.096 * stretch) * dx * flow
+            const u = length * Math.cos(angle),
+              t = length * Math.sin(angle)
+            ctx.lineWidth = r * mix(2, 0.88 - 0.2 * stretch, flow)
+            ctx.beginPath()
+            ctx.moveTo(x - u, y - t)
+            ctx.lineTo(x + u, y + t)
+            ctx.stroke()
           }
-          dot(ctx, start[0] * w, start[1] * h, r)
         }
+      ctx.restore()
+    }
+    // In a dense click view, one spot per display cell keeps even a small
+    // secondary-click cluster legible. A filled ring means both occurred.
+    function clickMarks(ctx, clicks, w, h, field) {
+      const dense = clicks.length > 48
+      const across = Math.round(clamp(w / 5.9, 48, 84))
+      const down = Math.round((across * h) / w)
+      const cells = new Map()
+      for (const { k, p } of clicks) {
+        const [u, v] = p[0]
+        const i = Math.round(u * across),
+          j = Math.round(v * down)
+        const key = dense ? i + j * (across + 1) : cells.size
+        const spot = cells.get(key) ?? {
+          x: dense ? i / across : u,
+          y: dense ? j / down : v,
+          primary: 0,
+          secondary: 0,
+        }
+        if (k === 'secondary') spot.secondary++
+        else spot.primary++
+        cells.set(key, spot)
       }
-      ctx.globalAlpha = 1
-      const count = Math.min(clicks.length, mode === 'map' ? 146 : 1250)
-      for (let i = 0; i < count; i++) {
-        const e = clicks[Math.floor((clicks.length * (i + 1)) / count) - 1]
-        const [x, y] = e.p[0]
-        const r = w * (count < 35 ? 0.0056 : count < 185 ? 0.00265 : 0.00193)
-        if (count < 35) {
-          ctx.fillStyle = '#121212c0'
-          dot(ctx, x * w, y * h, e.k === 'secondary' ? r * 2.4 : r * 1.65)
+      ctx.save()
+      for (const spot of cells.values()) {
+        const { x, y, primary, secondary } = spot
+        const u = x * w,
+          v = y * h
+        const heat = field[cellAt([x, y])] ** 0.4
+        const unit = w / across
+        const r = dense ? unit * (0.14 + 0.24 * heat) : Math.max(1.95, w * 0.0057)
+        if (!dense) {
+          ctx.fillStyle = '#131314cd'
+          dot(ctx, u, v, r * (secondary ? 2.45 : 1.75))
         }
-        ctx.fillStyle = `rgba(255,255,255,${count < 35 ? 0.95 : 0.31 + (i % 7) * 0.069})`
-        if (e.k === 'secondary') {
-          ctx.strokeStyle = ctx.fillStyle
-          ctx.lineWidth = Math.max(0.7, r * 0.65)
+        ctx.globalAlpha = dense ? 0.22 + 0.78 * heat : 0.97
+        ctx.fillStyle = ctx.strokeStyle = '#fff'
+        if (secondary) {
+          const radius = dense ? Math.min(unit * 0.38, r * 1.14) : r * 1.5
+          ctx.lineWidth = dense ? Math.max(0.67, r * 0.5) : r * 0.6
           ctx.beginPath()
-          ctx.arc(x * w, y * h, r * 1.47, 0, Math.PI * 2)
+          ctx.arc(u, v, radius, 0, Math.PI * 2)
           ctx.stroke()
-        } else dot(ctx, x * w, y * h, r)
+        }
+        if (primary) dot(ctx, u, v, secondary ? r * 0.43 : r)
       }
+      ctx.restore()
+    }
+    function swipeMarks(ctx, paths, w, h, field) {
+      const individual = paths.length <= 9
+      const s = Math.max(0.7, w / 450)
+      ctx.save()
+      ctx.lineCap = ctx.lineJoin = 'round'
+      const along = (p, stops) => {
+        const start = p[0],
+          end = p.at(-1)
+        return gradient(ctx.createLinearGradient(start[0] * w, start[1] * h, end[0] * w, end[1] * h), stops)
+      }
+      if (!individual) {
+        // Hairlines underneath the leading paths retain the distribution of
+        // travel, with less ink at the first contact than at lift-off.
+        const n = Math.min(380, paths.length)
+        ctx.globalAlpha = 0.12
+        ctx.lineWidth = 0.92 * s
+        for (let i = 0; i < n; i++) {
+          const { p } = paths[Math.floor(((i + 0.5) * paths.length) / n)]
+          ctx.strokeStyle = along(p, [
+            [0, '#ffffff00'],
+            [0.46, '#ffffff8a'],
+            [0.9, '#ffffff'],
+            [1, '#ffffff13'],
+          ])
+          strokePath(ctx, p, w, h)
+        }
+        ctx.globalAlpha = 1
+      }
+      for (const { p } of sampleTrails(paths, field)) {
+        const start = p[0],
+          end = p.at(-1)
+        let j = p.length - 2
+        while (j > 0 && distance(p[j], end) < 3) j--
+        const angle = Math.atan2((end[1] - p[j][1]) * h, (end[0] - p[j][0]) * w)
+        ctx.lineWidth = 3.45 * s
+        ctx.strokeStyle = individual ? '#11111199' : '#12121248'
+        strokePath(ctx, p, w, h)
+        ctx.lineWidth = s * (individual ? 1.85 : 1.5)
+        ctx.strokeStyle = along(p, [
+          [0, individual ? '#ffffff98' : '#ffffff65'],
+          [0.72, '#ffffffed'],
+          [1, '#fff'],
+        ])
+        const [x, y] = strokePath(ctx, p, w, h)
+        ctx.save()
+        ctx.translate(x, y)
+        ctx.rotate(angle)
+        const size = Math.min(
+          s * (individual ? 1.15 : 1),
+          Math.hypot(x - start[0] * w, y - start[1] * h) / 12
+        )
+        ctx.scale(size, size)
+        ctx.fillStyle = '#fff'
+        ctx.fill(
+          new Path2D('M-7 -3.1Q-7.5 -4.1 -6.45 -3.7L1 -.48Q1.9 0 1 .48L-6.45 3.7Q-7.5 4.1 -7 3.1L-5.45 0Z')
+        )
+        ctx.restore()
+        const r = s * (individual ? 2.55 : 1.9)
+        ctx.fillStyle = '#171718ad'
+        dot(ctx, start[0] * w, start[1] * h, r * 1.54)
+        ctx.fillStyle = '#fff'
+        dot(ctx, start[0] * w, start[1] * h, r)
+      }
+      ctx.restore()
+    }
+    function traceInk(ctx, events, w, h, field) {
+      const clicks = events.filter(e => !swiped(e))
+      const paths = events.filter(swiped)
+      if (paths.length) swipeMarks(ctx, paths, w, h, field)
+      if (clicks.length) clickMarks(ctx, clicks, w, h, field)
     }
     function paintPad(ctx, w, h, heat, events) {
+      const { rows, inset } = profile
+      const textured = showMarks && mode === 'map' && events.length > 24
       ctx.save()
       housing(ctx, w, h)
       const ramp = layer(cols, rows),
         r = ramp.getContext('2d')
       const pixels = r.createImageData(cols, rows)
       for (let i = 0; i < heat.field.length; i++) {
-        pixels.data[4 * i] = pixels.data[4 * i + 1] = pixels.data[4 * i + 2] = luma(heat.field[i])
+        pixels.data[4 * i] =
+          pixels.data[4 * i + 1] =
+          pixels.data[4 * i + 2] =
+            showMarks
+              ? 33 + (textured ? 63 : events.length > 24 ? 43 : 67) * Math.pow(heat.field[i], 0.74)
+              : luma(heat.field[i])
         pixels.data[4 * i + 3] = 255
       }
       r.putImageData(pixels, 0, 0)
@@ -373,9 +467,9 @@
       const dx = x / (cols - 1),
         dy = y / (rows - 1)
       ctx.drawImage(ramp, -dx / 2, -dy / 2, x + dx, y + dy)
-      drawSensors(ctx, heat.field, x, y)
+      if (textured) drawSensors(ctx, heat, x, y)
       if (showContours) contours(ctx, heat.field, x, y)
-      if (showMarks) traceInk(ctx, events, x, y)
+      if (showMarks && !textured) traceInk(ctx, events, x, y, heat.field)
       ctx.restore()
       finishGlass(ctx, w, h)
       ctx.restore()

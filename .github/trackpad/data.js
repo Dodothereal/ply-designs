@@ -17,6 +17,8 @@
     const directions = ['Up', 'Up right', 'Right', 'Down right', 'Down', 'Down left', 'Left', 'Up left']
     const swiped = e => e.k === 'swipe' || e.k === 'scroll'
     const zoneOf = ([x, y]) => Math.min(2, Math.floor(y * 3)) * 3 + Math.min(2, Math.floor(x * 3))
+    const halfOf = ([x]) => (x < 0.5 ? 'left' : 'right')
+    const zoneName = id => (id === 'left' ? 'Left half' : id === 'right' ? 'Right half' : zones[id])
     const distance = (a, b) => Math.hypot((a[0] - b[0]) * WIDTH, (a[1] - b[1]) * HEIGHT)
     function bearing(e) {
       const [x, y] = e.p[0],
@@ -55,39 +57,39 @@
         if (!swipe) {
           const right = random() < 0.123
           const [cx, cy, rx, ry] = right
-            ? [0.76, 0.764, 0.057, 0.059]
-            : hand < 0.38
-              ? [0.344, 0.69, 0.075, 0.068]
-              : hand < 0.72
-                ? [0.524, 0.55, 0.082, 0.084]
+            ? [0.78, 0.765, 0.043, 0.045]
+            : hand < 0.48
+              ? [0.284, 0.734, 0.039, 0.045]
+              : hand < 0.74
+                ? [0.461, 0.536, 0.046, 0.057]
                 : hand < 0.89
-                  ? [0.244, 0.758, 0.051, 0.059]
-                  : [0.48, 0.46, 0.205, 0.192]
+                  ? [0.218, 0.779, 0.04, 0.048]
+                  : [0.48, 0.46, 0.188, 0.184]
           const v = normal()
           rows.push({
             t,
             k: right ? 'secondary' : 'click',
             d: Math.round(68 + random() * 117),
-            p: [[crop(cx + shift + normal() * rx - v * 0.032), crop(cy + v * ry)]],
+            p: [[crop(cx + shift + normal() * rx - v * 0.025), crop(cy + v * ry)]],
           })
           continue
         }
-        const vertical = hand < 0.68,
+        const vertical = hand < 0.62,
           sign = random() < 0.56 ? -1 : 1
-        const reach = 0.08 + random() * 0.331
-        const dx = vertical ? normal() * 0.041 + 0.048 : reach
-        const dy = vertical ? -reach * 1.24 : normal() * 0.045
+        const reach = 0.09 + random() * 0.306
+        const dx = vertical ? normal() * 0.05 + 0.128 : reach
+        const dy = vertical ? -reach * 1.3 : normal() * 0.049 - 0.11
         const ox = clamp(
-          (vertical ? 0.64 : 0.395) + shift + normal() * (vertical ? 0.071 : 0.1),
+          (vertical ? 0.64 : 0.336) + shift + normal() * (vertical ? 0.046 : 0.05),
           0.07 + Math.abs(dx) / 2,
           0.93 - Math.abs(dx) / 2
         )
         const oy = clamp(
-          (vertical ? 0.403 : 0.34) + normal() * 0.092,
+          (vertical ? 0.483 : 0.39) + normal() * (vertical ? 0.069 : 0.046),
           0.07 + Math.abs(dy) / 2,
           0.93 - Math.abs(dy) / 2
         )
-        const curve = (0.038 + random() * 0.102) * (random() < 0.72 ? -1 : 1)
+        const curve = (0.068 + random() * 0.125) * (vertical || random() < 0.26 ? -1 : 1)
         const p = []
         for (let j = 0; j <= 10; j++) {
           const u = (j / 10 - 0.5) * sign
@@ -183,7 +185,8 @@
       if (span === 'all') end = hi
       const start = span === 'all' ? lo : span === 'custom' ? customStart : dayAt(end, 1 - +span)
       const inPeriod = entries(start, end).filter(inMode)
-      const inZone = e => zone == null || zone === zoneOf(e.p[0])
+      const inZone = e =>
+        zone == null || zone === (typeof zone === 'string' ? halfOf(e.p[0]) : zoneOf(e.p[0]))
       const series = timeSeries(start, end, inPeriod.filter(inZone))
       const activeRows = brush
         ? inPeriod.filter(e => {

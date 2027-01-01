@@ -6781,6 +6781,13 @@ button.kd-mechanism:hover .kd-aula-shell {
   color: #c8c8c8;
   font-weight: 460;
 }
+.tp-label .tp-chip {
+  height: 23px;
+  margin-left: 2px;
+  font-size: 11.5px;
+  color: #eee;
+  flex-shrink: 1;
+}
 .tp-instrument {
   flex: 1 1 0;
   display: grid;
@@ -6789,26 +6796,28 @@ button.kd-mechanism:hover .kd-aula-shell {
   min-width: 0;
   container-type: size;
   position: relative;
-  margin: clamp(12px, 2.45vh, 30px) 0 clamp(12px, 2.1vh, 26px);
+  margin: clamp(8px, 1.8vh, 23px) -4px clamp(10px, 1.65vh, 20px);
+}
+.tp-deck {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px #0006) drop-shadow(0 7px 12px #0003);
 }
 .tp-pad {
-  width: min(100%, 139.25cqh);
-  aspect-ratio: 1600 / 1149;
-  position: relative;
-  border-radius: 5.8% / 8.08%;
-  background: #202020;
-  box-shadow:
-    0 1px 0 #848484,
-    0 2px 0 #363636,
-    0 3px 1.5px #000b,
-    0 5px 8px #0006,
-    0 12px 23px -6px #0006,
-    0 28px 64px -26px #0008;
+  position: absolute;
+  transform-origin: top left;
   cursor: crosshair;
   touch-action: pan-y;
   user-select: none;
   outline-offset: 4px;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+.tp-instrument[data-model='magic'] .tp-deck {
+  filter: drop-shadow(0 3px 4px #000a) drop-shadow(0 9px 18px #0007);
 }
 .tp-pad:focus-visible {
   outline: 1px solid #fff9;
@@ -6830,6 +6839,7 @@ button.kd-mechanism:hover .kd-aula-shell {
   pointer-events: none;
   z-index: 4;
 }
+.tp-full .tp-pad,
 .tp-counting .tp-pad {
   touch-action: none;
   cursor: crosshair;
@@ -6882,6 +6892,27 @@ button.kd-mechanism:hover .kd-aula-shell {
 .tp-bubble span {
   color: #bcbcbc;
 }
+.tp-reading {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+.tp-probe-main {
+  gap: 9px;
+}
+.tp-probe-parts {
+  gap: 7px;
+  font-size: 11.75px;
+}
+.tp-probe-parts i {
+  background: #666;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+}
+.tp-probe-parts span {
+  color: #ededed;
+}
 .tp-playing {
   bottom: 4%;
   left: 50%;
@@ -6896,18 +6927,33 @@ button.kd-mechanism:hover .kd-aula-shell {
   gap: 6px;
   container: pad-tools / inline-size;
 }
-.tp-device {
-  color: #c5c5c5;
-  font-size: 13px;
-  min-width: 0;
-  height: 31px;
-  gap: 7px;
-  padding: 0 5px;
-  margin-left: -5px;
+.tp-device.segment {
+  grid-column: 1;
   justify-self: start;
+  align-items: center;
+  background: #181818;
+  box-shadow: inset 0 0 0 1px #ffffff12;
+  gap: 2px;
 }
-.tp-device .i-down {
-  color: var(--soft);
+.tp-device.segment button {
+  gap: 7px;
+  height: 26px;
+  padding-inline: 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.tp-device.segment button.selected::before,
+.tp-device.segment .segment-track {
+  background: #313131;
+  box-shadow:
+    inset 0 0 0 1px #ffffff0d,
+    0 1px 2px #0003;
+}
+.tp-device svg {
+  opacity: 0.9;
+}
+.tp-device button:focus-visible {
+  outline-offset: 1px;
 }
 .tp-chip {
   height: 26px;
@@ -6996,8 +7042,7 @@ button.kd-mechanism:hover .kd-aula-shell {
   flex: none;
   min-height: 33px;
 }
-.tp-head .tp-drop,
-.tp-head h2 {
+.tp-head .tp-drop {
   font-size: 15px;
   letter-spacing: -0.02em;
   font-weight: 555;
@@ -7053,6 +7098,7 @@ button.kd-mechanism:hover .kd-aula-shell {
   font-weight: 475;
   transition: background var(--fast) var(--ease);
 }
+.tp-line.tp-hover,
 .tp-line:not(:disabled):hover {
   background: #ffffff0c;
 }
@@ -7100,8 +7146,8 @@ button.kd-mechanism:hover .kd-aula-shell {
 }
 .tp-trend {
   grid-area: plot;
-  padding: clamp(14px, 2vh, 28px) var(--tp-pad) clamp(17px, 2.4vh, 30px);
-  gap: 14px;
+  padding: clamp(16px, 2.25vh, 36px) var(--tp-pad) clamp(15px, 2.3vh, 38px);
+  gap: 16px;
 }
 .tp-plot {
   flex: 1;
@@ -7117,18 +7163,31 @@ button.kd-mechanism:hover .kd-aula-shell {
   cursor: crosshair;
   touch-action: pan-y;
 }
-.tp-peak,
-.tp-lens-count {
+.tp-peak {
   color: #aaa;
   font-size: 12px;
   white-space: nowrap;
 }
-.tp-peak:not(:empty) {
-  margin-right: 7px;
+.tp-peak {
+  min-width: 0;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .tp-lens {
   grid-area: lens;
-  padding: clamp(14px, 2vh, 28px) var(--tp-side) 16px;
+  padding: clamp(16px, 2.25vh, 36px) var(--tp-side) clamp(17px, 2.85vh, 40px);
+  gap: 13px;
+}
+.tp-lens .tp-head {
+  gap: 0;
+  margin-right: -7px;
+}
+.tp-lens [data-act='about-breakdown'] {
+  margin-left: 4px;
+}
+.tp-lens .tp-head .ib + .ib {
+  margin-left: 3px;
 }
 .tp-summary {
   display: flex;
@@ -7144,11 +7203,97 @@ button.kd-mechanism:hover .kd-aula-shell {
   max-height: 220px;
   overflow: visible;
 }
-.tp-summary > div {
+.tp-stats {
   flex: 1;
   min-width: 95px;
   display: grid;
   gap: clamp(5px, 1.05vh, 15px);
+}
+.tp-summary:not([data-lens='direction']) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+.tp-balances {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 3%;
+  min-height: 100px;
+  flex: 1;
+}
+.tp-half {
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-direction: row;
+  padding: 0;
+  color: #aaa;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  text-align: left;
+}
+.tp-half:last-child {
+  text-align: right;
+  flex-direction: row-reverse;
+}
+.tp-ratio {
+  display: grid;
+  align-content: center;
+  position: relative;
+  font-size: 12px;
+  min-height: 44px;
+  line-height: 1.27;
+  border-radius: 6px;
+  padding: 5px 0;
+  transition: background var(--fast) var(--ease);
+}
+.tp-ratio strong {
+  font-size: clamp(15px, 1.36vw, 23px);
+  font-weight: 520;
+  color: #eee;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+}
+.tp-half svg {
+  width: 52.5%;
+  min-width: 0;
+  height: 100%;
+  max-height: 154px;
+  overflow: visible;
+  transition: filter var(--fast) var(--ease);
+}
+button.tp-half:not(:disabled):hover svg,
+.tp-half[aria-pressed='true'] svg {
+  filter: brightness(1.3);
+}
+button.tp-half:not(:disabled):hover .tp-ratio,
+.tp-half[aria-pressed='true'] .tp-ratio {
+  background: var(--quiet);
+  box-shadow: 0 0 0 4px var(--quiet);
+}
+button.tp-half:disabled {
+  opacity: 1;
+}
+.tp-divider {
+  height: 5px;
+  display: flex;
+  gap: 3px;
+  flex: none;
+  border-radius: 1px;
+  overflow: hidden;
+}
+.tp-divider i {
+  width: calc(var(--pct) - 1.5px);
+  background: #cfcfcf;
+  border-radius: 2px;
+}
+.tp-divider i + i {
+  flex: 1;
+  background: #747474;
 }
 .tp-stat {
   color: #afafaf;
@@ -7182,8 +7327,23 @@ button.kd-mechanism:hover .kd-aula-shell {
   user-select: text;
   overflow-wrap: anywhere;
 }
-@container pad-tools (max-width: 480px) {
-  .tp-device span {
+@container pad-tools (max-width: 696px) {
+  .tp-device .tp-product {
+    display: none;
+  }
+  .tp-device.segment button {
+    gap: 5px;
+    padding-inline: 7px;
+  }
+}
+@container pad-tools (max-width: 538px) {
+  .tp-device.segment button {
+    width: auto;
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  .tp-device svg,
+  .tp-device .tp-long {
     display: none;
   }
   .tp-scale {
@@ -7191,7 +7351,7 @@ button.kd-mechanism:hover .kd-aula-shell {
     gap: 5px;
   }
   .tp-scale canvas {
-    width: 75px;
+    width: 70px;
   }
   .tp-options {
     gap: 0;
@@ -7200,12 +7360,31 @@ button.kd-mechanism:hover .kd-aula-shell {
     font-size: 11.5px;
   }
 }
-@container pad-tools (max-width: 330px) {
+@container pad-tools (max-width: 384px) {
   .tp-scale canvas {
-    width: 46px;
+    width: 40px;
+  }
+  .tp-scale {
+    gap: 3px;
+  }
+  .tp-device.segment button {
+    font-size: 11.5px;
+    padding-inline: 6px;
   }
   .tp-options .ib {
-    width: 26px;
+    width: 25px;
+  }
+}
+@container pad-tools (max-width: 323px) {
+  .tp-device.segment button {
+    font-size: 11px;
+    padding-inline: 5px;
+  }
+  .tp-scale canvas {
+    width: 32px;
+  }
+  .tp-options .ib {
+    width: 23px;
   }
 }
 @container (max-width: 1260px) {
@@ -7302,6 +7481,11 @@ button.kd-mechanism:hover .kd-aula-shell {
   .tp-lens {
     --tp-top: 18px;
   }
+  .tp-summary:not([data-lens='direction']) {
+    height: 258px;
+    flex: none;
+    margin-block: auto;
+  }
   .tp-summary {
     flex-direction: column;
     justify-content: center;
@@ -7309,11 +7493,36 @@ button.kd-mechanism:hover .kd-aula-shell {
   .tp-compass {
     width: 73%;
   }
-  .tp-summary > div {
+  .tp-stats {
     width: 80%;
     max-width: 234px;
     flex: none;
     gap: 9px;
+  }
+}
+@container (min-width: 656px) and (max-width: 890px) {
+  .tp-page:not(.tp-full) .tp-instrument[data-model='macbook'] {
+    height: calc((100cqw - 38px) * 0.422);
+  }
+  .tp-balances {
+    gap: 7%;
+    margin-inline: 8%;
+  }
+  .tp-balances .tp-half {
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  .tp-balances .tp-half svg {
+    width: 90%;
+    max-height: 158px;
+  }
+  .tp-half .tp-ratio {
+    text-align: center;
+  }
+  .tp-half .tp-ratio strong {
+    font-size: 19px;
   }
 }
 @container (max-width: 655px) {
@@ -7322,12 +7531,21 @@ button.kd-mechanism:hover .kd-aula-shell {
     grid-template-rows: max-content 219px 466px 238px;
     grid-template-areas: 'pad' 'plot' 'zones' 'lens';
   }
+  .tp-label .tp-chip {
+    margin-left: 0;
+    height: 22px;
+  }
   .tp-readouts {
     display: none;
   }
   .tp-instrument {
-    height: calc((100cqw - 36px) * 0.718125);
-    margin: 12px 0;
+    height: 73cqw;
+    margin: 6px calc(-1 * var(--tp-pad)) 12px;
+  }
+  .tp-instrument[data-model='magic'] {
+    height: calc((100cqw - 36px) * 0.74);
+    margin-inline: 0;
+    margin-block: 12px;
   }
   .tp-main,
   .tp-trend,
@@ -7339,6 +7557,14 @@ button.kd-mechanism:hover .kd-aula-shell {
   .tp-lens {
     border-left: none;
   }
+  .tp-summary:not([data-lens='direction']) {
+    flex: 1;
+    height: auto;
+    margin-block: 0;
+  }
+  .tp-ratio strong {
+    font-size: clamp(15px, 5vw, 20px);
+  }
   .tp-summary {
     flex-direction: row;
     justify-content: space-between;
@@ -7347,7 +7573,7 @@ button.kd-mechanism:hover .kd-aula-shell {
   .tp-compass {
     width: 51%;
   }
-  .tp-summary > div {
+  .tp-stats {
     width: auto;
     flex: 1;
   }
@@ -7387,6 +7613,11 @@ button.kd-mechanism:hover .kd-aula-shell {
   .tp-bubble {
     font-size: 11.5px;
     gap: 6px;
+  }
+}
+@container (max-width: 420px) {
+  .tp-label:has(.tp-chip:not([hidden])) > span {
+    display: none;
   }
 }
 @container (max-width: 360px) {
@@ -43871,7 +44102,7 @@ register({
   name: 'Trackpad Stats',
   icon: 'trackpad',
   studio: true,
-  tags: 'trackpad Magic Trackpad Mac macOS touch gestures pad clicks taps swipe scroll heatmap pointer zones direction',
+  tags: 'trackpad Magic Trackpad Mac MacBook macOS touch gestures pad clicks taps swipe scroll heatmap pointer zones direction',
   init(host) {
     const find = sel => $(sel, host)
     const action = id => byAct(host, id)
@@ -43894,12 +44125,26 @@ register({
     const drop = (act, label, cl = '') =>
       `<button class="hit tp-drop ${cl}" data-act="${act}" aria-haspopup="menu"><span>${label}</span>${icon('down', 14, 2)}</button>`
     const prefs = loadData('trackpad.view', {})
+    const models = {
+      macbook: { name: 'MacBook', ratio: 1.6, inset: 0.002, corner: 0.032, rows: 70 },
+      magic: {
+        name: 'Magic Trackpad',
+        ratio: 160 / 114.9,
+        inset: 0.004,
+        corner: 0.063,
+        depth: 0.021,
+        rows: 80,
+      },
+    }
+    let model = prefs.model === 'magic' ? 'magic' : 'macbook'
+    let profile = models[model]
     let active = false,
       expanded = false,
       grid = !!prefs.grid,
       showMarks = prefs.marks !== false
-    let showContours = prefs.contours !== false,
-      byPosition = false
+    let showContours = prefs.contours === true,
+      byPosition = false,
+      lens = null
     let source = 'sample',
       mode = 'map',
       chart = 'time',
@@ -43956,7 +44201,10 @@ register({
         <section class="tp-main" data-ui="Trackpad map">
           <div class="tp-overview">
             <div class="tp-number">
-              <div class="tp-label flex"></div>
+              <div class="tp-label flex">
+                <span></span>
+                <button type="button" class="hit tp-chip" data-act="clear-zone" aria-label="Clear selected zone" hidden><span></span>${icon('close', 13)}</button>
+              </div>
               <div class="tp-current"><strong class="tp-total num">0</strong><span class="tp-change num"></span></div>
             </div>
             <div class="tp-readouts">
@@ -43968,21 +44216,38 @@ register({
             </div>
           </div>
           <div class="tp-instrument">
-            <div class="tp-pad" role="group" tabindex="0" aria-label="Magic Trackpad heatmap. Use arrow keys to explore and Enter to select a zone.">
+            <canvas class="tp-deck" aria-hidden="true"></canvas>
+            <div class="tp-pad" role="group" tabindex="0">
               <canvas class="tp-glass" aria-hidden="true"></canvas>
               <canvas class="tp-transition" aria-hidden="true" hidden></canvas>
               <canvas class="tp-overlay" aria-hidden="true"></canvas>
               <div class="tp-idle" hidden></div>
               <div class="tp-file-target" hidden>${icon('upload', 26)}Drop a trackpad recording</div>
             </div>
-            <div class="tp-reading" hidden></div>
+            <div class="tp-reading" hidden>
+              <div class="tp-probe-main flex"><b></b><span></span></div>
+              <div class="tp-probe-parts flex" hidden><span></span><i></i><span></span></div>
+            </div>
             <div class="tp-playing num" hidden></div>
           </div>
           <div class="tp-under flex">
-            <button type="button" class="hit tp-device" data-act="device" aria-haspopup="menu" aria-label="Trackpad display options">${icon('trackpad', 19)}<span>Magic Trackpad</span>${icon('down', 14)}</button>
-            <button type="button" class="hit tp-chip" data-act="clear-zone" aria-label="Clear selected zone" hidden><span></span>${icon('close', 13)}</button>
+            <div class="tp-device segment" role="group" aria-label="Trackpad model">
+              <button type="button" data-act="model" data-value="macbook" aria-label="MacBook" aria-keyshortcuts="ArrowLeft Home">
+                <svg width="22" height="15" viewBox="0 0 22 15" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+                  <rect x="2.5" y="1.5" width="17" height="11.5" rx="1.6"/>
+                  <path d="M.8 13.2h20.4M9.3 11.2h3.4" stroke-linecap="round"/>
+                </svg><span>Mac<span class="tp-long">Book</span></span>
+              </button>
+              <button type="button" data-act="model" data-value="magic" aria-label="Magic Trackpad" aria-keyshortcuts="ArrowRight End">
+                <svg width="19" height="15" viewBox="0 0 19 15" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+                  <rect x=".9" y="1.25" width="17.2" height="12.5" rx="2.3"/>
+                  <path d="M2.4 11.9h14.2" stroke-width=".8" opacity=".65"/>
+                </svg><span>Magic<span class="tp-product"> Trackpad</span></span>
+              </button>
+            </div>
             <div class="tp-scale flex" ${describe('Gestures within a 5 mm radius')}><span>0</span><canvas width="208" height="16" aria-hidden="true"></canvas><span></span></div>
             <div class="tp-options flex">
+              ${ib('tune', 'Trackpad display options', 'device', 'sm', 17, 'aria-haspopup="menu"')}
               ${ib('play', 'Replay gestures', 'replay', 'sm', 16, 'aria-pressed="false"')}
               ${ib('grid', 'Show zones', 'grid', 'sm', 17, `aria-pressed="${grid}"`)}
               ${ib('expand', 'Expand trackpad', 'expand', 'sm', 17, 'aria-pressed="false"')}
@@ -44011,7 +44276,13 @@ register({
           </div>
         </section>
         <section class="tp-lens" data-ui="Gesture breakdown">
-          <div class="tp-head flex"><h2>Swipe direction</h2><span class="grow"></span><span class="tp-lens-count num"></span></div>
+          <div class="tp-head flex">
+            ${drop('breakdown', 'Touch balance')}
+            ${ib('info', 'About this breakdown', 'about-breakdown', 'sm', 15)}
+            <span class="grow"></span>
+            ${ib('left', 'Previous breakdown', 'prev-breakdown', 'sm', 15)}
+            ${ib('right', 'Next breakdown', 'next-breakdown', 'sm', 15)}
+          </div>
           <div class="tp-summary"></div>
         </section>
       </div>
@@ -44057,6 +44328,8 @@ register({
     const directions = ['Up', 'Up right', 'Right', 'Down right', 'Down', 'Down left', 'Left', 'Up left']
     const swiped = e => e.k === 'swipe' || e.k === 'scroll'
     const zoneOf = ([x, y]) => Math.min(2, Math.floor(y * 3)) * 3 + Math.min(2, Math.floor(x * 3))
+    const halfOf = ([x]) => (x < 0.5 ? 'left' : 'right')
+    const zoneName = id => (id === 'left' ? 'Left half' : id === 'right' ? 'Right half' : zones[id])
     const distance = (a, b) => Math.hypot((a[0] - b[0]) * WIDTH, (a[1] - b[1]) * HEIGHT)
     function bearing(e) {
       const [x, y] = e.p[0],
@@ -44095,39 +44368,39 @@ register({
         if (!swipe) {
           const right = random() < 0.123
           const [cx, cy, rx, ry] = right
-            ? [0.76, 0.764, 0.057, 0.059]
-            : hand < 0.38
-              ? [0.344, 0.69, 0.075, 0.068]
-              : hand < 0.72
-                ? [0.524, 0.55, 0.082, 0.084]
+            ? [0.78, 0.765, 0.043, 0.045]
+            : hand < 0.48
+              ? [0.284, 0.734, 0.039, 0.045]
+              : hand < 0.74
+                ? [0.461, 0.536, 0.046, 0.057]
                 : hand < 0.89
-                  ? [0.244, 0.758, 0.051, 0.059]
-                  : [0.48, 0.46, 0.205, 0.192]
+                  ? [0.218, 0.779, 0.04, 0.048]
+                  : [0.48, 0.46, 0.188, 0.184]
           const v = normal()
           rows.push({
             t,
             k: right ? 'secondary' : 'click',
             d: Math.round(68 + random() * 117),
-            p: [[crop(cx + shift + normal() * rx - v * 0.032), crop(cy + v * ry)]],
+            p: [[crop(cx + shift + normal() * rx - v * 0.025), crop(cy + v * ry)]],
           })
           continue
         }
-        const vertical = hand < 0.68,
+        const vertical = hand < 0.62,
           sign = random() < 0.56 ? -1 : 1
-        const reach = 0.08 + random() * 0.331
-        const dx = vertical ? normal() * 0.041 + 0.048 : reach
-        const dy = vertical ? -reach * 1.24 : normal() * 0.045
+        const reach = 0.09 + random() * 0.306
+        const dx = vertical ? normal() * 0.05 + 0.128 : reach
+        const dy = vertical ? -reach * 1.3 : normal() * 0.049 - 0.11
         const ox = clamp(
-          (vertical ? 0.64 : 0.395) + shift + normal() * (vertical ? 0.071 : 0.1),
+          (vertical ? 0.64 : 0.336) + shift + normal() * (vertical ? 0.046 : 0.05),
           0.07 + Math.abs(dx) / 2,
           0.93 - Math.abs(dx) / 2
         )
         const oy = clamp(
-          (vertical ? 0.403 : 0.34) + normal() * 0.092,
+          (vertical ? 0.483 : 0.39) + normal() * (vertical ? 0.069 : 0.046),
           0.07 + Math.abs(dy) / 2,
           0.93 - Math.abs(dy) / 2
         )
-        const curve = (0.038 + random() * 0.102) * (random() < 0.72 ? -1 : 1)
+        const curve = (0.068 + random() * 0.125) * (vertical || random() < 0.26 ? -1 : 1)
         const p = []
         for (let j = 0; j <= 10; j++) {
           const u = (j / 10 - 0.5) * sign
@@ -44223,7 +44496,8 @@ register({
       if (span === 'all') end = hi
       const start = span === 'all' ? lo : span === 'custom' ? customStart : dayAt(end, 1 - +span)
       const inPeriod = entries(start, end).filter(inMode)
-      const inZone = e => zone == null || zone === zoneOf(e.p[0])
+      const inZone = e =>
+        zone == null || zone === (typeof zone === 'string' ? halfOf(e.p[0]) : zoneOf(e.p[0]))
       const series = timeSeries(start, end, inPeriod.filter(inZone))
       const activeRows = brush
         ? inPeriod.filter(e => {
@@ -44240,18 +44514,516 @@ register({
           : 0
       return { lo, hi, start, end, map, detail, series, previous }
     }
+    // The palm rest and the glass share a single orthographic projection.
+    // On a narrow screen crop the ends of the case, never the active glass.
+    const deck = find('.tp-deck')
+    const legends = {"Ctrl": "M4.18 15.47 12 7.65l7.82 7.82", "Opt": "M2.13 3.57h5.81l8.12 16.86h5.81M14 3.57h7.87", "Cmd": "M8.61 8.61V5.62a3.17 3.17 0 1 0-3.17 2.99h13.12a3.17 3.17 0 1 0-3.17-2.99v12.76a3.17 3.17 0 1 0 3.17-2.99H5.44a3.17 3.17 0 1 0 3.17 2.99Z", "Fn": "M22.34 12a10.34 10.34 0 1 0-20.68 0 10.34 10.34 0 0 0 20.68 0ZM1.72 12h20.56M12 1.7V22.3M12 1.7c-6.31 2.53-6.31 18.07 0 20.6 6.31-2.53 6.31-18.07 0-20.6ZM3.61 6.06c4.25 2.26 12.53 2.26 16.78 0M3.61 17.94c4.25-2.26 12.53-2.26 16.78 0", "a": [10.66, "M.85 9.2q1.05-3.38 4.96-3.38c3.46 0 4.85 1.93 4.85 5.25V20m0-5.24c0 3.15-2.02 5.45-5.73 5.45C1.75 20.21 0 18.82 0 16.18c0-2.51 1.85-3.68 5.64-3.95l5.02-.28"], "c": [10.8, "M10.55 9.62c-.74-2.68-2.34-3.8-5.04-3.8-3.5 0-5.51 2.55-5.51 6.38v1.54c0 4.13 1.99 6.51 5.61 6.51 2.38 0 4.21-1.21 5.03-3.67"], "d": [11.0, "M11 0v20m0-8.07c0-3.86-2.11-6.11-5.5-6.11S0 8.02 0 12.14v1.72c0 4.08 2.02 6.4 5.49 6.4 3.25 0 5.51-2.55 5.51-6.2"], "f": [8.57, "M2.75 20V4.55C2.75 1.52 4.49 0 7.21 0h1.17M.12 6h7.93"], "i": [0.5, "M.25 6v14M.25.62v.53"], "l": [2.1, "M0 0v17.05q0 2.95 2.22 2.95"], "m": [19.07, "M0 5.96V20m0-8.82c0-3.38 2.04-5.36 4.8-5.36 3.11 0 4.7 2.19 4.7 5.44V20m0-8.82c0-3.39 2.13-5.36 4.87-5.36 3.07 0 4.7 2 4.7 5.36V20"], "n": [10.71, "M0 6v14m0-8.26c0-3.83 2.07-5.92 5.34-5.92 3.51 0 5.37 2.08 5.37 5.64V20"], "o": [11.2, "M0 12.17c0-3.88 2.13-6.35 5.6-6.35 3.58 0 5.6 2.46 5.6 6.35v1.66c0 3.95-2.02 6.42-5.6 6.42-3.57 0-5.6-2.47-5.6-6.42Z"], "p": [11.0, "M0 5.98v19.56M0 12.06c0-3.74 2.06-6.24 5.49-6.24 3.54 0 5.51 2.3 5.51 6.33v1.73c0 4.04-2.06 6.37-5.51 6.37-3.59 0-5.49-2.31-5.49-6.19"], "r": [7.38, "M0 6v14m0-7.74c0-4.16 2.09-6.5 5.76-6.5H7.1"], "t": [8.24, "M2.87 1.84v13.7c0 3.07 1.1 4.46 4.09 4.46h1.53M.06 6h7.98"]}
+    const book = { width: 1000, height: 422, glass: 462, top: 102 }
+    // Switch hardware without resetting the date range, brush or session.
+    // Move the glass from its previous physical bounds and crossfade only
+    // the housings, so there is never a second set of contacts.
+    let retired, slide
+    function endChange() {
+      retired?.remove()
+      retired = null
+      slide?.cancel()
+      slide = null
+    }
+    function selectModel(next) {
+      if (next === model || contact || !Object.hasOwn(models, next)) return
+      const first = pad.getBoundingClientRect()
+      const before = deck.getBoundingClientRect()
+      endChange()
+      model = next
+      profile = models[model]
+      saveDisplay()
+      const animate = active && !still && !session && first.width && pad.animate
+      if (animate) {
+        retired = layer(deck.width, deck.height)
+        retired.className = 'tp-deck'
+        retired.setAttribute('aria-hidden', 'true')
+        retired.getContext('2d').drawImage(deck, 0, 0)
+      }
+      refresh()
+      if (animate) {
+        const after = deck.getBoundingClientRect()
+        const last = pad.getBoundingClientRect()
+        Object.assign(retired.style, {
+          left: before.left - after.left + 'px',
+          top: before.top - after.top + 'px',
+          width: before.width + 'px',
+          height: before.height + 'px',
+        })
+        deck.before(retired)
+        const old = retired
+        const departure = move(old, [{ opacity: 1 }, { opacity: 0 }], 205)
+        departure.onfinish = () => {
+          old.remove()
+          if (retired === old) retired = null
+        }
+        move(deck, [{ opacity: 0 }, { opacity: 1 }], 295, ease, 40)
+        const dx = first.left - last.left,
+          dy = first.top - last.top
+        const scale = `scale(${first.width / last.width},${first.height / last.height})`
+        slide = move(pad, [{ transform: `translate(${dx}px, ${dy}px) ${scale}` }, { transform: 'none' }], 405)
+      }
+      announce(profile.name + ' selected')
+    }
+    let lastSize
+    function fitDevice() {
+      instrument.dataset.model = model
+      const w = instrument.clientWidth,
+        h = instrument.clientHeight
+      if (!w || !h) return
+      const key = [w, h, model, expanded].join('/')
+      if (key === lastSize) return
+      lastSize = key
+      const laptop = model === 'macbook'
+      const [ctx] = sizeCanvas(deck)
+      let width, top
+      if (laptop) {
+        // A phone shows the span from the left Option key through the left
+        // arrow. Both edges fall in key gutters, clear of engraved labels.
+        const zoom = expanded
+          ? clamp(1420 / w, 1, 2.03)
+          : page.clientWidth <= 655
+            ? book.width / (10.5 * 55.2)
+            : 1
+        const s = Math.min((w * zoom) / book.width, h / book.height)
+        const y = (h - s * book.height) / 2
+        width = s * book.glass
+        top = y + s * book.top
+        ctx.save()
+        ctx.translate((w - s * book.width) / 2, y)
+        ctx.scale(s, s)
+        drawDeck(ctx, w / s)
+        ctx.restore()
+      } else {
+        const aspectHeight = 1 / profile.ratio + profile.depth
+        width = Math.min(w, h / aspectHeight)
+        top = (h - width * aspectHeight) / 2
+        ctx.save()
+        ctx.translate((w - width) / 2, top)
+        magicBase(ctx, width, width / profile.ratio)
+        ctx.restore()
+      }
+      Object.assign(pad.style, {
+        left: (w - width) / 2 + 'px',
+        top: top + 'px',
+        width: width + 'px',
+        height: width / profile.ratio + 'px',
+        borderRadius: width * profile.corner + 'px',
+      })
+    }
+
+    // The standalone pad sits on a thin wedge. The brushed side wall is
+    // visible along the front, below the black isolation strip.
+    function magicBase(ctx, w, h) {
+      const wall = (depth, fill, inset = 0.002) => {
+        const b = w * inset
+        rounded(ctx, b, w * depth + b, w - 2 * b, h - 2 * b, w * (profile.corner - inset))
+        ctx.fillStyle = fill
+        ctx.fill()
+      }
+      const horizontal = stops => gradient(ctx.createLinearGradient(0, 0, w, 0), stops)
+      const d = profile.depth
+      wall(d, '#151516', 0.004)
+      wall(d - 0.002, '#5b5b5d')
+      wall(
+        d - 0.003,
+        horizontal([
+          [0, '#38383a'],
+          [0.006, '#717173'],
+          [0.021, '#bababa'],
+          [0.035, '#ededee'],
+          [0.058, '#c7c7c8'],
+          [0.14, '#b3b3b5'],
+          [0.39, '#c3c3c5'],
+          [0.73, '#979799'],
+          [0.93, '#b4b4b5'],
+          [0.967, '#d7d7d9'],
+          [0.985, '#939395'],
+          [0.996, '#717173'],
+          [1, '#353537'],
+        ])
+      )
+      ctx.save()
+      ctx.clip()
+      texture(ctx, 0.63)
+      ctx.restore()
+      wall(0.011, '#f1f1f2', 0.0024)
+      wall(0.0102, '#262628', 0.002)
+      wall(0.0091, '#0c0c0d', 0.0016)
+      wall(
+        0.0062,
+        horizontal([
+          [0, '#454547'],
+          [0.03, '#79797a'],
+          [0.06, '#484849'],
+          [0.67, '#39393b'],
+          [0.94, '#39393a'],
+          [0.98, '#606062'],
+          [1, '#303032'],
+        ]),
+        0
+      )
+    }
+
+    function exportImage(events, withCase) {
+      const field = contactField(events)
+      const width = 2400
+      const macbook = withCase && model === 'macbook'
+      const height = macbook
+        ? (width * book.height) / book.width
+        : width * (1 / profile.ratio + (withCase ? profile.depth : 0))
+      const canvas = layer(width, Math.ceil(height))
+      const ctx = canvas.getContext('2d')
+      if (macbook) {
+        ctx.scale(width / book.width, width / book.width)
+        ctx.save()
+        drawDeck(ctx, book.width)
+        ctx.restore()
+        ctx.translate((book.width - book.glass) / 2, book.top)
+        paintPad(ctx, book.glass, book.glass / profile.ratio, field, events)
+      } else {
+        const h = width / profile.ratio
+        if (withCase) magicBase(ctx, width, h)
+        paintPad(ctx, width, h, field, events)
+      }
+      return canvas
+    }
+    // Isotropic speckle is locked to the backing pixels so resizing the pad
+    // doesn't magnify the finish. Reuse this texture on the keyboard caps.
+    function texture(ctx, opacity = 1) {
+      if (!grain) {
+        grain = layer(221, 193)
+        const g = grain.getContext('2d'),
+          pixels = g.createImageData(grain.width, grain.height)
+        const random = randomStream(219)
+        for (let k = 0; k < pixels.data.length; k += 4) {
+          pixels.data[k] = pixels.data[k + 1] = pixels.data[k + 2] = random() < 0.46 ? 255 : 0
+          pixels.data[k + 3] = random() * 12
+        }
+        g.putImageData(pixels, 0, 0)
+      }
+      ctx.save()
+      ctx.resetTransform()
+      ctx.globalAlpha *= opacity
+      ctx.fillStyle = ctx.createPattern(grain, 'repeat')
+      ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height)
+      ctx.restore()
+    }
+    function drawDeck(ctx, span) {
+      const fade = (x, y, u, v, stops) => gradient(ctx.createLinearGradient(x, y, u, v), stops)
+      function shell(edge, y, fill) {
+        rounded(ctx, edge, -60, 1000 - 2 * edge, y + 60, 44 - edge)
+        ctx.fillStyle = fill
+        ctx.fill()
+      }
+      // The bottom shell rolls under a much narrower edge of polished metal.
+      shell(1, 421, '#070707')
+      shell(
+        0.4,
+        419.4,
+        fade(0, 410, 0, 420, [
+          [0, '#505052'],
+          [0.38, '#303031'],
+          [0.76, '#1b1b1c'],
+          [1, '#0e0e0f'],
+        ])
+      )
+      shell(
+        0,
+        416,
+        fade(0, 0, 1000, 0, [
+          [0, '#767678'],
+          [0.009, '#b2b2b4'],
+          [0.035, '#949496'],
+          [0.12, '#515153'],
+          [0.38, '#515153'],
+          [0.59, '#68686a'],
+          [0.78, '#414143'],
+          [0.95, '#4e4e50'],
+          [0.99, '#868688'],
+          [1, '#49494b'],
+        ])
+      )
+      shell(0.86, 414.65, '#303032')
+      shell(
+        1.4,
+        413.9,
+        fade(110, -60, 840, 580, [
+          [0, '#454547'],
+          [0.27, '#525254'],
+          [0.46, '#4a4a4c'],
+          [0.79, '#3b3b3d'],
+          [1, '#414143'],
+        ])
+      )
+      ctx.save()
+      ctx.clip()
+      // Soft grazing light down the left wrist rest and across the right corner.
+      ctx.fillStyle = fade(0, 270, 1000, 95, [
+        [0, '#ffffff0d'],
+        [0.12, '#ffffff07'],
+        [0.48, '#ffffff00'],
+        [0.84, '#00000006'],
+        [1, '#ffffff0d'],
+      ])
+      ctx.fillRect(0, 0, 1000, 415)
+      ctx.fillStyle = fade(0, 330, 0, 414, [
+        [0, '#00000000'],
+        [0.88, '#00000005'],
+        [0.97, '#ffffff04'],
+        [1, '#ffffff11'],
+      ])
+      ctx.fillRect(0, 330, 1000, 84)
+      texture(ctx, 0.9)
+      speakerGrilles(ctx)
+      paintKeys(ctx)
+      ctx.restore()
+      // Shallow, dished cut in the leading edge for lifting the display.
+      ctx.save()
+      ctx.translate(500, 415)
+      ctx.scale(0.77, 0.83)
+      ctx.translate(-500, -415)
+      const scoop = new Path2D('M387 415C393 415 393 403.2 405 403.2H595C607 403.2 607 415 613 415Z')
+      ctx.strokeStyle = '#161618'
+      ctx.lineWidth = 1.5
+      ctx.stroke(scoop)
+      ctx.fillStyle = fade(0, 403, 0, 415, [
+        [0, '#222224'],
+        [0.1, '#303032'],
+        [0.74, '#69696b'],
+        [0.93, '#5e5e60'],
+        [1, '#303032'],
+      ])
+      ctx.fill(scoop)
+      ctx.fillStyle = fade(387, 0, 613, 0, [
+        [0, '#00000085'],
+        [0.036, '#e7e7e744'],
+        [0.088, '#ffffff12'],
+        [0.33, '#ffffff08'],
+        [0.8, '#0000000c'],
+        [0.925, '#00000012'],
+        [0.964, '#00000069'],
+        [1, '#ffffff36'],
+      ])
+      ctx.fill(scoop)
+      ctx.fillStyle = '#d7d7d775'
+      ctx.fillRect(391, 414.25, 218, 0.8)
+      ctx.restore()
+      // A fine glint below the gasket is part of the recess, not the glass.
+      const x = (1000 - book.glass) / 2,
+        y = book.top,
+        h = book.glass / profile.ratio
+      for (const [b, fill] of [
+        [
+          2,
+          fade(x, y - 2, x + 32, y + h + 2, [
+            [0, '#1a1a1b'],
+            [0.13, '#363638'],
+            [0.84, '#5b5b5c'],
+            [1, '#959596'],
+          ]),
+        ],
+        [1.32, '#161617'],
+        [0.74, '#080809'],
+      ]) {
+        rounded(ctx, x - b, y - b, book.glass + 2 * b, h + 2 * b, book.glass * profile.corner + b)
+        ctx.fillStyle = fill
+        ctx.fill()
+      }
+      // Continue the keyboard beyond the frame. The falloff ends above the
+      // palm rest, leaving every point of the heatmap at full contrast.
+      ctx.globalCompositeOperation = 'destination-in'
+      ctx.fillStyle = fade(0, 0, 0, 63, [
+        [0, '#0000'],
+        [0.18, '#0002'],
+        [0.43, '#000a'],
+        [0.71, '#000'],
+        [1, '#000'],
+      ])
+      ctx.fillRect(0, -60, 1000, 500)
+      if (span < 999 && span > 700) {
+        const edge = Math.min(60, (span - book.glass) / 2 - 5)
+        const left = 500 - span / 2,
+          right = 500 + span / 2
+        ctx.fillStyle = fade(left, 0, right, 0, [
+          [0, '#0000'],
+          [edge / span, '#000'],
+          [1 - edge / span, '#000'],
+          [1, '#0000'],
+        ])
+        ctx.fillRect(left - 1, -1, span + 2, 430)
+      }
+    }
+    function speakerGrilles(ctx) {
+      const holes = new Path2D()
+      for (const offset of [26, 925]) {
+        for (let j = 0; j < 39; j++)
+          for (let i = 0; i < 24; i++) {
+            const x = offset + i * 2.08 + (j % 2) * 1.04,
+              y = 81 - j * 1.83
+            holes.moveTo(x + 0.61, y)
+            holes.arc(x, y, 0.61, 0, 2 * Math.PI)
+          }
+      }
+      ctx.save()
+      ctx.translate(0, 0.4)
+      ctx.fillStyle = '#ffffff22'
+      ctx.fill(holes)
+      ctx.translate(0, -0.4)
+      ctx.fillStyle = '#19191a'
+      ctx.fill(holes)
+      ctx.restore()
+    }
+    function paintKeys(ctx) {
+      const pitch = 55.2,
+        origin = (1000 - 14.5 * pitch) / 2
+      const well = (edge, fill) => {
+        rounded(ctx, origin - 7 - edge, -80, 14.5 * pitch + 14 + 2 * edge, 164 + edge, 12 + edge)
+        ctx.fillStyle = fill
+        ctx.fill()
+      }
+      well(1.7, '#ffffff42')
+      well(1.1, '#0c0c0d')
+      well(0, '#181819')
+      well(
+        -1.6,
+        gradient(ctx.createLinearGradient(0, 0, 0, 85), [
+          [0, '#161617'],
+          [0.7, '#202021'],
+          [1, '#232324'],
+        ])
+      )
+      ctx.save()
+      ctx.clip()
+      const key = (col, row, units, id, word = '', right = false) => {
+        const x = origin + col * pitch + 3.1,
+          y = 27 + row * 53.8
+        const arrow = typeof id === 'number'
+        const w = units * pitch - 6.2,
+          h = arrow ? 22.7 : 47.25
+        const r = arrow ? 3.9 : 5.25
+        ctx.save()
+        ctx.translate(x, y)
+        function cap(b, offset, fill) {
+          rounded(ctx, b, b + offset, w - 2 * b, h - 2 * b, r - b)
+          ctx.fillStyle = fill
+          ctx.fill()
+        }
+        const grad = stops => gradient(ctx.createLinearGradient(0, 0, 0, h), stops)
+        cap(-1.95, 1, '#0b0b0c')
+        cap(-1.27, 0.68, '#030304')
+        cap(
+          -0.42,
+          0.25,
+          grad([
+            [0, '#757576'],
+            [0.09, '#484849'],
+            [0.36, '#29292a'],
+            [0.91, '#232324'],
+            [1, '#0e0e0f'],
+          ])
+        )
+        cap(
+          0,
+          0,
+          grad([
+            [0, '#454546'],
+            [0.036, '#313132'],
+            [0.32, '#272728'],
+            [0.74, '#222223'],
+            [0.95, '#29292a'],
+            [1, '#1f1f20'],
+          ])
+        )
+        ctx.save()
+        ctx.clip()
+        ctx.translate(w / 2, h * 0.67)
+        ctx.scale(w * 0.65, h * 0.86)
+        ctx.fillStyle = gradient(ctx.createRadialGradient(0, 0, 0.1, 0, 0, 1), [
+          [0, '#00000019'],
+          [0.66, '#0505050e'],
+          [1, '#ffffff02'],
+        ])
+        ctx.fillRect(-1, -1, 2, 2)
+        ctx.restore()
+        if (id === null) {
+          ctx.restore()
+          return
+        }
+        ctx.lineCap = ctx.lineJoin = 'round'
+        ctx.strokeStyle = ctx.fillStyle = '#eeeeef'
+        if (arrow) {
+          ctx.translate(w * 0.5, h * 0.5)
+          ctx.rotate((Math.PI * id) / 2)
+          ctx.fill(new Path2D('M-3.1 -2.7L3.2 0 -3.1 2.7Z'))
+        } else {
+          const small = ctx.getTransform().a / 2 < 0.687 ? 1 : 0
+          const fn = id === 'Fn'
+          const gx = mix(right ? w - 10.6 : 10.6, w * 0.5, small)
+          const gy = mix(fn ? h - 10.75 : id === 'Ctrl' ? 8.55 : 10.4, h * 0.5, small)
+          const size = (fn ? 13.2 : 12.8) + small * 5
+          ctx.save()
+          ctx.translate(gx - size / 2, gy - size / 2)
+          ctx.scale(size / 24, size / 24)
+          ctx.lineWidth = (fn ? 1.32 : 1.55) + small * 0.28
+          ctx.stroke(new Path2D(legends[id]))
+          ctx.restore()
+          if (word && small < 1) {
+            ctx.globalAlpha = 1 - small
+            const s = 0.351,
+              gap = 6.5
+            const letters = Array.from(word, c => legends[c])
+            const length = letters.reduce((sum, [advance]) => sum + advance + gap, -gap)
+            ctx.translate((fn ? w - 11.3 : w / 2) - (length * s) / 2, h - 14.22)
+            ctx.scale(s, s)
+            ctx.lineWidth = 2.48
+            for (const [advance, d] of letters) {
+              ctx.stroke(new Path2D(d))
+              ctx.translate(advance + gap, 0)
+            }
+          }
+        }
+        ctx.restore()
+      }
+      key(0, -1, 2.25, null)
+      for (let i = 0; i < 10; i++) key(i + 2.25, -1, 1, null)
+      key(12.25, -1, 2.25, null)
+      key(0, 0, 1, 'Fn', 'fn')
+      key(1, 0, 1, 'Ctrl', 'control')
+      key(2, 0, 1, 'Opt', 'option')
+      key(3, 0, 1.25, 'Cmd', 'command')
+      key(4.25, 0, 5, null)
+      key(9.25, 0, 1.25, 'Cmd', 'command', true)
+      key(10.5, 0, 1, 'Opt', 'option', true)
+      key(12.5, 0, 1, 3)
+      key(11.5, 0.465, 1, 2)
+      key(12.5, 0.465, 1, 1)
+      key(13.5, 0.465, 1, 0)
+      texture(ctx, 0.44)
+      ctx.restore()
+    }
     // A sensor cell represents about 1.43 mm in both directions. Count a
     // stroke once per cell, even if it doubles back or reports 120 samples/s.
     const cols = 112,
-      rows = 80,
       radius = 3.5
-    const luma = q => 31 + 53 * Math.pow(Math.pow(clamp(q), 0.53), 1.31)
+    const luma = q => 33 + 145 * Math.pow(clamp(q), 0.66)
     function contactField(events) {
+      const { rows } = profile
       const counts = new Uint32Array(cols * rows),
-        seen = new Uint32Array(counts.length)
+        seen = new Uint32Array(counts.length),
+        secondaries = new Uint32Array(counts.length),
+        axisX = new Float32Array(counts.length),
+        axisY = new Float32Array(counts.length),
+        paths = new Float32Array(counts.length)
       let peak = 0,
-        id = 0
-      function stamp(x, y) {
+        id = 0,
+        secondary = false,
+        stroke = false
+      function stamp(x, y, a = 0, b = 0) {
         const yMax = Math.min(rows - 1, Math.floor(y + radius))
         for (let j = Math.max(0, Math.ceil(y - radius)); j <= yMax; j++) {
           const half = Math.sqrt(Math.max(0, radius * radius - (j - y) ** 2))
@@ -44261,50 +45033,87 @@ register({
             if (seen[k] === id) continue
             seen[k] = id
             peak = Math.max(peak, ++counts[k])
+            if (secondary) secondaries[k]++
+            if (stroke) {
+              axisX[k] += a
+              axisY[k] += b
+              paths[k]++
+            }
           }
         }
       }
       for (const e of events) {
         id++
+        secondary = e.k === 'secondary'
+        stroke = swiped(e)
         let x = e.p[0][0] * (cols - 1),
           y = e.p[0][1] * (rows - 1)
-        stamp(x, y)
+        let started = false
         for (let i = 1; i < e.p.length; i++) {
           const u = e.p[i][0] * (cols - 1),
             v = e.p[i][1] * (rows - 1)
-          const steps = Math.ceil(Math.hypot(u - x, v - y) / 1.3)
-          for (let n = 1; n <= steps; n++) stamp(mix(x, u, n / steps), mix(y, v, n / steps))
+          const dx = u - x,
+            dy = v - y,
+            length2 = dx * dx + dy * dy
+          if (!length2) continue
+          // Average the local angle modulo a half turn. A return stroke
+          // reinforces its outbound axis, while perpendicular paths cancel.
+          const a = (dx * dx - dy * dy) / length2,
+            b = (2 * dx * dy) / length2
+          const steps = Math.ceil(Math.sqrt(length2) / 1.3)
+          for (let n = started ? 1 : 0; n <= steps; n++)
+            stamp(mix(x, u, n / steps), mix(y, v, n / steps), a, b)
+          started = true
           x = u
           y = v
         }
+        if (!started) stamp(x, y)
       }
-      const field = Float32Array.from(counts, n => (peak ? n / peak : 0))
+      const field = Float32Array.from(counts)
+      const swipes = Uint32Array.from(paths)
       const temp = new Float32Array(counts.length)
       // Separable binomial blur on the display channel only. Probes and the
       // legend use unsmoothed counts, including along the four edges.
-      for (let pass = 0; pass < 3; pass++) {
-        for (let j = 0; j < rows; j++)
-          for (let i = 0; i < cols; i++) {
-            const k = j * cols + i
-            temp[k] =
-              (6 * field[k] +
-                4 * (field[k - (i ? 1 : 0)] + field[k + (i < cols - 1 ? 1 : 0)]) +
-                field[k - Math.min(i, 2)] +
-                field[k + Math.min(cols - i - 1, 2)]) /
-              16
-          }
-        for (let j = 0; j < rows; j++)
-          for (let i = 0; i < cols; i++) {
-            const k = j * cols + i
-            field[k] =
-              (6 * temp[k] +
-                4 * (temp[k - (j ? cols : 0)] + temp[k + (j < rows - 1 ? cols : 0)]) +
-                temp[k - Math.min(j, 2) * cols] +
-                temp[k + Math.min(rows - j - 1, 2) * cols]) /
-              16
-          }
+      function blur(field) {
+        for (let pass = 0; pass < 3; pass++) {
+          for (let j = 0; j < rows; j++)
+            for (let i = 0; i < cols; i++) {
+              const k = j * cols + i
+              temp[k] =
+                (6 * field[k] +
+                  4 * (field[k - (i ? 1 : 0)] + field[k + (i < cols - 1 ? 1 : 0)]) +
+                  field[k - Math.min(i, 2)] +
+                  field[k + Math.min(cols - i - 1, 2)]) /
+                16
+            }
+          for (let j = 0; j < rows; j++)
+            for (let i = 0; i < cols; i++) {
+              const k = j * cols + i
+              field[k] =
+                (6 * temp[k] +
+                  4 * (temp[k - (j ? cols : 0)] + temp[k + (j < rows - 1 ? cols : 0)]) +
+                  temp[k - Math.min(j, 2) * cols] +
+                  temp[k + Math.min(rows - j - 1, 2) * cols]) /
+                16
+            }
+        }
       }
-      return { counts, peak, field }
+      if (peak) {
+        blur(field)
+        if (mode === 'map' && events.length > 24) {
+          blur(paths)
+          blur(axisX)
+          blur(axisY)
+        }
+        for (let i = 0; i < field.length; i++) {
+          if (!field[i]) continue
+          paths[i] /= field[i]
+          axisX[i] /= field[i]
+          axisY[i] /= field[i]
+          field[i] /= peak
+        }
+      }
+      return { counts, peak, field, axisX, axisY, paths, swipes, secondaries }
     }
     function rounded(ctx, x, y, w, h, r) {
       ctx.beginPath()
@@ -44334,75 +45143,48 @@ register({
       for (const [pos, color] of stops) g.addColorStop(pos, color)
       return g
     }
-    const inset = 0.008,
-      corner = 0.058
     function glass(ctx, w, h) {
+      const { inset, corner } = profile
       const b = w * inset
       rounded(ctx, b, b, w - b * 2, h - b * 2, w * (corner - inset))
     }
     // Light catches the polished rim, then breaks at the rubber gasket.
     // The glass and the position overlay share the same inset and curvature.
     function housing(ctx, w, h) {
-      const bevel = (b, fill, lip = 0) => {
-        rounded(ctx, b * w, b * w, w * (1 - 2 * b), h - w * (2 * b + lip), w * (corner - b))
-        ctx.fillStyle = fill
+      const { corner } = profile
+      if (model === 'macbook') {
+        rounded(ctx, 0, 0, w, h, w * corner)
+        ctx.fillStyle = gradient(ctx.createLinearGradient(0, 0, w * 0.09, h), [
+          [0, '#1b1b1c'],
+          [0.12, '#666668'],
+          [0.54, '#4c4c4d'],
+          [1, '#646466'],
+        ])
         ctx.fill()
+        glass(ctx, w, h)
+        ctx.clip()
+        return
       }
-      const vertical = stops => gradient(ctx.createLinearGradient(0, 0, 0, h), stops)
-      const across = stops => gradient(ctx.createLinearGradient(0, 0, w, h * 0.38), stops)
-      bevel(
-        0,
-        vertical([
-          [0, '#e1e1e1'],
-          [0.04, '#747575'],
-          [0.6, '#535354'],
-          [0.95, '#797979'],
-          [1, '#292929'],
-        ])
-      )
-      bevel(
-        0.0011,
-        across([
-          [0, '#999a9a'],
-          [0.06, '#eaeaea'],
-          [0.17, '#898a8a'],
-          [0.46, '#c7c7c7'],
-          [0.75, '#707070'],
-          [0.94, '#c4c5c6'],
-          [1, '#626363'],
-        ]),
-        0.0016
-      )
-      bevel(
-        0.0029,
-        vertical([
-          [0, '#393939'],
-          [0.035, '#696969'],
-          [0.63, '#484848'],
-          [0.98, '#3c3c3c'],
-          [1, '#929292'],
-        ]),
-        0.0011
-      )
-      bevel(0.0046, '#0b0b0c')
-      bevel(
-        0.0062,
-        across([
-          [0, '#b4b4b4'],
-          [0.045, '#6b6b6b'],
-          [0.23, '#4d4d4d'],
-          [0.46, '#343434'],
-          [0.68, '#454545'],
-          [0.88, '#303030'],
-          [1, '#6a6a6a'],
-        ])
-      )
+      rounded(ctx, 0, 0, w, h, w * corner)
+      ctx.fillStyle = gradient(ctx.createLinearGradient(0, 0, 0.24 * w, h), [
+        [0, '#ababac'],
+        [0.16, '#7c7c7e'],
+        [0.45, '#4e4e50'],
+        [0.8, '#3f3f41'],
+        [1, '#242426'],
+      ])
+      ctx.fill()
+      const b = 0.0017 * w
+      rounded(ctx, b, b, w - 2 * b, h - 2 * b, w * corner - b)
+      ctx.fillStyle = '#353537'
+      ctx.fill()
       glass(ctx, w, h)
       ctx.clip()
     }
     // Marching squares. Resolve saddle cells at the mean so opposing
     // fingers form separate islands until their concentrations actually meet.
     function contours(ctx, field, w, h) {
+      const { rows } = profile
       const dx = w / (cols - 1),
         dy = h / (rows - 1),
         path = new Path2D()
@@ -44441,22 +45223,16 @@ register({
         [1, '#00000012'],
       ])
       ctx.fillRect(0, 0, w, h)
-      if (!grain) {
-        grain = layer(192, 192)
-        const g = grain.getContext('2d'),
-          pixels = g.createImageData(192, 192)
-        const random = randomStream(219)
-        for (let k = 0; k < pixels.data.length; k += 4) {
-          pixels.data[k] = pixels.data[k + 1] = pixels.data[k + 2] = random() < 0.5 ? 0 : 255
-          pixels.data[k + 3] = random() * 6
-        }
-        g.putImageData(pixels, 0, 0)
+      if (model === 'magic') {
+        ctx.fillStyle = gradient(ctx.createLinearGradient(0.18 * w, 0, w, 0.45 * h), [
+          [0, '#ffffff0d'],
+          [0.49, '#ffffff03'],
+          [0.88, '#00000009'],
+          [1, '#00000015'],
+        ])
+        ctx.fillRect(0, 0, w, h)
       }
-      ctx.save()
-      ctx.resetTransform()
-      ctx.fillStyle = ctx.createPattern(grain, 'repeat')
-      ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height)
-      ctx.restore()
+      texture(ctx, 0.38)
       glass(ctx, w, h)
       ctx.strokeStyle = '#10101050'
       ctx.lineWidth = w * 0.003
@@ -44484,126 +45260,210 @@ register({
       ctx.stroke()
       return [x * w, y * h]
     }
-    // A small set of spatially separated, unmodified strokes is easier to
-    // read than thousands of overlapping arrows. Sampling affects ink only.
-    function sampleTrails(paths, limit) {
-      if (paths.length <= limit) return paths
-      const result = []
-      const gap = limit < 12 ? 22 : 12
-      const step = Math.max(1, Math.floor(paths.length / 240))
-      for (let i = paths.length - 1; i >= 0 && result.length < limit; i -= step) {
-        const e = paths[i],
-          first = e.p[0],
-          last = e.p.at(-1)
-        if (distance(first, last) < 14) continue
+    const cellAt = ([u, v]) => Math.round(u * (cols - 1)) + Math.round(v * (profile.rows - 1)) * cols
+    // Pick real paths through the densest areas. Cap the comparison work,
+    // and keep the endpoints and midpoints of adjacent arrows separated.
+    function sampleTrails(paths, field) {
+      if (paths.length <= 9) return paths
+      const candidates = []
+      const stride = Math.ceil(paths.length / 480)
+      for (let i = paths.length - 1; i >= 0; i -= stride) {
+        const { p } = paths[i]
+        const length = distance(p[0], p.at(-1))
+        if (length < 11) continue
+        const points = [p[0], p[Math.floor(p.length / 2)], p.at(-1)]
+        const score = points.reduce((sum, point) => sum + field[cellAt(point)], 0) * Math.min(1, length / 33)
+        candidates.push({ event: paths[i], points, score })
+      }
+      candidates.sort((a, b) => b.score - a.score)
+      const chosen = []
+      for (const path of candidates) {
+        if (chosen.length >= 7) break
+        if (path.score < candidates[0].score * 0.17) break
         if (
-          result.every(
-            other =>
-              distance(first, other.p[0]) > gap &&
-              distance(last, other.p.at(-1)) > gap &&
-              distance(first, other.p.at(-1)) > gap * 0.55 &&
-              distance(last, other.p[0]) > gap * 0.55
+          chosen.every(({ points }) =>
+            points.every((a, i) =>
+              path.points.every((b, j) => distance(a, b) > (i === 1 || j === 1 ? 8 : 14))
+            )
           )
         )
-          result.push(e)
+          chosen.push(path)
       }
-      return result
+      return chosen.length ? chosen.map(c => c.event) : paths.slice(-5)
     }
-    function drawSensors(ctx, field, w, h) {
-      const dx = w / (cols - 1),
-        dy = h / (rows - 1)
-      for (let j = 1; j < rows; j++)
-        for (let i = 1; i < cols; i++) {
-          const value = field[j * cols + i]
-          if (value < 0.025) continue
-          const glow = clamp(value * 1.12)
-          ctx.fillStyle = `rgba(255,255,255,${0.03 + glow * 0.84})`
-          dot(ctx, i * dx, j * dy, dx * (0.105 + 0.218 * glow))
-        }
-    }
-    function traceInk(ctx, events, w, h) {
-      const clicks = events.filter(e => !swiped(e)),
-        paths = events.filter(swiped)
-      const detailed = mode === 'swipes',
-        individual = paths.length < 8
-      const lines = sampleTrails(paths, detailed ? 34 : 7)
-      ctx.lineCap = ctx.lineJoin = 'round'
-      for (const [i, e] of lines.entries()) {
-        const start = e.p[0],
-          end = e.p.at(-1)
-        const strong = individual || i < (detailed ? 9 : 4)
-        const alpha = individual ? 0.93 : strong ? (detailed ? 0.87 : 0.65) : detailed ? 0.36 : 0.29
-        const g = ctx.createLinearGradient(start[0] * w, start[1] * h, end[0] * w, end[1] * h)
-        const thickness = Math.max(0.65, w * (individual ? 0.0036 : strong ? 0.0026 : 0.0019))
-        if (individual) {
-          ctx.lineWidth = thickness * 2.7
-          ctx.strokeStyle = '#121212a8'
-          strokePath(ctx, e.p, w, h)
-        }
-        ctx.lineWidth = thickness
-        ctx.strokeStyle = gradient(g, [
-          [0, '#ffffff3b'],
-          [0.7, '#ffffffd6'],
-          [1, '#ffffff'],
-        ])
-        ctx.globalAlpha = alpha
-        const [x, y] = strokePath(ctx, e.p, w, h)
-        ctx.fillStyle = ctx.strokeStyle = '#fff'
-        let j = e.p.length - 2
-        while (j > 0 && distance(e.p[j], end) < 3) j--
-        const angle = Math.atan2(y - e.p[j][1] * h, x - e.p[j][0] * w)
-        const len = Math.max(3, w * (individual ? 0.017 : strong ? 0.011 : 0.008))
-        ctx.beginPath()
-        for (const s of [-1, 1]) {
-          ctx.moveTo(x, y)
-          ctx.lineTo(x - len * Math.cos(angle + s * 0.6), y - len * Math.sin(angle + s * 0.6))
-        }
-        if (individual) {
-          ctx.strokeStyle = '#121212d0'
-          ctx.lineWidth = thickness * 2.5
-          ctx.stroke()
-          ctx.lineWidth = thickness
-          ctx.strokeStyle = '#fff'
-        }
-        ctx.stroke()
-        if (strong) {
-          const r = Math.max(1.5, w * (individual ? 0.0058 : 0.0038))
-          if (individual) {
-            ctx.fillStyle = '#151515cc'
-            dot(ctx, start[0] * w, start[1] * h, r * 1.6)
-            ctx.fillStyle = '#fff'
+    function drawSensors(ctx, heat, w, h) {
+      const { rows } = profile
+      const { field, axisX, axisY, paths } = heat
+      // Evenly spaced contacts on the glass. Dots elongate along the
+      // measured stroke axis. Opposing directions are separated in Swipes.
+      const nx = Math.round(clamp(w / 6.65, 46, 74))
+      const ny = Math.round((nx * h) / w)
+      const dx = w / nx,
+        dy = h / ny
+      ctx.save()
+      ctx.lineCap = 'round'
+      ctx.strokeStyle = ctx.fillStyle = '#fff'
+      for (let j = 0; j < ny; j++)
+        for (let i = 0; i < nx; i++) {
+          const x = (i + 0.5) * dx,
+            y = (j + 0.5) * dy
+          const k = Math.round((x / w) * (cols - 1)) + Math.round((y / h) * (rows - 1)) * cols
+          const v = field[k]
+          if (v < 0.002) continue
+          const p = Math.sqrt(v)
+          const stretch = clamp(Math.hypot(axisX[k], axisY[k]) * 1.28 - 0.06)
+          // A crossing without a dominant angle should read as a dot.
+          const flow = smooth(clamp((paths[k] - 0.12) / 0.65)) * smooth(clamp(stretch / 0.21))
+          const r = dx * 0.387 * (0.43 + 0.56 * Math.pow(v, 0.35))
+          ctx.globalAlpha = Math.min(0.99, p * 0.98 + 0.02)
+          if (flow < 0.04) dot(ctx, x, y, r)
+          else {
+            const angle = Math.atan2(axisY[k], axisX[k]) * 0.5
+            const length = (0.17 + 0.096 * stretch) * dx * flow
+            const u = length * Math.cos(angle),
+              t = length * Math.sin(angle)
+            ctx.lineWidth = r * mix(2, 0.88 - 0.2 * stretch, flow)
+            ctx.beginPath()
+            ctx.moveTo(x - u, y - t)
+            ctx.lineTo(x + u, y + t)
+            ctx.stroke()
           }
-          dot(ctx, start[0] * w, start[1] * h, r)
         }
+      ctx.restore()
+    }
+    // In a dense click view, one spot per display cell keeps even a small
+    // secondary-click cluster legible. A filled ring means both occurred.
+    function clickMarks(ctx, clicks, w, h, field) {
+      const dense = clicks.length > 48
+      const across = Math.round(clamp(w / 5.9, 48, 84))
+      const down = Math.round((across * h) / w)
+      const cells = new Map()
+      for (const { k, p } of clicks) {
+        const [u, v] = p[0]
+        const i = Math.round(u * across),
+          j = Math.round(v * down)
+        const key = dense ? i + j * (across + 1) : cells.size
+        const spot = cells.get(key) ?? {
+          x: dense ? i / across : u,
+          y: dense ? j / down : v,
+          primary: 0,
+          secondary: 0,
+        }
+        if (k === 'secondary') spot.secondary++
+        else spot.primary++
+        cells.set(key, spot)
       }
-      ctx.globalAlpha = 1
-      const count = Math.min(clicks.length, mode === 'map' ? 146 : 1250)
-      for (let i = 0; i < count; i++) {
-        const e = clicks[Math.floor((clicks.length * (i + 1)) / count) - 1]
-        const [x, y] = e.p[0]
-        const r = w * (count < 35 ? 0.0056 : count < 185 ? 0.00265 : 0.00193)
-        if (count < 35) {
-          ctx.fillStyle = '#121212c0'
-          dot(ctx, x * w, y * h, e.k === 'secondary' ? r * 2.4 : r * 1.65)
+      ctx.save()
+      for (const spot of cells.values()) {
+        const { x, y, primary, secondary } = spot
+        const u = x * w,
+          v = y * h
+        const heat = field[cellAt([x, y])] ** 0.4
+        const unit = w / across
+        const r = dense ? unit * (0.14 + 0.24 * heat) : Math.max(1.95, w * 0.0057)
+        if (!dense) {
+          ctx.fillStyle = '#131314cd'
+          dot(ctx, u, v, r * (secondary ? 2.45 : 1.75))
         }
-        ctx.fillStyle = `rgba(255,255,255,${count < 35 ? 0.95 : 0.31 + (i % 7) * 0.069})`
-        if (e.k === 'secondary') {
-          ctx.strokeStyle = ctx.fillStyle
-          ctx.lineWidth = Math.max(0.7, r * 0.65)
+        ctx.globalAlpha = dense ? 0.22 + 0.78 * heat : 0.97
+        ctx.fillStyle = ctx.strokeStyle = '#fff'
+        if (secondary) {
+          const radius = dense ? Math.min(unit * 0.38, r * 1.14) : r * 1.5
+          ctx.lineWidth = dense ? Math.max(0.67, r * 0.5) : r * 0.6
           ctx.beginPath()
-          ctx.arc(x * w, y * h, r * 1.47, 0, Math.PI * 2)
+          ctx.arc(u, v, radius, 0, Math.PI * 2)
           ctx.stroke()
-        } else dot(ctx, x * w, y * h, r)
+        }
+        if (primary) dot(ctx, u, v, secondary ? r * 0.43 : r)
       }
+      ctx.restore()
+    }
+    function swipeMarks(ctx, paths, w, h, field) {
+      const individual = paths.length <= 9
+      const s = Math.max(0.7, w / 450)
+      ctx.save()
+      ctx.lineCap = ctx.lineJoin = 'round'
+      const along = (p, stops) => {
+        const start = p[0],
+          end = p.at(-1)
+        return gradient(ctx.createLinearGradient(start[0] * w, start[1] * h, end[0] * w, end[1] * h), stops)
+      }
+      if (!individual) {
+        // Hairlines underneath the leading paths retain the distribution of
+        // travel, with less ink at the first contact than at lift-off.
+        const n = Math.min(380, paths.length)
+        ctx.globalAlpha = 0.12
+        ctx.lineWidth = 0.92 * s
+        for (let i = 0; i < n; i++) {
+          const { p } = paths[Math.floor(((i + 0.5) * paths.length) / n)]
+          ctx.strokeStyle = along(p, [
+            [0, '#ffffff00'],
+            [0.46, '#ffffff8a'],
+            [0.9, '#ffffff'],
+            [1, '#ffffff13'],
+          ])
+          strokePath(ctx, p, w, h)
+        }
+        ctx.globalAlpha = 1
+      }
+      for (const { p } of sampleTrails(paths, field)) {
+        const start = p[0],
+          end = p.at(-1)
+        let j = p.length - 2
+        while (j > 0 && distance(p[j], end) < 3) j--
+        const angle = Math.atan2((end[1] - p[j][1]) * h, (end[0] - p[j][0]) * w)
+        ctx.lineWidth = 3.45 * s
+        ctx.strokeStyle = individual ? '#11111199' : '#12121248'
+        strokePath(ctx, p, w, h)
+        ctx.lineWidth = s * (individual ? 1.85 : 1.5)
+        ctx.strokeStyle = along(p, [
+          [0, individual ? '#ffffff98' : '#ffffff65'],
+          [0.72, '#ffffffed'],
+          [1, '#fff'],
+        ])
+        const [x, y] = strokePath(ctx, p, w, h)
+        ctx.save()
+        ctx.translate(x, y)
+        ctx.rotate(angle)
+        const size = Math.min(
+          s * (individual ? 1.15 : 1),
+          Math.hypot(x - start[0] * w, y - start[1] * h) / 12
+        )
+        ctx.scale(size, size)
+        ctx.fillStyle = '#fff'
+        ctx.fill(
+          new Path2D('M-7 -3.1Q-7.5 -4.1 -6.45 -3.7L1 -.48Q1.9 0 1 .48L-6.45 3.7Q-7.5 4.1 -7 3.1L-5.45 0Z')
+        )
+        ctx.restore()
+        const r = s * (individual ? 2.55 : 1.9)
+        ctx.fillStyle = '#171718ad'
+        dot(ctx, start[0] * w, start[1] * h, r * 1.54)
+        ctx.fillStyle = '#fff'
+        dot(ctx, start[0] * w, start[1] * h, r)
+      }
+      ctx.restore()
+    }
+    function traceInk(ctx, events, w, h, field) {
+      const clicks = events.filter(e => !swiped(e))
+      const paths = events.filter(swiped)
+      if (paths.length) swipeMarks(ctx, paths, w, h, field)
+      if (clicks.length) clickMarks(ctx, clicks, w, h, field)
     }
     function paintPad(ctx, w, h, heat, events) {
+      const { rows, inset } = profile
+      const textured = showMarks && mode === 'map' && events.length > 24
       ctx.save()
       housing(ctx, w, h)
       const ramp = layer(cols, rows),
         r = ramp.getContext('2d')
       const pixels = r.createImageData(cols, rows)
       for (let i = 0; i < heat.field.length; i++) {
-        pixels.data[4 * i] = pixels.data[4 * i + 1] = pixels.data[4 * i + 2] = luma(heat.field[i])
+        pixels.data[4 * i] =
+          pixels.data[4 * i + 1] =
+          pixels.data[4 * i + 2] =
+            showMarks
+              ? 33 + (textured ? 63 : events.length > 24 ? 43 : 67) * Math.pow(heat.field[i], 0.74)
+              : luma(heat.field[i])
         pixels.data[4 * i + 3] = 255
       }
       r.putImageData(pixels, 0, 0)
@@ -44615,9 +45475,9 @@ register({
       const dx = x / (cols - 1),
         dy = y / (rows - 1)
       ctx.drawImage(ramp, -dx / 2, -dy / 2, x + dx, y + dy)
-      drawSensors(ctx, heat.field, x, y)
+      if (textured) drawSensors(ctx, heat, x, y)
       if (showContours) contours(ctx, heat.field, x, y)
-      if (showMarks) traceInk(ctx, events, x, y)
+      if (showMarks && !textured) traceInk(ctx, events, x, y, heat.field)
       ctx.restore()
       finishGlass(ctx, w, h)
       ctx.restore()
@@ -44649,6 +45509,7 @@ register({
       transition.width = transition.height = 0
     }
     function drawSurface(animate = false) {
+      fitDevice()
       const dissolve = animate && !still && !session && surface.clientWidth && surface.animate
       if (dissolve) {
         if (fade) {
@@ -44680,48 +45541,49 @@ register({
     }
     function position(event) {
       const rect = pad.getBoundingClientRect(),
-        b = rect.width * inset
+        b = rect.width * profile.inset
       return [
         clamp((event.clientX - rect.x - b) / (rect.width - 2 * b)),
         clamp((event.clientY - rect.y - b) / (rect.height - 2 * b)),
       ]
     }
     function focusZone(ctx, w, h, z) {
-      const x = ((z % 3) * w) / 3,
-        y = (Math.floor(z / 3) * h) / 3
-      ctx.fillStyle = '#09090996'
+      const half = typeof z === 'string'
+      const width = half ? w / 2 : w / 3,
+        height = half ? h : h / 3
+      const x = half ? (z === 'left' ? 0 : width) : (z % 3) * width
+      const y = half ? 0 : Math.floor(z / 3) * height
+      const edge = Math.max(0, (w * (profile.corner - profile.inset)) / (1 - 2 * profile.inset) - 1.5)
+      const inner = Math.max(4, w * 0.016)
+      const corners = [
+        x === 0 && y === 0 ? edge : inner,
+        x + width >= w - 0.01 && y === 0 ? edge : inner,
+        x + width >= w - 0.01 && y + height >= h - 0.01 ? edge : inner,
+        x === 0 && y + height >= h - 0.01 ? edge : inner,
+      ]
+      ctx.fillStyle = '#090909ad'
       ctx.beginPath()
       ctx.rect(0, 0, w, h)
-      ctx.rect(x, y, w / 3, h / 3)
+      ctx.roundRect(x + 1.5, y + 1.5, width - 3, height - 3, corners)
       ctx.fill('evenodd')
-      ctx.lineWidth = 1
-      ctx.strokeStyle = '#ffffff6b'
-      ctx.strokeRect(x + 0.5, y + 0.5, w / 3 - 1, h / 3 - 1)
-      ctx.strokeStyle = '#f0f0f0'
-      ctx.lineWidth = 1.65
-      for (let i = 0; i < 4; i++) {
-        const a = i % 2 ? -1 : 1,
-          b = i < 2 ? 1 : -1
-        const u = x + (a < 0 ? w / 3 - 1 : 1),
-          v = y + (b < 0 ? h / 3 - 1 : 1)
-        ctx.beginPath()
-        ctx.moveTo(u + 10 * a, v)
-        ctx.lineTo(u, v)
-        ctx.lineTo(u, v + 10 * b)
-        ctx.stroke()
-      }
+      ctx.lineWidth = 1.1
+      ctx.strokeStyle = '#fffd'
+      ctx.beginPath()
+      ctx.roundRect(x + 1.5, y + 1.5, width - 3, height - 3, corners)
+      ctx.stroke()
     }
     function drawOverlay() {
       const dims = sizeCanvas(overlay)
       if (!dims) return
       const [ctx, width, height] = dims
-      const b = width * inset,
+      const b = width * profile.inset,
         w = width - 2 * b,
         h = height - 2 * b
       ctx.save()
       glass(ctx, width, height)
+      ctx.clip()
       ctx.translate(b, b)
-      if (grid || zone != null || previewZone != null) {
+      if (grid || typeof (previewZone ?? zone) === 'number') {
         ctx.setLineDash([2, 4])
         ctx.strokeStyle = '#ffffff69'
         ctx.lineWidth = 1
@@ -44782,21 +45644,54 @@ register({
       }
       ctx.restore()
     }
-    function inspectPad(point) {
+    function markProbe(point) {
+      if (probe) zoneButtons[zoneOf(probe)].classList.remove('tp-hover')
       probe = point
+      if (probe) zoneButtons[zoneOf(probe)].classList.add('tp-hover')
+    }
+    function inspectPad(point) {
+      markProbe(point)
       if (point && !recording() && !replay) {
         const [x, y] = point
-        const n = heat.counts[Math.round(x * (cols - 1)) + Math.round(y * (rows - 1)) * cols]
+        const k = cellAt(point)
+        const n = heat.counts[k]
         const region = zoneOf(point)
-        const value = `${countFmt(n)} ${n === 1 ? 'gesture' : 'gestures'}`
-        set(reading, `<b>${zones[region]}</b><span>${value} within 5 mm</span>`)
+        const kind = mode === 'map' ? 'gesture' : mode === 'clicks' ? 'click' : 'swipe'
+        const value = `${countFmt(n)} ${kind}${n === 1 ? '' : 's'} within 5 mm`
+        const detail = $('.tp-probe-parts', reading)
+        $('b', reading).textContent = zones[region]
+        $('.tp-probe-main span', reading).textContent = value
+        detail.hidden = !n || mode === 'swipes'
+        if (!detail.hidden) {
+          const rhs = mode === 'map' ? heat.swipes[k] : heat.secondaries[k]
+          detail.firstChild.textContent =
+            mode === 'map'
+              ? `${countFmt(n - rhs)} ${n - rhs === 1 ? 'click' : 'clicks'}`
+              : `${countFmt(n - rhs)} primary`
+          detail.lastChild.textContent =
+            mode === 'map'
+              ? `${countFmt(rhs)} ${rhs === 1 ? 'swipe' : 'swipes'}`
+              : `${countFmt(rhs)} secondary`
+        }
         reading.hidden = false
-        const x0 = pad.offsetLeft + x * pad.offsetWidth,
-          y0 = pad.offsetTop + y * pad.offsetHeight
-        reading.style.left =
-          clamp(x0 - reading.offsetWidth / 2, 0, instrument.clientWidth - reading.offsetWidth) + 'px'
-        reading.style.top = (y0 < reading.offsetHeight + 24 ? y0 + 18 : y0 - reading.offsetHeight - 18) + 'px'
-        if (document.activeElement === pad) announce(zones[region] + ', ' + value + ' within 5 millimeters')
+        const rect = pad.getBoundingClientRect(),
+          frame = instrument.getBoundingClientRect()
+        const b = rect.width * profile.inset
+        const x0 = rect.left - frame.left + b + x * (rect.width - 2 * b)
+        const y0 = rect.top - frame.top + b + y * (rect.height - 2 * b)
+        const gap = Math.max(16, (rect.width * 5) / WIDTH + 6)
+        reading.style.left = clamp(x0 - reading.offsetWidth / 2, 0, frame.width - reading.offsetWidth) + 'px'
+        reading.style.top =
+          (y0 < reading.offsetHeight + gap ? y0 + gap : y0 - reading.offsetHeight - gap) + 'px'
+        if (document.activeElement === pad)
+          announce(
+            zones[region] +
+              ', ' +
+              value +
+              (detail.hidden
+                ? ''
+                : ', ' + detail.firstChild.textContent + ', ' + detail.lastChild.textContent)
+          )
       } else reading.hidden = true
       drawOverlay()
     }
@@ -44805,11 +45700,13 @@ register({
       zone = zone === id ? null : id
       previewZone = null
       refresh(true, true)
-      announce((zone == null ? 'All zones' : zones[zone]) + ', ' + countFmt(facts.detail.total) + ' gestures')
+      announce(
+        (zone == null ? 'All zones' : zoneName(zone)) + ', ' + countFmt(facts.detail.total) + ' gestures'
+      )
     }
     function padKey(e) {
       if (session || e.altKey || e.ctrlKey || e.metaKey) return
-      const z = probe ? zoneOf(probe) : (zone ?? 4)
+      const z = probe ? zoneOf(probe) : typeof zone === 'number' ? zone : 4
       let x = z % 3,
         y = Math.floor(z / 3)
       switch (e.key) {
@@ -44856,6 +45753,7 @@ register({
       if (replay) return stopReplay()
       const events = facts.detail.events
       if (session || !events.length) return
+      cancelTouch()
       inspectPad(null)
       const recent = events.slice(-12)
       let index = 0,
@@ -44950,188 +45848,410 @@ register({
       if (old) reorder(ranking, old, 340)
     }
 
-    // Compass sectors are centered on their measured direction. Radial
-    // area, rather than radius, encodes the share of swipes in each octant.
+    // Radial divisions use the same zero and maximum for all eight bearings.
+    // Fractionally lit end marks preserve small nonzero values.
     function compass(angles) {
-      const peak = Math.max(1, ...angles),
-        center = 80
-      const polar = (i, r) => [
-        center + Math.sin((i * Math.PI) / 4) * r,
-        center - Math.cos((i * Math.PI) / 4) * r,
-      ]
-      const path = (i, r) =>
-        polar(i, r)
-          .map(v => v.toFixed(2))
-          .join(' ')
-      const rings = [19, 33, 47, 61].map(
-        r => `<circle cx="80" cy="80" r="${r}" fill="none" stroke="#373737" stroke-width=".8"/>`
-      )
+      const peak = Math.max(1, ...angles)
       const ticks = Array.from(
-        { length: 80 },
+        { length: 96 },
         (_, i) =>
-          `<path d="M${path(i / 10, 58)}L${path(i / 10, i % 10 ? 60 : 64)}" stroke="${i % 10 ? '#555' : '#bcbcbc'}" stroke-width="${i % 10 ? 0.75 : 1.3}"/>`
+          `<path d="M0 -63v${i % 12 ? (i % 6 ? 2.3 : 4) : 5}" transform="rotate(${i * 3.75})" stroke="${i % 12 ? '#525252' : '#aaa'}"/>`
       )
-      const sectors = angles.map((n, i) => {
-        const r = Math.sqrt(((54 ** 2 - 10 ** 2) * n) / peak + 10 ** 2)
-        return `<g><path d="M${path(i, 9)}L${path(i, 55)}" stroke="#383838" stroke-dasharray="2 3"/>
-          ${
-            n
-              ? `<path d="M${path(i - 0.422, 9)}L${path(i - 0.422, r)}A${r} ${r} 0 0 1 ${path(i + 0.422, r)}L${path(i + 0.422, 9)}A9 9 0 0 0 ${path(i - 0.422, 9)}Z"
-          fill="rgb(${Array(3)
-            .fill(Math.round(80 + 143 * Math.sqrt(n / peak)))
-            .join(
-              ','
-            )})" stroke="#fdfdfd77" stroke-width=".75" stroke-linejoin="round"><title>${directions[i]} · ${countFmt(n)}</title></path>`
-              : ''
-          }</g>`
+      const spokes = angles.map((n, i) => {
+        const strength = n / peak
+        const title = directions[i] + ' · ' + countFmt(n)
+        const arcs = Array.from({ length: 11 }, (_, j) => {
+          const r = 13 + j * 4.06
+          const x = r * 0.302,
+            y = r * 0.9533
+          const v = clamp(strength * 11 - j)
+          const light = Math.round(48 + v * (140 + j * 6))
+          return `<path d="M${-x} ${-y}A${r} ${r} 0 0 1 ${x} ${-y}" stroke="rgb(${light},${light},${light})"/>`
+        })
+        return `<g transform="rotate(${45 * i})" ${describe(title)}>
+          <title>${title}</title>
+          <path d="M-25 -60H25L0 0Z" fill="transparent"/>
+          <g stroke-width="2.1">${arcs.join('')}</g>
+          <path d="M0 -67v-10m-3.5 3.5L0 -77l3.5 3.5" stroke="${i % 2 ? '#737373' : '#ccc'}" stroke-width="1.25"/>
+        </g>`
       })
-      const arrows = [0, 2, 4, 6].map(
-        i =>
-          `<path d="M80 2v10m-3.5-6.5L80 2l3.5 3.5" transform="rotate(${i * 45} 80 80)" stroke="#adadad" stroke-width="1.35" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
-      )
-      return `<svg class="tp-compass" viewBox="0 0 160 160" role="img" aria-label="${angles.map((n, i) => directions[i] + ' ' + n).join(', ')}">
-        ${rings.join('')}${ticks.join('')}${sectors.join('')}${arrows.join('')}
-        <circle cx="80" cy="80" r="3" fill="#dedede"/><circle cx="80" cy="80" r="6.5" fill="none" stroke="#696969"/>
+      return `<svg class="tp-compass" viewBox="-80 -80 160 160" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img"
+        aria-label="${angles.map((n, i) => directions[i] + ' ' + n).join(', ')}">
+        <circle r="7" stroke="#505050"/><circle r="2.5" fill="#ddd"/>
+        ${ticks.join('')}${spokes.join('')}
       </svg>`
     }
-    function clickSplit(d) {
-      const shares = [d.clicks - d.right, d.right]
-      const groups = shares.map((n, i) => {
-        const fill = Math.round(44 + 150 * (n / (d.clicks || 1)))
-        return `<rect x="${i * 64 + 13}" y="35" rx="6" width="62" height="90" fill="rgb(${fill},${fill},${fill})"/>
-          <g transform="translate(${i * 64 + 44},80)" stroke="${fill > 130 ? '#222' : '#ccc'}" fill="none" stroke-width="1.6">
-          <circle r="8"/><circle r="3"/>${i ? '<circle r="12" opacity=".65"/>' : ''}</g>`
-      })
-      return `<svg class="tp-compass" viewBox="0 0 152 160" aria-hidden="true"><rect x="8" y="30" width="136" height="100" rx="11" fill="#191919" stroke="#797979"/>${groups.join('')}</svg>`
+
+    // Stylized ridges, drawn from fixed curves. Only their illumination
+    // uses data, specifically the half where each gesture began.
+    function fingerprint(right, strength) {
+      const curves = [
+        'M18 15C34 1 61 -2 79 13',
+        'M9 33C19 7 59 -2 82 20Q89 27 92 37',
+        'M5 56C6 18 42 4 67 16C84 24 90 38 91 55',
+        'M4 75C12 58 4 39 23 24C35 14 53 12 68 21',
+        'M73 25C91 41 82 58 95 76',
+        'M7 82C18 62 8 45 26 28C39 16 60 17 73 31Q81 40 82 57Q83 72 94 82',
+        'M9 88C26 63 13 48 30 32C42 21 62 23 72 38C82 53 70 66 92 89',
+        'M11 94C31 71 18 52 33 36C43 26 59 27 68 40C76 53 66 72 90 94',
+        'M15 99C28 82 28 71 29 56C31 31 56 26 65 44C72 57 62 73 87 99',
+        'M18 104C23 97 29 91 31 81',
+        'M33 74C35 64 31 54 39 45C45 38 56 38 60 47C67 60 59 76 83 103',
+        'M22 108C39 90 38 75 39 58C40 45 51 41 56 49C61 57 54 80 80 107',
+        'M26 112C45 91 42 75 44 58C45 49 51 47 52 57C54 70 51 85 76 111',
+        'M47 58C47 77 48 95 71 115',
+        'M47 84C45 94 40 105 30 115',
+        'M48 91C45 102 39 110 35 118',
+        'M49 99C47 106 45 110 39 119',
+        'M51 97C55 106 59 111 67 118',
+        'M51 105C54 111 58 116 62 120',
+        'M50 110C49 114 47 118 45 121',
+        'M51 115L56 121',
+      ]
+      const ink = Math.round(93 + 151 * Math.sqrt(strength))
+      const id = 'tp-ink-' + (right ? 'r' : 'l')
+      return `<svg viewBox="-4 -4 108 136" fill="none" stroke-width="1.96" stroke-linecap="round" aria-hidden="true">
+        <defs><linearGradient id="${id}" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0" stop-color="rgb(${ink},${ink},${ink})"/>
+          <stop offset="${0.16 + strength * 0.5}" stop-color="rgb(${ink},${ink},${ink})"/>
+          <stop offset="1" stop-color="#484848"/>
+        </linearGradient></defs>
+        <g transform="${right ? 'translate(100,0) scale(-1 1)' : ''} rotate(-12,50,62)" stroke="url(#${id})">
+          <path d="${curves.join('')}"/>
+        </g>
+      </svg>`
     }
-    function updateBreakdown(animate) {
-      const d = facts.detail,
-        a = d.angles
-      const split = mode === 'clicks' || (mode === 'map' && d.clicks && !d.swipes)
-      const total = split ? d.clicks : d.swipes
-      const rows = split
-        ? [
-            ['Primary', d.clicks - d.right],
-            ['Secondary', d.right],
-          ]
-        : [
-            ['Up', a[0]],
-            ['Down', a[4]],
-            ['Left', a[6]],
-            ['Right', a[2]],
-            ['Diagonal', a[1] + a[3] + a[5] + a[7]],
-          ]
-      find('.tp-lens h2').textContent = split ? 'Click types' : 'Swipe direction'
-      find('.tp-lens-count').textContent =
-        countFmt(total) + (split ? (total === 1 ? ' click' : ' clicks') : total === 1 ? ' swipe' : ' swipes')
+    function balance(share, labels, counts, types) {
       const summary = find('.tp-summary')
+      const total = counts[0] + counts[1]
+      const visual = (side, i) => {
+        const percent = total
+          ? ((i ? 1000 - Math.round(share * 1000) : Math.round(share * 1000)) / 10).toFixed(1) + '%'
+          : '—'
+        const strength = total ? counts[i] / total : 0
+        const caption = `<span class="tp-ratio"><strong>${percent}</strong>${labels[i]}</span>`
+        const image = types ? clickPrint(i, strength) : fingerprint(i, strength)
+        const attrs = types
+          ? ''
+          : `aria-pressed="${zone === side}" data-side="${side}" ${session ? 'disabled' : ''}`
+        const tag = types ? 'div' : 'button'
+        return `<${tag} class="tp-half" ${attrs} ${describe(countFmt(counts[i]) + ' ' + (types ? 'clicks' : (counts[i] === 1 ? 'gesture' : 'gestures') + ' on the ' + side))}>
+          ${caption}${image}
+        </${tag}>`
+      }
       set(
         summary,
-        `${split ? clickSplit(d) : compass(a)}
-        <div>${rows.map(([name, n]) => `<div class="tp-stat flex" ${describe(countFmt(n) + ' ' + (split ? 'clicks' : 'swipes'))}><span>${name}</span><strong class="num">${percent(n, total)}</strong></div>`).join('')}</div>`
+        `<div class="tp-balances">${visual('left', 0)}${visual('right', 1)}</div>
+        <div class="tp-divider" style="--pct:${share * 100}%"><i></i><i></i></div>`
       )
+      for (const b of $$('[data-side]', summary)) {
+        const side = b.dataset.side
+        const preview = v => {
+          if (session) return
+          previewZone = v
+          drawOverlay()
+        }
+        b.onpointerenter = e => {
+          if (e.pointerType === 'mouse') preview(side)
+        }
+        b.onpointerleave = b.onblur = () => preview(null)
+        b.onfocus = () => {
+          if (b.matches(':focus-visible')) preview(side)
+        }
+        b.onclick = () => selectZone(side)
+      }
+    }
+    function clickPrint(secondary, strength) {
+      const dots = []
+      for (let j = 0; j <= 12; j++)
+        for (let i = 0; i < 11; i++) {
+          const x = i - 5,
+            y = j - 6
+          const d = Math.hypot(x * 0.94, y * 0.815)
+          if (d > 5.04) continue
+          const v = clamp(1.11 - d / 4.98)
+          const radius = 1.5 + v * 1.72
+          const alpha = 0.09 + v * (0.47 + 0.43 * Math.sqrt(strength))
+          dots.push(`<circle cx="${x * 8.6 + 50}" cy="${y * 8.6 + 62}" r="${radius}" opacity="${alpha}"/>`)
+        }
+      return `<svg viewBox="0 0 100 124" aria-hidden="true" fill="${secondary ? 'none' : '#fff'}" stroke="${secondary ? '#fff' : 'none'}" stroke-width="1.45">${dots.join('')}</svg>`
+    }
+    const breakdowns = {
+      balance: [
+        'Touch balance',
+        'trackpad',
+        'Each gesture counts once, on the half where it started. Select either side to filter the activity and totals. The line art represents the two halves of the glass.',
+      ],
+      direction: [
+        'Swipe direction',
+        'padswipe',
+        'Directions run from the first point of each swipe to its last. The longest set of lines marks the busiest direction. The diagonal share includes all four corners.',
+      ],
+      types: [
+        'Click types',
+        'padclick',
+        'Filled dots indicate primary clicks. Rings indicate secondary clicks. The percentages include only clicks in the selected area and time range.',
+      ],
+    }
+    const lensOptions = () =>
+      mode === 'clicks'
+        ? ['types', 'balance']
+        : mode === 'swipes'
+          ? ['direction', 'balance']
+          : ['balance', 'direction', 'types']
+    const currentLens = () => lens ?? lensOptions()[0]
+    function chooseBreakdown(value) {
+      lens = value
+      updateBreakdown(true)
+    }
+    function cycleBreakdown(dir) {
+      const options = lensOptions()
+      chooseBreakdown(options[(options.indexOf(currentLens()) + dir + options.length) % options.length])
+    }
+    function breakdownMenu(button) {
+      menu(
+        button,
+        lensOptions().map(k =>
+          rowItem(breakdowns[k][1], breakdowns[k][0], () => chooseBreakdown(k), {
+            active: currentLens() === k,
+          })
+        )
+      )
+    }
+    function explainBreakdown() {
+      const [title, , desc] = breakdowns[currentLens()]
+      dialog({
+        title,
+        body: `<div class="tp-guide"><p>${desc}</p></div>`,
+        actions: '<button class="btn solid" data-dismiss>Done</button>',
+      })
+    }
+    function updateBreakdown(animate) {
+      const key = currentLens()
+      const d = key === 'balance' && typeof zone === 'string' ? facts.map : facts.detail
+      const summary = find('.tp-summary')
+      const focused = summary.contains(document.activeElement) ? document.activeElement?.dataset.side : null
+      $('span', action('breakdown')).textContent = breakdowns[key][0]
+      summary.dataset.lens = key
+      if (key === 'direction') {
+        const a = d.angles
+        const values = [
+          ['Up', a[0]],
+          ['Down', a[4]],
+          ['Left', a[6]],
+          ['Right', a[2]],
+          ['Diagonal', a[1] + a[3] + a[5] + a[7]],
+        ]
+        set(
+          summary,
+          `${compass(a)}
+          <div class="tp-stats">${values.map(([name, n]) => `<div class="tp-stat flex" ${describe(countFmt(n) + ' ' + (n === 1 ? 'swipe' : 'swipes'))}><span>${name}</span><strong class="num">${percent(n, d.swipes)}</strong></div>`).join('')}</div>`
+        )
+      } else {
+        const types = key === 'types'
+        const left = types
+          ? d.clicks - d.right
+          : d.events.reduce((sum, e) => sum + (halfOf(e.p[0]) === 'left' ? 1 : 0), 0)
+        const total = types ? d.clicks : d.total
+        balance(
+          total ? left / total : 0.5,
+          types ? ['Primary', 'Secondary'] : ['Left', 'Right'],
+          [left, total - left],
+          types
+        )
+      }
+      if (focused) $(`[data-side="${focused}"]`, summary)?.focus({ preventScroll: true })
       if (animate)
         move(
-          $('.tp-compass', summary),
+          summary,
           [
-            { opacity: 0.4, scale: 0.94 },
-            { opacity: 1, scale: 1 },
+            { opacity: 0.42, translate: '0 3px' },
+            { opacity: 1, translate: '0 0' },
           ],
-          330,
+          280,
           ease
         )
     }
 
     // The full period stays in view while brushing. Only the map, totals
     // and columns inside the selected window use the filtered rows.
-    let plotBox
-    function drawActivity(animate = false) {
-      const dims = sizeCanvas(plot)
-      if (!dims) return
-      const [ctx, w, h] = dims
+    let plotBox, plotFrame
+    function activityLayout(w, h) {
       const { bins, matrix, hourly, days, max } = facts.series
-      const x0 = matrix ? 28 : 0,
-        right = matrix ? 1 : 38
-      const width = Math.max(1, w - x0 - right),
-        height = Math.max(1, h - 28),
-        y0 = 5
+      const x0 = w < 500 ? 27 : 39,
+        y0 = 11,
+        width = Math.max(1, w - x0 - 3),
+        height = Math.max(8, h - y0 - 28)
       const dx = width / (matrix ? 24 : bins.length),
         dy = height / 7
-      plotBox = { x0, y0, dx, dy }
-      const high = Math.max(1, max)
-      ctx.font = '11.5px Geist, system-ui, sans-serif'
-      ctx.textBaseline = 'middle'
-      ctx.textAlign = 'left'
-      if (!matrix) {
-        const increment = 10 ** Math.floor(Math.log10(high))
-        const unit = [1, 2, 2.5, 4, 5, 6, 8, 10].find(v => v * increment >= high)
-        const ceiling = Math.round(unit * increment)
-        const divisions = [4, 5, 3, 2, 1].find(n => ceiling % n === 0)
-        for (let j = 0; j <= divisions; j++) {
-          const y = Math.round(y0 + height * (1 - j / divisions)) + 0.5
-          ctx.strokeStyle = j ? '#272727' : '#373737'
-          ctx.lineWidth = 1
-          ctx.beginPath()
-          ctx.moveTo(0, y)
-          ctx.lineTo(width, y)
-          ctx.stroke()
-          ctx.textAlign = 'right'
-          ctx.fillStyle = '#aaa'
-          ctx.fillText(short((ceiling * j) / divisions), w - 1, y + 1)
-        }
-        for (let i = 0; i < bins.length; i++) {
-          if (!bins[i]) continue
-          const v = bins[i],
-            bar = Math.max(1, (v / ceiling) * height)
-          const gap = Math.min(7, dx * 0.29),
-            bw = Math.max(0.65, dx - gap)
-          const on = !brush || (i >= brush[0] && i <= brush[1])
-          const level = Math.round((on ? 76 : 34) + Math.sqrt(v / high) * (on ? 151 : 39))
-          ctx.fillStyle = chartIndex === i ? '#fff' : `rgb(${level},${level},${level})`
-          rounded(ctx, dx * i + gap / 2, y0 + height - bar, bw, bar, Math.min(bw * 0.22, bar / 2, 2))
-          ctx.fill()
-        }
-      } else {
-        for (let i = 0; i < bins.length; i++) {
-          const v = bins[i],
-            on = !brush || (i >= brush[0] && i <= brush[1])
-          const level = Math.round(33 + Math.sqrt(v / high) * (on ? 205 : 42))
-          ctx.fillStyle = chartIndex === i ? '#fff' : `rgb(${level},${level},${level})`
-          rounded(
-            ctx,
-            x0 + (i % 24) * dx + 1,
-            y0 + Math.floor(i / 24) * dy + 1,
-            dx - 2,
-            dy - 2,
-            Math.min(3, dx * 0.18)
-          )
-          ctx.fill()
-        }
-        ctx.fillStyle = '#a5a5a5'
-        for (let i = 0; i < 7; i += 2)
-          ctx.fillText(['Mon', '', 'Wed', '', 'Fri', '', 'Sun'][i], 0, y0 + dy * (i + 0.5))
-      }
+      const bw = Math.max(0.55, dx - Math.min(4, dx * 0.27))
+      const unit = 10 ** Math.floor(Math.log10(Math.max(1, max)))
+      const ceiling = max < 5 ? Math.max(1, max) : (Math.ceil((max / unit) * 4) * unit) / 4
+      const bars = bins.map((n, i) => {
+        const x = x0 + (matrix ? i % 24 : i) * dx + (dx - bw) / 2
+        const heightPx = matrix ? Math.max(1, dy - 3) : Math.max(1.5, (n / ceiling) * height)
+        const y = matrix ? y0 + Math.floor(i / 24) * dy + 1.5 : y0 + height - heightPx
+        const level = matrix
+          ? n
+            ? 56 + 179 * (n / max) ** 0.53
+            : 39
+          : n
+            ? 99 + 125 * (n / ceiling) ** 0.53
+            : 54
+        return [x, y, bw, heightPx, level]
+      })
       const hours = matrix || hourly || days === 1
-      const total = hours ? 24 : days
-      const step = hours ? (width > 540 ? 3 : 6) : Math.ceil(total / Math.max(1, Math.floor(width / 60)))
-      ctx.fillStyle = '#aaa'
+      const count = hours ? 24 : days
+      const step = hours
+        ? width < 410
+          ? 6
+          : width < 680
+            ? 4
+            : 3
+        : Math.ceil(days / Math.max(3, Math.floor(width / 58)))
+      const labels = []
+      for (let i = 0; i < count; i += step) {
+        const date = dayAt(facts.start, i)
+        const text = hours
+          ? pad2(i) + ':00'
+          : days <= 7
+            ? fmtDate(date, { weekday: 'short' }) + ' ' + new Date(date).getDate()
+            : fmtDate(date)
+        labels.push({ text, x: x0 + (width * (i + 0.5)) / count })
+      }
+      return { x0, y0, width, height, dx, dy, matrix, days, hours, labels, bars, ceiling }
+    }
+    function activityAxes(ctx, m) {
+      const { x0, y0, width, height, matrix, days, hours, labels, dy, ceiling } = m
+      const bottom = y0 + height
+      ctx.font = `440 ${width < 440 ? 10 : 11.5}px Geist, sans-serif`
+      ctx.textBaseline = 'middle'
+      ctx.textAlign = 'right'
+      ctx.fillStyle = '#a1a1a1'
+      ctx.lineWidth = 1
+      if (matrix) {
+        ;['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach((label, i) =>
+          ctx.fillText(label, x0 - 7, y0 + dy * (i + 0.5), x0 - 6)
+        )
+      } else {
+        ctx.setLineDash([2, 3])
+        ctx.strokeStyle = '#ffffff1a'
+        ctx.beginPath()
+        for (const fraction of [0, 0.5, 1]) {
+          if (fraction === 0.5 && (height < 76 || ceiling <= 2)) continue
+          const y = bottom - fraction * height
+          ctx.moveTo(x0, y)
+          ctx.lineTo(x0 + width, y)
+          ctx.fillText(short(+(ceiling * fraction).toFixed(1)), x0 - 9, y, Math.max(22, x0 - 5))
+        }
+        ctx.stroke()
+        ctx.setLineDash([])
+        ctx.lineWidth = 0.8
+        ctx.strokeStyle = '#ffffff16'
+        ctx.beginPath()
+        const rules = hours
+          ? labels.map(l => l.x)
+          : days <= 10
+            ? Array.from({ length: days - 1 }, (_, i) => x0 + (width * (i + 1)) / days)
+            : []
+        for (const x of rules) {
+          ctx.moveTo(x, y0)
+          ctx.lineTo(x, bottom + 3)
+        }
+        ctx.stroke()
+      }
       ctx.textAlign = 'center'
-      for (let i = 0; i < total; i += step) {
-        const x = x0 + (width * (i + 0.5)) / total
-        if (i && width + x0 - x < 16) break
-        const label = hours ? pad2(i) + ':00' : fmtDate(dayAt(facts.start, i))
-        ctx.fillText(label, clamp(x, x0 + 17, x0 + width - 17), h - 6)
+      let last = -10
+      for (const { text, x } of labels) {
+        const size = ctx.measureText(text).width
+        const cx = clamp(x, x0 - size * 0.23, x0 + width - size / 2)
+        if (cx - size / 2 <= last + 6) continue
+        ctx.fillText(text, cx, bottom + 18)
+        last = cx + size / 2
       }
-      if (!matrix && (seriesDrag || brush)) {
-        const [start, stop] = seriesDrag
-          ? [Math.min(seriesDrag.from, seriesDrag.to), Math.max(seriesDrag.from, seriesDrag.to)]
-          : brush
-        ctx.fillStyle = '#ffffff10'
-        ctx.fillRect(dx * start, y0, (stop - start + 1) * dx, height)
-        ctx.fillStyle = '#ffffff73'
-        for (const i of [start, stop + 1]) ctx.fillRect(Math.floor(dx * i), y0, 1, height)
+    }
+    function paintActivity(from, progress = 1) {
+      if (!active || !plotBox) return
+      const dims = sizeCanvas(plot)
+      if (!dims) return
+      const [ctx] = dims
+      const { matrix, x0, y0, width, height, dx, dy, bars } = plotBox
+      if (from) {
+        ctx.globalAlpha = 1 - progress
+        activityAxes(ctx, from)
+        ctx.globalAlpha = progress
       }
-      if (animate) move(plot, [{ opacity: 0.42 }, { opacity: 1 }], 260, ease)
+      activityAxes(ctx, plotBox)
+      ctx.globalAlpha = 1
+      if (chartIndex != null) {
+        const x = x0 + (matrix ? chartIndex % 24 : chartIndex) * dx
+        ctx.fillStyle = '#ffffff0a'
+        ctx.fillRect(x, y0, dx, height)
+        if (matrix) ctx.fillRect(x0, y0 + Math.floor(chartIndex / 24) * dy, width, dy)
+        else {
+          ctx.fillStyle = '#ffffff58'
+          ctx.fillRect(x + dx / 2 - 0.5, y0, 1, height)
+        }
+      }
+      const range = seriesDrag
+        ? [Math.min(seriesDrag.from, seriesDrag.to), Math.max(seriesDrag.from, seriesDrag.to)]
+        : brush
+      for (let i = 0; i < bars.length; i++) {
+        const selected = !range || (i >= range[0] && i <= range[1])
+        ctx.globalAlpha = selected ? 1 : 0.25
+        let box = bars[i]
+        if (from) {
+          const a = from.bars[Math.floor(((i + 0.5) * from.bars.length) / bars.length)]
+          const delay = (i * 0.098) / bars.length
+          const t = clamp((progress - delay) / (1 - delay))
+          const u = t * t * (6 + t * (3 * t - 8))
+          box = box.map((v, k) => mix(a[k], v, u))
+        }
+        const [x, y, w, h, tint] = box
+        const level = chartIndex === i ? 250 : Math.round(tint)
+        ctx.fillStyle = `rgb(${level},${level},${level})`
+        const r = Math.min(w / 3.1, h * 0.5, 3)
+        rounded(ctx, x, y, w, h, r)
+        ctx.fill()
+        if (!matrix && h > 3) {
+          ctx.fillStyle = `rgba(250,250,250,${0.55 * progress})`
+          rounded(ctx, x, y, w, Math.min(1.65, h), r * 0.4)
+          ctx.fill()
+        }
+      }
+      ctx.globalAlpha = 1
+      if (range) {
+        ctx.fillStyle = '#ffffff0e'
+        ctx.strokeStyle = '#edededb3'
+        ctx.lineWidth = 1
+        let start = range[0]
+        while (start <= range[1]) {
+          const end = matrix ? Math.min(range[1], start - (start % 24) + 23) : range[1]
+          const x = x0 + (matrix ? start % 24 : start) * dx
+          const y = matrix ? y0 + Math.floor(start / 24) * dy : y0
+          const w = (end - start + 1) * dx
+          rounded(ctx, x - 1, y - 1, w + 2, (matrix ? dy : height) + 2, Math.min(5, w * 0.25))
+          ctx.fill()
+          ctx.stroke()
+          start = end + 1
+        }
+      }
+    }
+    function drawActivity(animate = false) {
+      cancelAnimationFrame(plotFrame)
+      if (plot.clientWidth < 10 || plot.clientHeight < 20) return
+      const from = plotBox
+      plotBox = activityLayout(plot.clientWidth, plot.clientHeight)
+      if (!from || !animate || still || !pace || session) return paintActivity()
+      const start = performance.now()
+      function draw(t) {
+        if (!active) return
+        const progress = clamp((t - start) / (380 * pace))
+        if (progress === 1) return paintActivity()
+        paintActivity(from, progress)
+        plotFrame = requestAnimationFrame(draw)
+      }
+      draw(start)
     }
     function plotAt(e) {
       const { x0, y0, dx, dy } = plotBox,
@@ -45150,13 +46270,14 @@ register({
         const { x0, y0, dx, dy } = plotBox,
           { bins, label, matrix } = facts.series
         const x = x0 + ((matrix ? i % 24 : i) + 0.5) * dx
-        const y = matrix ? y0 + Math.floor(i / 24) * dy : y0
+        const y = plotBox.bars[i][1]
         set(bubble, `<span>${esc(label(i))}</span><b>${countFmt(bins[i])}</b>`)
         bubble.style.left = clamp(x - bubble.offsetWidth / 2, 0, plot.clientWidth - bubble.offsetWidth) + 'px'
-        bubble.style.top = y - bubble.offsetHeight - 3 + 'px'
+        bubble.style.top = Math.max(-18, y - bubble.offsetHeight - 8) + 'px'
         if (plot.matches(':focus-visible')) announce(label(i) + ', ' + countFmt(bins[i]))
       }
-      drawActivity()
+      cancelAnimationFrame(plotFrame)
+      paintActivity()
     }
     function selectTime(i, j = i) {
       if (session) return
@@ -45264,7 +46385,9 @@ register({
       if (!local || local.origin !== 'surface') return []
       try {
         const cutoff = dayAt(currentDay(), -364)
-        return parseData(local).filter(e => e.t >= cutoff).slice(-2000)
+        return parseData(local)
+          .filter(e => e.t >= cutoff)
+          .slice(-2000)
       } catch {
         return []
       }
@@ -45315,6 +46438,7 @@ register({
       zone = brush = null
       source = k
       mode = 'map'
+      lens = null
       chart = 'time'
       updateSource()
       setRange(k === 'sample' ? '7' : 'all')
@@ -45420,9 +46544,11 @@ register({
         [
           `${countFmt(selected.length)} gestures in view`,
           rowItem('photo', 'Heatmap image', () => {
-            const c = layer(2400, 1724)
-            paintPad(c.getContext('2d'), 2400, 1724, contactField(selected), selected)
-            c.toBlob(file => file && saveBlob(file, basename + '.png'))
+            exportImage(selected, false).toBlob(file => file && saveBlob(file, basename + '.png'))
+          }),
+          rowItem('trackpad', 'Device image', () => {
+            const name = basename + '-' + profile.name.replace(' ', '-') + '.png'
+            exportImage(selected, true).toBlob(file => file && saveBlob(file, name))
           }),
           rowItem(
             'jsonview',
@@ -45490,6 +46616,7 @@ register({
       session = { since: performance.now(), elapsed: 0, paused: false, previous: source }
       sources.session = []
       mode = 'map'
+      lens = null
       chart = 'time'
       source = 'session'
       span = 'all'
@@ -45529,6 +46656,7 @@ register({
       toast(n ? `${countFmt(n)} ${n === 1 ? 'gesture' : 'gestures'} · Session ended` : 'No gestures recorded')
     }
     function suspend() {
+      cancelTouch()
       if (recording()) togglePause()
       stopReplay()
       inspectPad(null)
@@ -45576,8 +46704,29 @@ register({
       feedback(p)
       if (sources.session.length >= 10000) endSession()
     }
+    // A quick tap still selects its zone. Wait for a deliberate hold before
+    // inspecting a spot so touching the glass to scroll stays effortless.
+    let touchProbe = null,
+      suppressTap = false
+    function cancelTouch() {
+      if (!touchProbe) return
+      clearTimeout(touchProbe.timer)
+      touchProbe = null
+      if (suppressTap && probe) inspectPad(null)
+    }
     function pointerDown(e) {
       if (!e.isPrimary || (e.button !== 0 && e.button !== 2)) return
+      cancelTouch()
+      suppressTap = false
+      if (e.pointerType === 'touch' && !session && !replay) {
+        const point = position(e)
+        const timer = setTimeout(() => {
+          suppressTap = true
+          inspectPad(point)
+        }, 330)
+        touchProbe = { id: e.pointerId, x: e.clientX, y: e.clientY, timer }
+        return
+      }
       if (!recording()) return
       finishWheel()
       if (!recording()) return
@@ -45600,6 +46749,7 @@ register({
       contact.points.push(point)
     }
     function pointerUp(e) {
+      if (touchProbe?.id === e.pointerId) return cancelTouch()
       if (!contact || contact.id !== e.pointerId || !recording()) return
       extend(position(e))
       const ended = contact
@@ -45630,6 +46780,7 @@ register({
     pad.onpointerdown = pointerDown
     pad.onpointerup = pointerUp
     pad.onlostpointercapture = pad.onpointercancel = e => {
+      if (touchProbe?.id === e.pointerId) cancelTouch()
       if (contact?.id === e.pointerId) {
         contact = null
         updateHeader(false)
@@ -45638,6 +46789,11 @@ register({
     }
     pad.onpointermove = e => {
       if (!e.isPrimary) return
+      if (touchProbe?.id === e.pointerId) {
+        if (suppressTap) inspectPad(position(e))
+        else if (Math.hypot(e.clientX - touchProbe.x, e.clientY - touchProbe.y) > 8) cancelTouch()
+        return
+      }
       if (contact?.id === e.pointerId) {
         extend(position(e))
         drawOverlay()
@@ -45645,12 +46801,12 @@ register({
     }
     pad.addEventListener('wheel', wheel, { passive: false })
     pad.oncontextmenu = e => {
-      if (session) e.preventDefault()
+      if (session || touchProbe || suppressTap) e.preventDefault()
     }
     pad.onpointerleave = pad.onblur = () => inspectPad(null)
     pad.onkeydown = padKey
     pad.onclick = e => {
-      if (session || !e.detail) return
+      if (session || !e.detail || suppressTap) return
       if (replay) return stopReplay()
       selectZone(zoneOf(position(e)))
     }
@@ -45664,7 +46820,9 @@ register({
     function refresh(animate = false, keepSurface = false) {
       if (!active) return
       stopReplay()
-      previewZone = probe = null
+      previewZone = null
+      cancelTouch()
+      markProbe(null)
       reading.hidden = bubble.hidden = true
       chartIndex = null
       facts = snapshot()
@@ -45701,7 +46859,7 @@ register({
         total = d.total,
         prev = facts.previous
       const title = mode === 'map' ? 'Gestures' : mode === 'clicks' ? 'Clicks' : 'Swipes'
-      find('.tp-label').textContent = title
+      find('.tp-label > span').textContent = title
       find('.tp-kind').textContent = title
       const number = find('.tp-total'),
         text = countFmt(total)
@@ -45740,9 +46898,16 @@ register({
       })
       studio.select(host, 'view', mode)
       find('.tp-scale span:last-child').textContent = short(heat.peak)
-      find('.tp-device').hidden = zone != null
+      studio.select(host, 'model', model)
+      pad.setAttribute(
+        'aria-label',
+        profile.name +
+          ' ' +
+          (mode === 'map' ? 'heatmap' : title.toLowerCase()) +
+          '. Hold to inspect a spot, or use arrow keys to explore and Enter to select a zone.'
+      )
       action('clear-zone').hidden = zone == null
-      if (zone != null) $('span', action('clear-zone')).textContent = zones[zone]
+      if (zone != null) $('span', action('clear-zone')).textContent = zoneName(zone)
       action('replay').disabled = !total || !!session
       const idle = find('.tp-idle')
       idle.hidden = !!contact || (!!facts.map.total && !session?.paused)
@@ -45767,7 +46932,9 @@ register({
           label(brush[0]) + (brush[0] === brush[1] ? '' : ' – ' + label(brush[1]))
       }
       find('.tp-peak').textContent =
-        !brush && facts.series.max ? 'Peak · ' + facts.series.label(facts.series.peak) : ''
+        !brush && facts.series.max
+          ? 'Peak · ' + facts.series.label(facts.series.peak) + '  ' + short(facts.series.max)
+          : ''
     }
     function setRange(value, to = bounds()[1]) {
       if (session) return
@@ -45805,6 +46972,7 @@ register({
     function view(value) {
       if (mode === value) return
       mode = value
+      lens = null
       refresh(true)
     }
     function graph(value) {
@@ -45817,15 +46985,25 @@ register({
       if (key === 'grid') grid = !grid
       if (key === 'marks') showMarks = !showMarks
       if (key === 'contours') showContours = !showContours
-      saveData('trackpad.view', { grid, marks: showMarks, contours: showContours })
+      saveDisplay()
       updateHeader(false)
       drawSurface(key !== 'grid')
+    }
+    function saveDisplay() {
+      saveData('trackpad.view', { model, grid, marks: showMarks, contours: showContours })
+    }
+    find('.tp-device').onkeydown = event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+      event.preventDefault()
+      event.stopPropagation()
+      selectModel(['ArrowLeft', 'Home'].includes(event.key) ? 'macbook' : 'magic')
+      find('.tp-device [aria-pressed="true"]').focus()
     }
     function deviceMenu(button) {
       menu(
         button,
         [
-          'Magic Trackpad',
+          profile.name,
           rowItem('padclick', 'Gesture marks', () => toggleLayer('marks'), { active: showMarks }),
           rowItem('ridge', 'Density contours', () => toggleLayer('contours'), { active: showContours }),
           rowItem('grid', 'Zone grid', () => toggleLayer('grid'), { active: grid }),
@@ -45842,8 +47020,9 @@ register({
       dialog({
         title: 'Reading the map',
         body: `<div class="tp-guide">
-        <p>Brighter glass means more gestures passed within 5 mm of that spot on the model. The scale runs from zero to the busiest spot in the current view.</p>
-        <p>Dots show clicks, rings show secondary clicks, and lines show the direction of swipes. Busy maps show a sample of the marks. All gestures contribute to the shading.</p>
+        <p>Brighter areas saw more gestures. Hover or touch and hold to count gestures within 5 mm on the illustrated surface. Each gesture counts once per spot. The scale runs from zero to the busiest spot.</p>
+        <p>On a busy heatmap, dots show where you click and short lines follow the angle of your swipes. Switch to Clicks to see primary dots and secondary rings. Nearby clicks share a mark.</p>
+        <p>Swipes shows individual paths from the first dot to the arrowhead. Busy areas show a sample of the paths. All gestures contribute to the shading.</p>
         <p>Each gesture belongs to the zone where it started. Select a zone to see its activity. Drag across the chart to narrow the time range.</p>
         <p>Browser sessions cover this surface only. Open a Mac recording to see physical contact positions.</p></div>`,
         accept: 'Done',
@@ -45871,7 +47050,8 @@ register({
     }
     function resize() {
       if (!active || !facts) return
-      probe = null
+      cancelTouch()
+      markProbe(null)
       reading.hidden = bubble.hidden = true
       updateDates()
       drawSurface()
@@ -45901,8 +47081,13 @@ register({
         refresh(true)
       },
       sort: sortZones,
+      breakdown: breakdownMenu,
+      'prev-breakdown': () => cycleBreakdown(-1),
+      'next-breakdown': () => cycleBreakdown(1),
+      'about-breakdown': explainBreakdown,
       grid: () => toggleLayer('grid'),
       device: deviceMenu,
+      model: (_, v) => selectModel(v),
       explain,
       replay: playGestures,
       expand: toggleExpanded,
@@ -45948,6 +47133,9 @@ register({
             rowItem('trackpad', 'Record on a Mac', macRecorder),
           ]),
       ...views.map(([k, label, glyph]) => rowItem(glyph, label + ' view', () => view(k))),
+      ...Object.entries(models).map(([v, { name }]) =>
+        rowItem('trackpad', name, () => selectModel(v), { active: model === v })
+      ),
       rowItem('grid', grid ? 'Hide zones' : 'Show zones', () => toggleLayer('grid')),
       rowItem('expand', expanded ? 'Collapse trackpad' : 'Expand trackpad', toggleExpanded),
       rowItem('info', 'Reading the trackpad map', explain),
@@ -45956,7 +47144,7 @@ register({
     return {
       enter() {
         active = true
-        observer.observe(pad)
+        observer.observe(instrument)
         observer.observe(plot)
         window.addEventListener('blur', suspend)
         document.addEventListener('visibilitychange', onVisibility)
@@ -45971,7 +47159,9 @@ register({
         window.removeEventListener('blur', suspend)
         document.removeEventListener('visibilitychange', onVisibility)
         cancelAnimationFrame(animation)
+        cancelAnimationFrame(plotFrame)
         stopTransition()
+        endChange()
         pulse = null
         seriesDrag = null
         stopReplay()
@@ -45990,10 +47180,31 @@ register({
         ['Pause or clear selection', 'Esc'],
       ],
       sources: {
-        'Trackpad map': [contactField, contours, housing, paintPad, traceInk, drawOverlay, playGestures],
+        'Trackpad map': [
+          contactField,
+          drawDeck,
+          paintKeys,
+          magicBase,
+          exportImage,
+          housing,
+          paintPad,
+          drawSensors,
+          traceInk,
+          swipeMarks,
+          clickMarks,
+          drawOverlay,
+          playGestures,
+        ],
         'Zone ranking': [zoneOf, summarize, rankZones, selectZone],
-        'Gesture breakdown': [bearing, updateBreakdown, compass],
-        'Activity timeline': [timeSeries, drawActivity, plotFocus],
+        'Gesture breakdown': [bearing, updateBreakdown, fingerprint, balance, compass],
+        'Activity timeline': [
+          timeSeries,
+          activityLayout,
+          activityAxes,
+          drawActivity,
+          paintActivity,
+          plotFocus,
+        ],
         'Trackpad session': [startSession, pointerDown, pointerUp, wheel, addGesture, parseData],
       },
     }

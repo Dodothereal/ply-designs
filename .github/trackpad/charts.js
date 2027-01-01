@@ -54,188 +54,410 @@
       if (old) reorder(ranking, old, 340)
     }
 
-    // Compass sectors are centered on their measured direction. Radial
-    // area, rather than radius, encodes the share of swipes in each octant.
+    // Radial divisions use the same zero and maximum for all eight bearings.
+    // Fractionally lit end marks preserve small nonzero values.
     function compass(angles) {
-      const peak = Math.max(1, ...angles),
-        center = 80
-      const polar = (i, r) => [
-        center + Math.sin((i * Math.PI) / 4) * r,
-        center - Math.cos((i * Math.PI) / 4) * r,
-      ]
-      const path = (i, r) =>
-        polar(i, r)
-          .map(v => v.toFixed(2))
-          .join(' ')
-      const rings = [19, 33, 47, 61].map(
-        r => `<circle cx="80" cy="80" r="${r}" fill="none" stroke="#373737" stroke-width=".8"/>`
-      )
+      const peak = Math.max(1, ...angles)
       const ticks = Array.from(
-        { length: 80 },
+        { length: 96 },
         (_, i) =>
-          `<path d="M${path(i / 10, 58)}L${path(i / 10, i % 10 ? 60 : 64)}" stroke="${i % 10 ? '#555' : '#bcbcbc'}" stroke-width="${i % 10 ? 0.75 : 1.3}"/>`
+          `<path d="M0 -63v${i % 12 ? (i % 6 ? 2.3 : 4) : 5}" transform="rotate(${i * 3.75})" stroke="${i % 12 ? '#525252' : '#aaa'}"/>`
       )
-      const sectors = angles.map((n, i) => {
-        const r = Math.sqrt(((54 ** 2 - 10 ** 2) * n) / peak + 10 ** 2)
-        return `<g><path d="M${path(i, 9)}L${path(i, 55)}" stroke="#383838" stroke-dasharray="2 3"/>
-          ${
-            n
-              ? `<path d="M${path(i - 0.422, 9)}L${path(i - 0.422, r)}A${r} ${r} 0 0 1 ${path(i + 0.422, r)}L${path(i + 0.422, 9)}A9 9 0 0 0 ${path(i - 0.422, 9)}Z"
-          fill="rgb(${Array(3)
-            .fill(Math.round(80 + 143 * Math.sqrt(n / peak)))
-            .join(
-              ','
-            )})" stroke="#fdfdfd77" stroke-width=".75" stroke-linejoin="round"><title>${directions[i]} · ${countFmt(n)}</title></path>`
-              : ''
-          }</g>`
+      const spokes = angles.map((n, i) => {
+        const strength = n / peak
+        const title = directions[i] + ' · ' + countFmt(n)
+        const arcs = Array.from({ length: 11 }, (_, j) => {
+          const r = 13 + j * 4.06
+          const x = r * 0.302,
+            y = r * 0.9533
+          const v = clamp(strength * 11 - j)
+          const light = Math.round(48 + v * (140 + j * 6))
+          return `<path d="M${-x} ${-y}A${r} ${r} 0 0 1 ${x} ${-y}" stroke="rgb(${light},${light},${light})"/>`
+        })
+        return `<g transform="rotate(${45 * i})" ${describe(title)}>
+          <title>${title}</title>
+          <path d="M-25 -60H25L0 0Z" fill="transparent"/>
+          <g stroke-width="2.1">${arcs.join('')}</g>
+          <path d="M0 -67v-10m-3.5 3.5L0 -77l3.5 3.5" stroke="${i % 2 ? '#737373' : '#ccc'}" stroke-width="1.25"/>
+        </g>`
       })
-      const arrows = [0, 2, 4, 6].map(
-        i =>
-          `<path d="M80 2v10m-3.5-6.5L80 2l3.5 3.5" transform="rotate(${i * 45} 80 80)" stroke="#adadad" stroke-width="1.35" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
-      )
-      return `<svg class="tp-compass" viewBox="0 0 160 160" role="img" aria-label="${angles.map((n, i) => directions[i] + ' ' + n).join(', ')}">
-        ${rings.join('')}${ticks.join('')}${sectors.join('')}${arrows.join('')}
-        <circle cx="80" cy="80" r="3" fill="#dedede"/><circle cx="80" cy="80" r="6.5" fill="none" stroke="#696969"/>
+      return `<svg class="tp-compass" viewBox="-80 -80 160 160" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img"
+        aria-label="${angles.map((n, i) => directions[i] + ' ' + n).join(', ')}">
+        <circle r="7" stroke="#505050"/><circle r="2.5" fill="#ddd"/>
+        ${ticks.join('')}${spokes.join('')}
       </svg>`
     }
-    function clickSplit(d) {
-      const shares = [d.clicks - d.right, d.right]
-      const groups = shares.map((n, i) => {
-        const fill = Math.round(44 + 150 * (n / (d.clicks || 1)))
-        return `<rect x="${i * 64 + 13}" y="35" rx="6" width="62" height="90" fill="rgb(${fill},${fill},${fill})"/>
-          <g transform="translate(${i * 64 + 44},80)" stroke="${fill > 130 ? '#222' : '#ccc'}" fill="none" stroke-width="1.6">
-          <circle r="8"/><circle r="3"/>${i ? '<circle r="12" opacity=".65"/>' : ''}</g>`
-      })
-      return `<svg class="tp-compass" viewBox="0 0 152 160" aria-hidden="true"><rect x="8" y="30" width="136" height="100" rx="11" fill="#191919" stroke="#797979"/>${groups.join('')}</svg>`
+
+    // Stylized ridges, drawn from fixed curves. Only their illumination
+    // uses data, specifically the half where each gesture began.
+    function fingerprint(right, strength) {
+      const curves = [
+        'M18 15C34 1 61 -2 79 13',
+        'M9 33C19 7 59 -2 82 20Q89 27 92 37',
+        'M5 56C6 18 42 4 67 16C84 24 90 38 91 55',
+        'M4 75C12 58 4 39 23 24C35 14 53 12 68 21',
+        'M73 25C91 41 82 58 95 76',
+        'M7 82C18 62 8 45 26 28C39 16 60 17 73 31Q81 40 82 57Q83 72 94 82',
+        'M9 88C26 63 13 48 30 32C42 21 62 23 72 38C82 53 70 66 92 89',
+        'M11 94C31 71 18 52 33 36C43 26 59 27 68 40C76 53 66 72 90 94',
+        'M15 99C28 82 28 71 29 56C31 31 56 26 65 44C72 57 62 73 87 99',
+        'M18 104C23 97 29 91 31 81',
+        'M33 74C35 64 31 54 39 45C45 38 56 38 60 47C67 60 59 76 83 103',
+        'M22 108C39 90 38 75 39 58C40 45 51 41 56 49C61 57 54 80 80 107',
+        'M26 112C45 91 42 75 44 58C45 49 51 47 52 57C54 70 51 85 76 111',
+        'M47 58C47 77 48 95 71 115',
+        'M47 84C45 94 40 105 30 115',
+        'M48 91C45 102 39 110 35 118',
+        'M49 99C47 106 45 110 39 119',
+        'M51 97C55 106 59 111 67 118',
+        'M51 105C54 111 58 116 62 120',
+        'M50 110C49 114 47 118 45 121',
+        'M51 115L56 121',
+      ]
+      const ink = Math.round(93 + 151 * Math.sqrt(strength))
+      const id = 'tp-ink-' + (right ? 'r' : 'l')
+      return `<svg viewBox="-4 -4 108 136" fill="none" stroke-width="1.96" stroke-linecap="round" aria-hidden="true">
+        <defs><linearGradient id="${id}" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0" stop-color="rgb(${ink},${ink},${ink})"/>
+          <stop offset="${0.16 + strength * 0.5}" stop-color="rgb(${ink},${ink},${ink})"/>
+          <stop offset="1" stop-color="#484848"/>
+        </linearGradient></defs>
+        <g transform="${right ? 'translate(100,0) scale(-1 1)' : ''} rotate(-12,50,62)" stroke="url(#${id})">
+          <path d="${curves.join('')}"/>
+        </g>
+      </svg>`
     }
-    function updateBreakdown(animate) {
-      const d = facts.detail,
-        a = d.angles
-      const split = mode === 'clicks' || (mode === 'map' && d.clicks && !d.swipes)
-      const total = split ? d.clicks : d.swipes
-      const rows = split
-        ? [
-            ['Primary', d.clicks - d.right],
-            ['Secondary', d.right],
-          ]
-        : [
-            ['Up', a[0]],
-            ['Down', a[4]],
-            ['Left', a[6]],
-            ['Right', a[2]],
-            ['Diagonal', a[1] + a[3] + a[5] + a[7]],
-          ]
-      find('.tp-lens h2').textContent = split ? 'Click types' : 'Swipe direction'
-      find('.tp-lens-count').textContent =
-        countFmt(total) + (split ? (total === 1 ? ' click' : ' clicks') : total === 1 ? ' swipe' : ' swipes')
+    function balance(share, labels, counts, types) {
       const summary = find('.tp-summary')
+      const total = counts[0] + counts[1]
+      const visual = (side, i) => {
+        const percent = total
+          ? ((i ? 1000 - Math.round(share * 1000) : Math.round(share * 1000)) / 10).toFixed(1) + '%'
+          : '—'
+        const strength = total ? counts[i] / total : 0
+        const caption = `<span class="tp-ratio"><strong>${percent}</strong>${labels[i]}</span>`
+        const image = types ? clickPrint(i, strength) : fingerprint(i, strength)
+        const attrs = types
+          ? ''
+          : `aria-pressed="${zone === side}" data-side="${side}" ${session ? 'disabled' : ''}`
+        const tag = types ? 'div' : 'button'
+        return `<${tag} class="tp-half" ${attrs} ${describe(countFmt(counts[i]) + ' ' + (types ? 'clicks' : (counts[i] === 1 ? 'gesture' : 'gestures') + ' on the ' + side))}>
+          ${caption}${image}
+        </${tag}>`
+      }
       set(
         summary,
-        `${split ? clickSplit(d) : compass(a)}
-        <div>${rows.map(([name, n]) => `<div class="tp-stat flex" ${describe(countFmt(n) + ' ' + (split ? 'clicks' : 'swipes'))}><span>${name}</span><strong class="num">${percent(n, total)}</strong></div>`).join('')}</div>`
+        `<div class="tp-balances">${visual('left', 0)}${visual('right', 1)}</div>
+        <div class="tp-divider" style="--pct:${share * 100}%"><i></i><i></i></div>`
       )
+      for (const b of $$('[data-side]', summary)) {
+        const side = b.dataset.side
+        const preview = v => {
+          if (session) return
+          previewZone = v
+          drawOverlay()
+        }
+        b.onpointerenter = e => {
+          if (e.pointerType === 'mouse') preview(side)
+        }
+        b.onpointerleave = b.onblur = () => preview(null)
+        b.onfocus = () => {
+          if (b.matches(':focus-visible')) preview(side)
+        }
+        b.onclick = () => selectZone(side)
+      }
+    }
+    function clickPrint(secondary, strength) {
+      const dots = []
+      for (let j = 0; j <= 12; j++)
+        for (let i = 0; i < 11; i++) {
+          const x = i - 5,
+            y = j - 6
+          const d = Math.hypot(x * 0.94, y * 0.815)
+          if (d > 5.04) continue
+          const v = clamp(1.11 - d / 4.98)
+          const radius = 1.5 + v * 1.72
+          const alpha = 0.09 + v * (0.47 + 0.43 * Math.sqrt(strength))
+          dots.push(`<circle cx="${x * 8.6 + 50}" cy="${y * 8.6 + 62}" r="${radius}" opacity="${alpha}"/>`)
+        }
+      return `<svg viewBox="0 0 100 124" aria-hidden="true" fill="${secondary ? 'none' : '#fff'}" stroke="${secondary ? '#fff' : 'none'}" stroke-width="1.45">${dots.join('')}</svg>`
+    }
+    const breakdowns = {
+      balance: [
+        'Touch balance',
+        'trackpad',
+        'Each gesture counts once, on the half where it started. Select either side to filter the activity and totals. The line art represents the two halves of the glass.',
+      ],
+      direction: [
+        'Swipe direction',
+        'padswipe',
+        'Directions run from the first point of each swipe to its last. The longest set of lines marks the busiest direction. The diagonal share includes all four corners.',
+      ],
+      types: [
+        'Click types',
+        'padclick',
+        'Filled dots indicate primary clicks. Rings indicate secondary clicks. The percentages include only clicks in the selected area and time range.',
+      ],
+    }
+    const lensOptions = () =>
+      mode === 'clicks'
+        ? ['types', 'balance']
+        : mode === 'swipes'
+          ? ['direction', 'balance']
+          : ['balance', 'direction', 'types']
+    const currentLens = () => lens ?? lensOptions()[0]
+    function chooseBreakdown(value) {
+      lens = value
+      updateBreakdown(true)
+    }
+    function cycleBreakdown(dir) {
+      const options = lensOptions()
+      chooseBreakdown(options[(options.indexOf(currentLens()) + dir + options.length) % options.length])
+    }
+    function breakdownMenu(button) {
+      menu(
+        button,
+        lensOptions().map(k =>
+          rowItem(breakdowns[k][1], breakdowns[k][0], () => chooseBreakdown(k), {
+            active: currentLens() === k,
+          })
+        )
+      )
+    }
+    function explainBreakdown() {
+      const [title, , desc] = breakdowns[currentLens()]
+      dialog({
+        title,
+        body: `<div class="tp-guide"><p>${desc}</p></div>`,
+        actions: '<button class="btn solid" data-dismiss>Done</button>',
+      })
+    }
+    function updateBreakdown(animate) {
+      const key = currentLens()
+      const d = key === 'balance' && typeof zone === 'string' ? facts.map : facts.detail
+      const summary = find('.tp-summary')
+      const focused = summary.contains(document.activeElement) ? document.activeElement?.dataset.side : null
+      $('span', action('breakdown')).textContent = breakdowns[key][0]
+      summary.dataset.lens = key
+      if (key === 'direction') {
+        const a = d.angles
+        const values = [
+          ['Up', a[0]],
+          ['Down', a[4]],
+          ['Left', a[6]],
+          ['Right', a[2]],
+          ['Diagonal', a[1] + a[3] + a[5] + a[7]],
+        ]
+        set(
+          summary,
+          `${compass(a)}
+          <div class="tp-stats">${values.map(([name, n]) => `<div class="tp-stat flex" ${describe(countFmt(n) + ' ' + (n === 1 ? 'swipe' : 'swipes'))}><span>${name}</span><strong class="num">${percent(n, d.swipes)}</strong></div>`).join('')}</div>`
+        )
+      } else {
+        const types = key === 'types'
+        const left = types
+          ? d.clicks - d.right
+          : d.events.reduce((sum, e) => sum + (halfOf(e.p[0]) === 'left' ? 1 : 0), 0)
+        const total = types ? d.clicks : d.total
+        balance(
+          total ? left / total : 0.5,
+          types ? ['Primary', 'Secondary'] : ['Left', 'Right'],
+          [left, total - left],
+          types
+        )
+      }
+      if (focused) $(`[data-side="${focused}"]`, summary)?.focus({ preventScroll: true })
       if (animate)
         move(
-          $('.tp-compass', summary),
+          summary,
           [
-            { opacity: 0.4, scale: 0.94 },
-            { opacity: 1, scale: 1 },
+            { opacity: 0.42, translate: '0 3px' },
+            { opacity: 1, translate: '0 0' },
           ],
-          330,
+          280,
           ease
         )
     }
 
     // The full period stays in view while brushing. Only the map, totals
     // and columns inside the selected window use the filtered rows.
-    let plotBox
-    function drawActivity(animate = false) {
-      const dims = sizeCanvas(plot)
-      if (!dims) return
-      const [ctx, w, h] = dims
+    let plotBox, plotFrame
+    function activityLayout(w, h) {
       const { bins, matrix, hourly, days, max } = facts.series
-      const x0 = matrix ? 28 : 0,
-        right = matrix ? 1 : 38
-      const width = Math.max(1, w - x0 - right),
-        height = Math.max(1, h - 28),
-        y0 = 5
+      const x0 = w < 500 ? 27 : 39,
+        y0 = 11,
+        width = Math.max(1, w - x0 - 3),
+        height = Math.max(8, h - y0 - 28)
       const dx = width / (matrix ? 24 : bins.length),
         dy = height / 7
-      plotBox = { x0, y0, dx, dy }
-      const high = Math.max(1, max)
-      ctx.font = '11.5px Geist, system-ui, sans-serif'
-      ctx.textBaseline = 'middle'
-      ctx.textAlign = 'left'
-      if (!matrix) {
-        const increment = 10 ** Math.floor(Math.log10(high))
-        const unit = [1, 2, 2.5, 4, 5, 6, 8, 10].find(v => v * increment >= high)
-        const ceiling = Math.round(unit * increment)
-        const divisions = [4, 5, 3, 2, 1].find(n => ceiling % n === 0)
-        for (let j = 0; j <= divisions; j++) {
-          const y = Math.round(y0 + height * (1 - j / divisions)) + 0.5
-          ctx.strokeStyle = j ? '#272727' : '#373737'
-          ctx.lineWidth = 1
-          ctx.beginPath()
-          ctx.moveTo(0, y)
-          ctx.lineTo(width, y)
-          ctx.stroke()
-          ctx.textAlign = 'right'
-          ctx.fillStyle = '#aaa'
-          ctx.fillText(short((ceiling * j) / divisions), w - 1, y + 1)
-        }
-        for (let i = 0; i < bins.length; i++) {
-          if (!bins[i]) continue
-          const v = bins[i],
-            bar = Math.max(1, (v / ceiling) * height)
-          const gap = Math.min(7, dx * 0.29),
-            bw = Math.max(0.65, dx - gap)
-          const on = !brush || (i >= brush[0] && i <= brush[1])
-          const level = Math.round((on ? 76 : 34) + Math.sqrt(v / high) * (on ? 151 : 39))
-          ctx.fillStyle = chartIndex === i ? '#fff' : `rgb(${level},${level},${level})`
-          rounded(ctx, dx * i + gap / 2, y0 + height - bar, bw, bar, Math.min(bw * 0.22, bar / 2, 2))
-          ctx.fill()
-        }
-      } else {
-        for (let i = 0; i < bins.length; i++) {
-          const v = bins[i],
-            on = !brush || (i >= brush[0] && i <= brush[1])
-          const level = Math.round(33 + Math.sqrt(v / high) * (on ? 205 : 42))
-          ctx.fillStyle = chartIndex === i ? '#fff' : `rgb(${level},${level},${level})`
-          rounded(
-            ctx,
-            x0 + (i % 24) * dx + 1,
-            y0 + Math.floor(i / 24) * dy + 1,
-            dx - 2,
-            dy - 2,
-            Math.min(3, dx * 0.18)
-          )
-          ctx.fill()
-        }
-        ctx.fillStyle = '#a5a5a5'
-        for (let i = 0; i < 7; i += 2)
-          ctx.fillText(['Mon', '', 'Wed', '', 'Fri', '', 'Sun'][i], 0, y0 + dy * (i + 0.5))
-      }
+      const bw = Math.max(0.55, dx - Math.min(4, dx * 0.27))
+      const unit = 10 ** Math.floor(Math.log10(Math.max(1, max)))
+      const ceiling = max < 5 ? Math.max(1, max) : (Math.ceil((max / unit) * 4) * unit) / 4
+      const bars = bins.map((n, i) => {
+        const x = x0 + (matrix ? i % 24 : i) * dx + (dx - bw) / 2
+        const heightPx = matrix ? Math.max(1, dy - 3) : Math.max(1.5, (n / ceiling) * height)
+        const y = matrix ? y0 + Math.floor(i / 24) * dy + 1.5 : y0 + height - heightPx
+        const level = matrix
+          ? n
+            ? 56 + 179 * (n / max) ** 0.53
+            : 39
+          : n
+            ? 99 + 125 * (n / ceiling) ** 0.53
+            : 54
+        return [x, y, bw, heightPx, level]
+      })
       const hours = matrix || hourly || days === 1
-      const total = hours ? 24 : days
-      const step = hours ? (width > 540 ? 3 : 6) : Math.ceil(total / Math.max(1, Math.floor(width / 60)))
-      ctx.fillStyle = '#aaa'
+      const count = hours ? 24 : days
+      const step = hours
+        ? width < 410
+          ? 6
+          : width < 680
+            ? 4
+            : 3
+        : Math.ceil(days / Math.max(3, Math.floor(width / 58)))
+      const labels = []
+      for (let i = 0; i < count; i += step) {
+        const date = dayAt(facts.start, i)
+        const text = hours
+          ? pad2(i) + ':00'
+          : days <= 7
+            ? fmtDate(date, { weekday: 'short' }) + ' ' + new Date(date).getDate()
+            : fmtDate(date)
+        labels.push({ text, x: x0 + (width * (i + 0.5)) / count })
+      }
+      return { x0, y0, width, height, dx, dy, matrix, days, hours, labels, bars, ceiling }
+    }
+    function activityAxes(ctx, m) {
+      const { x0, y0, width, height, matrix, days, hours, labels, dy, ceiling } = m
+      const bottom = y0 + height
+      ctx.font = `440 ${width < 440 ? 10 : 11.5}px Geist, sans-serif`
+      ctx.textBaseline = 'middle'
+      ctx.textAlign = 'right'
+      ctx.fillStyle = '#a1a1a1'
+      ctx.lineWidth = 1
+      if (matrix) {
+        ;['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach((label, i) =>
+          ctx.fillText(label, x0 - 7, y0 + dy * (i + 0.5), x0 - 6)
+        )
+      } else {
+        ctx.setLineDash([2, 3])
+        ctx.strokeStyle = '#ffffff1a'
+        ctx.beginPath()
+        for (const fraction of [0, 0.5, 1]) {
+          if (fraction === 0.5 && (height < 76 || ceiling <= 2)) continue
+          const y = bottom - fraction * height
+          ctx.moveTo(x0, y)
+          ctx.lineTo(x0 + width, y)
+          ctx.fillText(short(+(ceiling * fraction).toFixed(1)), x0 - 9, y, Math.max(22, x0 - 5))
+        }
+        ctx.stroke()
+        ctx.setLineDash([])
+        ctx.lineWidth = 0.8
+        ctx.strokeStyle = '#ffffff16'
+        ctx.beginPath()
+        const rules = hours
+          ? labels.map(l => l.x)
+          : days <= 10
+            ? Array.from({ length: days - 1 }, (_, i) => x0 + (width * (i + 1)) / days)
+            : []
+        for (const x of rules) {
+          ctx.moveTo(x, y0)
+          ctx.lineTo(x, bottom + 3)
+        }
+        ctx.stroke()
+      }
       ctx.textAlign = 'center'
-      for (let i = 0; i < total; i += step) {
-        const x = x0 + (width * (i + 0.5)) / total
-        if (i && width + x0 - x < 16) break
-        const label = hours ? pad2(i) + ':00' : fmtDate(dayAt(facts.start, i))
-        ctx.fillText(label, clamp(x, x0 + 17, x0 + width - 17), h - 6)
+      let last = -10
+      for (const { text, x } of labels) {
+        const size = ctx.measureText(text).width
+        const cx = clamp(x, x0 - size * 0.23, x0 + width - size / 2)
+        if (cx - size / 2 <= last + 6) continue
+        ctx.fillText(text, cx, bottom + 18)
+        last = cx + size / 2
       }
-      if (!matrix && (seriesDrag || brush)) {
-        const [start, stop] = seriesDrag
-          ? [Math.min(seriesDrag.from, seriesDrag.to), Math.max(seriesDrag.from, seriesDrag.to)]
-          : brush
-        ctx.fillStyle = '#ffffff10'
-        ctx.fillRect(dx * start, y0, (stop - start + 1) * dx, height)
-        ctx.fillStyle = '#ffffff73'
-        for (const i of [start, stop + 1]) ctx.fillRect(Math.floor(dx * i), y0, 1, height)
+    }
+    function paintActivity(from, progress = 1) {
+      if (!active || !plotBox) return
+      const dims = sizeCanvas(plot)
+      if (!dims) return
+      const [ctx] = dims
+      const { matrix, x0, y0, width, height, dx, dy, bars } = plotBox
+      if (from) {
+        ctx.globalAlpha = 1 - progress
+        activityAxes(ctx, from)
+        ctx.globalAlpha = progress
       }
-      if (animate) move(plot, [{ opacity: 0.42 }, { opacity: 1 }], 260, ease)
+      activityAxes(ctx, plotBox)
+      ctx.globalAlpha = 1
+      if (chartIndex != null) {
+        const x = x0 + (matrix ? chartIndex % 24 : chartIndex) * dx
+        ctx.fillStyle = '#ffffff0a'
+        ctx.fillRect(x, y0, dx, height)
+        if (matrix) ctx.fillRect(x0, y0 + Math.floor(chartIndex / 24) * dy, width, dy)
+        else {
+          ctx.fillStyle = '#ffffff58'
+          ctx.fillRect(x + dx / 2 - 0.5, y0, 1, height)
+        }
+      }
+      const range = seriesDrag
+        ? [Math.min(seriesDrag.from, seriesDrag.to), Math.max(seriesDrag.from, seriesDrag.to)]
+        : brush
+      for (let i = 0; i < bars.length; i++) {
+        const selected = !range || (i >= range[0] && i <= range[1])
+        ctx.globalAlpha = selected ? 1 : 0.25
+        let box = bars[i]
+        if (from) {
+          const a = from.bars[Math.floor(((i + 0.5) * from.bars.length) / bars.length)]
+          const delay = (i * 0.098) / bars.length
+          const t = clamp((progress - delay) / (1 - delay))
+          const u = t * t * (6 + t * (3 * t - 8))
+          box = box.map((v, k) => mix(a[k], v, u))
+        }
+        const [x, y, w, h, tint] = box
+        const level = chartIndex === i ? 250 : Math.round(tint)
+        ctx.fillStyle = `rgb(${level},${level},${level})`
+        const r = Math.min(w / 3.1, h * 0.5, 3)
+        rounded(ctx, x, y, w, h, r)
+        ctx.fill()
+        if (!matrix && h > 3) {
+          ctx.fillStyle = `rgba(250,250,250,${0.55 * progress})`
+          rounded(ctx, x, y, w, Math.min(1.65, h), r * 0.4)
+          ctx.fill()
+        }
+      }
+      ctx.globalAlpha = 1
+      if (range) {
+        ctx.fillStyle = '#ffffff0e'
+        ctx.strokeStyle = '#edededb3'
+        ctx.lineWidth = 1
+        let start = range[0]
+        while (start <= range[1]) {
+          const end = matrix ? Math.min(range[1], start - (start % 24) + 23) : range[1]
+          const x = x0 + (matrix ? start % 24 : start) * dx
+          const y = matrix ? y0 + Math.floor(start / 24) * dy : y0
+          const w = (end - start + 1) * dx
+          rounded(ctx, x - 1, y - 1, w + 2, (matrix ? dy : height) + 2, Math.min(5, w * 0.25))
+          ctx.fill()
+          ctx.stroke()
+          start = end + 1
+        }
+      }
+    }
+    function drawActivity(animate = false) {
+      cancelAnimationFrame(plotFrame)
+      if (plot.clientWidth < 10 || plot.clientHeight < 20) return
+      const from = plotBox
+      plotBox = activityLayout(plot.clientWidth, plot.clientHeight)
+      if (!from || !animate || still || !pace || session) return paintActivity()
+      const start = performance.now()
+      function draw(t) {
+        if (!active) return
+        const progress = clamp((t - start) / (380 * pace))
+        if (progress === 1) return paintActivity()
+        paintActivity(from, progress)
+        plotFrame = requestAnimationFrame(draw)
+      }
+      draw(start)
     }
     function plotAt(e) {
       const { x0, y0, dx, dy } = plotBox,
@@ -254,13 +476,14 @@
         const { x0, y0, dx, dy } = plotBox,
           { bins, label, matrix } = facts.series
         const x = x0 + ((matrix ? i % 24 : i) + 0.5) * dx
-        const y = matrix ? y0 + Math.floor(i / 24) * dy : y0
+        const y = plotBox.bars[i][1]
         set(bubble, `<span>${esc(label(i))}</span><b>${countFmt(bins[i])}</b>`)
         bubble.style.left = clamp(x - bubble.offsetWidth / 2, 0, plot.clientWidth - bubble.offsetWidth) + 'px'
-        bubble.style.top = y - bubble.offsetHeight - 3 + 'px'
+        bubble.style.top = Math.max(-18, y - bubble.offsetHeight - 8) + 'px'
         if (plot.matches(':focus-visible')) announce(label(i) + ', ' + countFmt(bins[i]))
       }
-      drawActivity()
+      cancelAnimationFrame(plotFrame)
+      paintActivity()
     }
     function selectTime(i, j = i) {
       if (session) return

@@ -4,7 +4,7 @@ register({
   name: 'Trackpad Stats',
   icon: 'trackpad',
   studio: true,
-  tags: 'trackpad Magic Trackpad Mac macOS touch gestures pad clicks taps swipe scroll heatmap pointer zones direction',
+  tags: 'trackpad Magic Trackpad Mac MacBook macOS touch gestures pad clicks taps swipe scroll heatmap pointer zones direction',
   init(host) {
     const find = sel => $(sel, host)
     const action = id => byAct(host, id)
@@ -27,12 +27,26 @@ register({
     const drop = (act, label, cl = '') =>
       `<button class="hit tp-drop ${cl}" data-act="${act}" aria-haspopup="menu"><span>${label}</span>${icon('down', 14, 2)}</button>`
     const prefs = loadData('trackpad.view', {})
+    const models = {
+      macbook: { name: 'MacBook', ratio: 1.6, inset: 0.002, corner: 0.032, rows: 70 },
+      magic: {
+        name: 'Magic Trackpad',
+        ratio: 160 / 114.9,
+        inset: 0.004,
+        corner: 0.063,
+        depth: 0.021,
+        rows: 80,
+      },
+    }
+    let model = prefs.model === 'magic' ? 'magic' : 'macbook'
+    let profile = models[model]
     let active = false,
       expanded = false,
       grid = !!prefs.grid,
       showMarks = prefs.marks !== false
-    let showContours = prefs.contours !== false,
-      byPosition = false
+    let showContours = prefs.contours === true,
+      byPosition = false,
+      lens = null
     let source = 'sample',
       mode = 'map',
       chart = 'time',
@@ -89,7 +103,10 @@ register({
         <section class="tp-main" data-ui="Trackpad map">
           <div class="tp-overview">
             <div class="tp-number">
-              <div class="tp-label flex"></div>
+              <div class="tp-label flex">
+                <span></span>
+                <button type="button" class="hit tp-chip" data-act="clear-zone" aria-label="Clear selected zone" hidden><span></span>${icon('close', 13)}</button>
+              </div>
               <div class="tp-current"><strong class="tp-total num">0</strong><span class="tp-change num"></span></div>
             </div>
             <div class="tp-readouts">
@@ -101,21 +118,38 @@ register({
             </div>
           </div>
           <div class="tp-instrument">
-            <div class="tp-pad" role="group" tabindex="0" aria-label="Magic Trackpad heatmap. Use arrow keys to explore and Enter to select a zone.">
+            <canvas class="tp-deck" aria-hidden="true"></canvas>
+            <div class="tp-pad" role="group" tabindex="0">
               <canvas class="tp-glass" aria-hidden="true"></canvas>
               <canvas class="tp-transition" aria-hidden="true" hidden></canvas>
               <canvas class="tp-overlay" aria-hidden="true"></canvas>
               <div class="tp-idle" hidden></div>
               <div class="tp-file-target" hidden>${icon('upload', 26)}Drop a trackpad recording</div>
             </div>
-            <div class="tp-reading" hidden></div>
+            <div class="tp-reading" hidden>
+              <div class="tp-probe-main flex"><b></b><span></span></div>
+              <div class="tp-probe-parts flex" hidden><span></span><i></i><span></span></div>
+            </div>
             <div class="tp-playing num" hidden></div>
           </div>
           <div class="tp-under flex">
-            <button type="button" class="hit tp-device" data-act="device" aria-haspopup="menu" aria-label="Trackpad display options">${icon('trackpad', 19)}<span>Magic Trackpad</span>${icon('down', 14)}</button>
-            <button type="button" class="hit tp-chip" data-act="clear-zone" aria-label="Clear selected zone" hidden><span></span>${icon('close', 13)}</button>
+            <div class="tp-device segment" role="group" aria-label="Trackpad model">
+              <button type="button" data-act="model" data-value="macbook" aria-label="MacBook" aria-keyshortcuts="ArrowLeft Home">
+                <svg width="22" height="15" viewBox="0 0 22 15" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+                  <rect x="2.5" y="1.5" width="17" height="11.5" rx="1.6"/>
+                  <path d="M.8 13.2h20.4M9.3 11.2h3.4" stroke-linecap="round"/>
+                </svg><span>Mac<span class="tp-long">Book</span></span>
+              </button>
+              <button type="button" data-act="model" data-value="magic" aria-label="Magic Trackpad" aria-keyshortcuts="ArrowRight End">
+                <svg width="19" height="15" viewBox="0 0 19 15" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+                  <rect x=".9" y="1.25" width="17.2" height="12.5" rx="2.3"/>
+                  <path d="M2.4 11.9h14.2" stroke-width=".8" opacity=".65"/>
+                </svg><span>Magic<span class="tp-product"> Trackpad</span></span>
+              </button>
+            </div>
             <div class="tp-scale flex" ${describe('Gestures within a 5 mm radius')}><span>0</span><canvas width="208" height="16" aria-hidden="true"></canvas><span></span></div>
             <div class="tp-options flex">
+              ${ib('tune', 'Trackpad display options', 'device', 'sm', 17, 'aria-haspopup="menu"')}
               ${ib('play', 'Replay gestures', 'replay', 'sm', 16, 'aria-pressed="false"')}
               ${ib('grid', 'Show zones', 'grid', 'sm', 17, `aria-pressed="${grid}"`)}
               ${ib('expand', 'Expand trackpad', 'expand', 'sm', 17, 'aria-pressed="false"')}
@@ -144,7 +178,13 @@ register({
           </div>
         </section>
         <section class="tp-lens" data-ui="Gesture breakdown">
-          <div class="tp-head flex"><h2>Swipe direction</h2><span class="grow"></span><span class="tp-lens-count num"></span></div>
+          <div class="tp-head flex">
+            ${drop('breakdown', 'Touch balance')}
+            ${ib('info', 'About this breakdown', 'about-breakdown', 'sm', 15)}
+            <span class="grow"></span>
+            ${ib('left', 'Previous breakdown', 'prev-breakdown', 'sm', 15)}
+            ${ib('right', 'Next breakdown', 'next-breakdown', 'sm', 15)}
+          </div>
           <div class="tp-summary"></div>
         </section>
       </div>
@@ -172,6 +212,7 @@ register({
     }
 
     // include data
+    // include deck
     // include glass
     // include surface
     // include charts
@@ -186,7 +227,9 @@ register({
     function refresh(animate = false, keepSurface = false) {
       if (!active) return
       stopReplay()
-      previewZone = probe = null
+      previewZone = null
+      cancelTouch()
+      markProbe(null)
       reading.hidden = bubble.hidden = true
       chartIndex = null
       facts = snapshot()
@@ -223,7 +266,7 @@ register({
         total = d.total,
         prev = facts.previous
       const title = mode === 'map' ? 'Gestures' : mode === 'clicks' ? 'Clicks' : 'Swipes'
-      find('.tp-label').textContent = title
+      find('.tp-label > span').textContent = title
       find('.tp-kind').textContent = title
       const number = find('.tp-total'),
         text = countFmt(total)
@@ -262,9 +305,16 @@ register({
       })
       studio.select(host, 'view', mode)
       find('.tp-scale span:last-child').textContent = short(heat.peak)
-      find('.tp-device').hidden = zone != null
+      studio.select(host, 'model', model)
+      pad.setAttribute(
+        'aria-label',
+        profile.name +
+          ' ' +
+          (mode === 'map' ? 'heatmap' : title.toLowerCase()) +
+          '. Hold to inspect a spot, or use arrow keys to explore and Enter to select a zone.'
+      )
       action('clear-zone').hidden = zone == null
-      if (zone != null) $('span', action('clear-zone')).textContent = zones[zone]
+      if (zone != null) $('span', action('clear-zone')).textContent = zoneName(zone)
       action('replay').disabled = !total || !!session
       const idle = find('.tp-idle')
       idle.hidden = !!contact || (!!facts.map.total && !session?.paused)
@@ -289,7 +339,9 @@ register({
           label(brush[0]) + (brush[0] === brush[1] ? '' : ' – ' + label(brush[1]))
       }
       find('.tp-peak').textContent =
-        !brush && facts.series.max ? 'Peak · ' + facts.series.label(facts.series.peak) : ''
+        !brush && facts.series.max
+          ? 'Peak · ' + facts.series.label(facts.series.peak) + '  ' + short(facts.series.max)
+          : ''
     }
     function setRange(value, to = bounds()[1]) {
       if (session) return
@@ -327,6 +379,7 @@ register({
     function view(value) {
       if (mode === value) return
       mode = value
+      lens = null
       refresh(true)
     }
     function graph(value) {
@@ -339,15 +392,25 @@ register({
       if (key === 'grid') grid = !grid
       if (key === 'marks') showMarks = !showMarks
       if (key === 'contours') showContours = !showContours
-      saveData('trackpad.view', { grid, marks: showMarks, contours: showContours })
+      saveDisplay()
       updateHeader(false)
       drawSurface(key !== 'grid')
+    }
+    function saveDisplay() {
+      saveData('trackpad.view', { model, grid, marks: showMarks, contours: showContours })
+    }
+    find('.tp-device').onkeydown = event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+      event.preventDefault()
+      event.stopPropagation()
+      selectModel(['ArrowLeft', 'Home'].includes(event.key) ? 'macbook' : 'magic')
+      find('.tp-device [aria-pressed="true"]').focus()
     }
     function deviceMenu(button) {
       menu(
         button,
         [
-          'Magic Trackpad',
+          profile.name,
           rowItem('padclick', 'Gesture marks', () => toggleLayer('marks'), { active: showMarks }),
           rowItem('ridge', 'Density contours', () => toggleLayer('contours'), { active: showContours }),
           rowItem('grid', 'Zone grid', () => toggleLayer('grid'), { active: grid }),
@@ -364,8 +427,9 @@ register({
       dialog({
         title: 'Reading the map',
         body: `<div class="tp-guide">
-        <p>Brighter glass means more gestures passed within 5 mm of that spot on the model. The scale runs from zero to the busiest spot in the current view.</p>
-        <p>Dots show clicks, rings show secondary clicks, and lines show the direction of swipes. Busy maps show a sample of the marks. All gestures contribute to the shading.</p>
+        <p>Brighter areas saw more gestures. Hover or touch and hold to count gestures within 5 mm on the illustrated surface. Each gesture counts once per spot. The scale runs from zero to the busiest spot.</p>
+        <p>On a busy heatmap, dots show where you click and short lines follow the angle of your swipes. Switch to Clicks to see primary dots and secondary rings. Nearby clicks share a mark.</p>
+        <p>Swipes shows individual paths from the first dot to the arrowhead. Busy areas show a sample of the paths. All gestures contribute to the shading.</p>
         <p>Each gesture belongs to the zone where it started. Select a zone to see its activity. Drag across the chart to narrow the time range.</p>
         <p>Browser sessions cover this surface only. Open a Mac recording to see physical contact positions.</p></div>`,
         accept: 'Done',
@@ -393,7 +457,8 @@ register({
     }
     function resize() {
       if (!active || !facts) return
-      probe = null
+      cancelTouch()
+      markProbe(null)
       reading.hidden = bubble.hidden = true
       updateDates()
       drawSurface()
@@ -423,8 +488,13 @@ register({
         refresh(true)
       },
       sort: sortZones,
+      breakdown: breakdownMenu,
+      'prev-breakdown': () => cycleBreakdown(-1),
+      'next-breakdown': () => cycleBreakdown(1),
+      'about-breakdown': explainBreakdown,
       grid: () => toggleLayer('grid'),
       device: deviceMenu,
+      model: (_, v) => selectModel(v),
       explain,
       replay: playGestures,
       expand: toggleExpanded,
@@ -470,6 +540,9 @@ register({
             rowItem('trackpad', 'Record on a Mac', macRecorder),
           ]),
       ...views.map(([k, label, glyph]) => rowItem(glyph, label + ' view', () => view(k))),
+      ...Object.entries(models).map(([v, { name }]) =>
+        rowItem('trackpad', name, () => selectModel(v), { active: model === v })
+      ),
       rowItem('grid', grid ? 'Hide zones' : 'Show zones', () => toggleLayer('grid')),
       rowItem('expand', expanded ? 'Collapse trackpad' : 'Expand trackpad', toggleExpanded),
       rowItem('info', 'Reading the trackpad map', explain),
@@ -478,7 +551,7 @@ register({
     return {
       enter() {
         active = true
-        observer.observe(pad)
+        observer.observe(instrument)
         observer.observe(plot)
         window.addEventListener('blur', suspend)
         document.addEventListener('visibilitychange', onVisibility)
@@ -493,7 +566,9 @@ register({
         window.removeEventListener('blur', suspend)
         document.removeEventListener('visibilitychange', onVisibility)
         cancelAnimationFrame(animation)
+        cancelAnimationFrame(plotFrame)
         stopTransition()
+        endChange()
         pulse = null
         seriesDrag = null
         stopReplay()
@@ -512,10 +587,31 @@ register({
         ['Pause or clear selection', 'Esc'],
       ],
       sources: {
-        'Trackpad map': [contactField, contours, housing, paintPad, traceInk, drawOverlay, playGestures],
+        'Trackpad map': [
+          contactField,
+          drawDeck,
+          paintKeys,
+          magicBase,
+          exportImage,
+          housing,
+          paintPad,
+          drawSensors,
+          traceInk,
+          swipeMarks,
+          clickMarks,
+          drawOverlay,
+          playGestures,
+        ],
         'Zone ranking': [zoneOf, summarize, rankZones, selectZone],
-        'Gesture breakdown': [bearing, updateBreakdown, compass],
-        'Activity timeline': [timeSeries, drawActivity, plotFocus],
+        'Gesture breakdown': [bearing, updateBreakdown, fingerprint, balance, compass],
+        'Activity timeline': [
+          timeSeries,
+          activityLayout,
+          activityAxes,
+          drawActivity,
+          paintActivity,
+          plotFocus,
+        ],
         'Trackpad session': [startSession, pointerDown, pointerUp, wheel, addGesture, parseData],
       },
     }
