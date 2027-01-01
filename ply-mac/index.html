@@ -6253,6 +6253,25 @@ button.kd-mechanism:hover .kd-stem > path:nth-child(3) {
     gap: 6px;
   }
 }
+
+/* AULA's integral number pad never splits. At phone size the existing
+   enlarged workspace scrolls the complete physical board as one instrument.
+   The original Mac/PC layout CSS remains untouched. */
+@container(max-width:695px){
+  .kd-page[data-device=aula].kd-full .kd-instrument,
+  .kd-page[data-device=aula].kd-full.kd-pad-open .kd-instrument {
+    overflow-x:auto;overflow-y:hidden;height:clamp(240px,45vh,380px);
+    min-height:240px;flex:none;overscroll-behavior-x:contain;
+  }
+  .kd-page[data-device=aula].kd-full .kd-field {
+    width:max(100%,740px);right:auto;touch-action:pan-x pan-y;
+  }
+}
+.kd-page[data-device=aula] .kd-layout {white-space:nowrap;min-width:0}
+@container(max-width:360px) {
+  .kd-page[data-device=aula] .kd-layout{font-size:11px;gap:3px}
+  .kd-page[data-device=aula] .kd-legend canvas{width:39px}
+}
 </style>
 <style data-part="git">
 /* Branch graph */
@@ -33850,6 +33869,7 @@ register({
       ArrowRight: 'Right',
       ArrowUp: 'Up',
       ArrowDown: 'Down',
+      LaunchApp2: 'Calculator',
       NumLock: 'Num',
       NumpadAdd: '+',
       NumpadSubtract: '−',
@@ -34051,6 +34071,16 @@ register({
     const readingKey = 'Readout'
     const isPad = (k) => k.i >= 6 && Number.isFinite(k.x)
     let extension = !!kbPref.extension
+    // Keep the original configurable keyboard's preferences independent of
+    // the fixed ANSI F99 Pro. Existing keyboard.options records still load.
+    let device = 'standard'
+    const isAula = () => device === 'aula'
+    let standardPref = {layout, apple, extension}
+    let standardView = 'map'
+    function persistKeyboardOptions() {
+      if (!isAula()) standardPref = {layout, apple, extension}
+      saveData('keyboard.options', {...standardPref, numerals, device})
+    }
     const baseId = (c) => (typeof c === 'string' ? c : c[0])
     const codes = [
       ...new Set(
@@ -34069,7 +34099,7 @@ register({
           'ArrowRight',
           ...navKeys.flat(),
           ...numpad.flat(),
-          ...extraKeys,
+          ...extraKeys, 'LaunchApp2',
         ].map(baseId)
       ),
     ]
@@ -34128,7 +34158,7 @@ register({
       if (/^(Numpad|NumLock)/.test(c)) return 'Numpad'
       if (mods[c] || c === 'CapsLock' || c === 'Fn') return 'Modifiers'
       if (/^(Arrow|Page|Home|End|Insert)/.test(c)) return 'Navigation'
-      if (/^(F\d|Audio|Media|Eject)/.test(c)) return 'Function'
+      if (/^(F\d|Audio|Media|Eject|LaunchApp2)/.test(c)) return 'Function'
       if (/^(Space|Backspace|Enter|Delete|Tab|Escape)/.test(c)) return 'Editing'
       return 'Symbols'
     }
@@ -34187,9 +34217,42 @@ register({
           x += w
         }
       }
-      // One unit is the centre-to-centre distance from Q to W. On a notebook
-      // the right column sits half a unit closer to the letters than on a PC.
-      if (apple) {
+      // One unit is the centre-to-centre distance from Q to W.
+      if (isAula()) {
+        // White / Black / Grey retail F99 Pro, photographed face-on; measured
+        // in standard 19.05 mm switch pitches. The source photograph and the
+        // manual are linked in the edition README. Extents are switch wells,
+        // not the narrower visible top faces. The encoder is not a switch key.
+        const fGroup = (start) => Array.from({ length: 4 }, (_, n) => 'F' + (start + n))
+        row(['Escape'], 0, 0)
+        row(fGroup(1), 0, 0, 2)
+        row(fGroup(5), 0, 0, 6.5)
+        row(fGroup(9), 0, 0, 11)
+        row(['Delete'], 0, 0, 15.18)
+        row(['ScrollLock', 'LaunchApp2'], 0, 0, 16.35)
+
+        const y0 = 1.26 // unusually deep F-row gutter, unlike an F99 / TKL
+        row(top, y0, 1)
+        row(rowA, y0 + 1, 2)
+        row(rowB, y0 + 2, 3)
+        row([...rowC.slice(0, -1), ['ShiftRight', 1.75]], y0 + 3, 4)
+        row([['ControlLeft', 1.25], ['MetaLeft', 1.25], ['AltLeft', 1.25],
+             ['Space', 6.25], ['AltRight', 1.25], ['Fn', 1.25]], y0 + 4, 5)
+        ;['Home', 'PageUp', 'PageDown'].forEach((code, i) => row([code], y0 + i, 6, 15.18))
+        row(['ArrowUp'], y0 + 3, 4, 14)
+        row(['ArrowLeft', 'ArrowDown', 'ArrowRight'], y0 + 4, 5, 13)
+        numpad.forEach((keys, i) => row(keys, y0 + i, 7, 16.35))
+        for (const k of a) {
+          k.aula=true
+          // Conventional touch-typing fingers. Number pad finger ranges use
+          // its true four column geometry; zero belongs to the right thumb.
+          if(k.code==='Numpad0')k.f=5
+          else if(k.i===7)k.f=6+Math.min(3,Math.max(0,Math.round(k.x-16.35)))
+          else if(k.code==='Fn'||k.i===6||k.code==='Delete'||k.code==='ScrollLock'||k.code==='LaunchApp2')k.f=9
+        }
+        // Back-to-front paint order also governs hit tests for extruded caps.
+        a.sort((a, b) => a.y - b.y || a.x - b.x)
+      } else if (apple) {
         row([['Escape', 1.5], ...digits(12).map((i) => 'F' + (i + 1)), readingKey], 0, 0)
         row([...top.slice(0, -1), ['Backspace', 1.5]], 1, 1)
         row([...rowA.slice(0, -1), iso ? ['Enter', 1, 2] : 'Backslash'], 2, 2)
@@ -34225,7 +34288,7 @@ register({
           0.655
         )
       }
-      if (iso) {
+      if (iso && !isAula()) {
         const enter = a.find((k) => k.code === 'Enter')
         enter.iso = true
         enter.i = 3
@@ -34239,7 +34302,7 @@ register({
         }
       byCode.clear()
       for (const k of meta) byCode.set(k.code, k)
-      return a.filter((k) => extension || !isPad(k))
+      return a.filter((k) => isAula() || extension || !isPad(k))
     }
     const pad = (n) => String(n).padStart(2, '0')
     const intFmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
@@ -34290,6 +34353,15 @@ register({
 
     const lastHour = () => today() * 24 + new Date().getHours()
     let caps = getLayout()
+    // Both boards view the same sample and the same recorded/imported stats.
+    // The sample's original standard geometry cannot be silently regenerated
+    // merely by changing the physical keyboard model or reloading on F99.
+    const sampleCaps = caps.slice(), sampleApple = apple
+    if (kbPref.device === 'aula') {
+      device = 'aula'
+      layout = 'us'; apple = false; extension = true
+      caps = getLayout()
+    }
 
     // An hour holds only counters. The disk representation always follows a
     // fixed key order, independent of the order in which the keys were used.
@@ -34485,16 +34557,16 @@ register({
         AltRight: 1,
         Backquote: 1,
         Backslash: 2,
-        ControlLeft: apple ? 4 : 64,
+        ControlLeft: sampleApple ? 4 : 64,
         ControlRight: 1,
-        MetaLeft: apple ? 64 : 1,
-        MetaRight: apple ? 6 : 1,
+        MetaLeft: sampleApple ? 64 : 1,
+        MetaRight: sampleApple ? 6 : 1,
       }
       const distribution = [
         0.065, 0.018, 0, 0, 0, 0, 0.01, 0.05, 0.31, 0.63, 0.83, 0.72, 0.31, 0.42, 0.83, 0.9, 0.69,
         0.56, 0.3, 0.18, 0.25, 0.37, 0.3, 0.15,
       ]
-      const m = apple ? 8 : 1
+      const m = sampleApple ? 8 : 1
       const combos = [
         [m, 'C', 11],
         [m, 'V', 9],
@@ -34532,7 +34604,7 @@ register({
           : /^Digit/.test(c)
             ? [8, 12, 10, 6, 4, 5, 3, 4, 4, 5][+c.at(-1)]
             : (weights[c] ?? (c.startsWith('F') ? 0.5 : 0.12))
-      const used = caps.filter((k) => !isPad(k) && k.code !== 'Fn' && k.code !== readingKey)
+      const used = sampleCaps.filter((k) => !isPad(k) && k.code !== 'Fn' && k.code !== readingKey)
       let state = 72831
       function rand() {
         state = (Math.imul(1664525, state) + 1013904223) | 0
@@ -34674,6 +34746,8 @@ register({
           <div class="kd-field" tabindex="0" role="group" aria-label="Keyboard heatmap. Use arrow keys to explore and Enter to select.">
             <canvas aria-hidden="true"></canvas>
             <div class="kd-access" role="group" aria-label="Key positions"></div>
+            <button type="button" data-aula-dial aria-label="Demo dial: volume 60%. Arrows adjust, press toggles mute, M changes mode." style="position:absolute;display:none"></button>
+            <output data-aula-status hidden style="position:absolute;pointer-events:none;z-index:3;top:3px;right:5px;padding:4px 8px;border-radius:6px;font:11px system-ui;color:#eee;background:#242628"></output>
           </div>
           <div class="kd-peek" hidden></div>
         </div>
@@ -34737,6 +34811,121 @@ register({
     }
     const setDrop = (id, label) => setText($('span', $a(id)), label)
     const announce = (s) => setText($k('.kd-speak'), s)
+    // Manual p.6: Office turns control volume; press mutes. Game turns set
+    // brightness; press cycles effects. A short browser hold simulates the
+    // hardware's long press. No OS audio, actual keyboard or devices accessed.
+    const aulaDial={mode:'volume',volume:60,light:45,muted:false,turn:0,
+      effect:0,down:0,num:true,flash:0,center:null}
+    const aulaDialBtn=$k('[data-aula-dial]')
+    const aulaDialStatus=$k('[data-aula-status]')
+    let dialTimer=0,statusTimer=0,modeFlashTimer=0,dragDial=null,suppressClick=false
+    const dialValue=()=>aulaDial.mode==='volume'?(aulaDial.muted?'Muted':aulaDial.volume+'%'):aulaDial.light+'%'
+    const dialText=()=> (aulaDial.mode==='volume'?'Volume':'Backlight')+' · '+dialValue()
+    function revealDial(note=dialText()){
+      aulaDialStatus.textContent=note
+      aulaDialStatus.hidden=false
+      clearTimeout(statusTimer)
+      statusTimer=setTimeout(()=>{aulaDialStatus.hidden=true},1900)
+      aulaDialBtn.setAttribute('aria-label','Demo dial: '+dialText()+'. '+(aulaDial.mode==='light'?'Press cycles RGB effects. ':'Press toggles mute. ')+'Arrows adjust; M changes mode.')
+      aulaDialBtn.title=aulaDial.mode==='light'?'Game mode · press for next RGB effect · scroll/turn to adjust · hold to switch':'Office mode · click to mute · scroll/turn to adjust · hold to switch'
+      studio.press($a('numpad'),!!aulaDial.light)
+      announce(note);requestBoard()
+    }
+    function dialMode(){
+      aulaDial.mode=aulaDial.mode==='volume'?'light':'volume'
+      aulaDial.flash=aulaDial.mode==='light'?1:2
+      clearTimeout(modeFlashTimer)
+      modeFlashTimer=setTimeout(()=>{aulaDial.flash=0;requestBoard()},390)
+      revealDial((aulaDial.mode==='light'?'Game mode · ':'Office mode · ')+dialText())
+    }
+    function dialAdjust(step){
+      if(!step)return
+      aulaDial.turn+=step
+      if(aulaDial.mode==='volume'){
+        aulaDial.volume=clamp(aulaDial.volume+step*4,0,100)
+        aulaDial.muted=aulaDial.volume===0
+      }else aulaDial.light=clamp(aulaDial.light+step*5,0,100)
+      revealDial()
+    }
+    function dialEffect(){
+      aulaDial.effect=(aulaDial.effect+1)%aulaEffectNames.length
+      revealDial('Backlight · '+aulaEffectNames[aulaDial.effect]+' · '+aulaDial.light+'%')
+    }
+    function dialLight(){
+      aulaDial.light=aulaDial.light?0:45
+      revealDial('Backlight · '+aulaDial.light+'%')
+    }
+    aulaDialBtn.title='Office mode · click to mute · scroll/turn to adjust · hold to switch'
+    function dialPosition(e){
+      const rect=aulaDialBtn.getBoundingClientRect()
+      const x=e.clientX-rect.x-rect.width/2,y=e.clientY-rect.y-rect.height/2
+      const xx=x/Math.max(1,rect.width/2),yy=y/Math.max(1,rect.height/2)
+      return {x:e.clientX,y:e.clientY,angle:Math.atan2(yy,xx),radius:Math.hypot(xx,yy),diameter:Math.max(rect.width,rect.height)}
+    }
+    aulaDialBtn.addEventListener('pointerenter',()=>setHover(null))
+    aulaDialBtn.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary || e.button!==0)return
+      e.stopPropagation()
+      aulaDialBtn.setPointerCapture(e.pointerId)
+      const point=dialPosition(e)
+      dragDial={...point,polar:point.radius>.34,accum:0,last:0}
+      suppressClick=false;aulaDial.down=1;requestBoard()
+      clearTimeout(dialTimer)
+      dialTimer=setTimeout(()=>{suppressClick=true;dialMode()},650)
+    })
+    aulaDialBtn.addEventListener('pointermove',e=>{
+      e.stopPropagation()
+      if(!dragDial)return
+      const point=dialPosition(e)
+      const delta=(point.x-dragDial.x)-(point.y-dragDial.y)
+      if(Math.abs(delta)>3||Math.abs(point.radius-dragDial.radius)>.25)clearTimeout(dialTimer)
+      if(dragDial.polar&&point.radius>.12){
+        let sweep=point.angle-dragDial.angle
+        if(sweep>Math.PI)sweep-=Math.PI*2
+        if(sweep<-Math.PI)sweep+=Math.PI*2
+        dragDial.accum+=sweep;dragDial.angle=point.angle
+      }
+      const d=dragDial.polar?dragDial.accum/.18:delta/Math.max(4,dragDial.diameter*.10)
+      const ticks=Math.trunc(d),diff=ticks-dragDial.last
+      if(diff){clearTimeout(dialTimer);suppressClick=true;dragDial.last=ticks;dialAdjust(diff)}
+    })
+    for(const kind of ['pointerup','pointercancel','lostpointercapture']){
+      aulaDialBtn.addEventListener(kind,e=>{
+        e.stopPropagation();clearTimeout(dialTimer);dragDial=null
+        aulaDial.down=0;requestBoard()
+        if(kind==='pointercancel')suppressClick=true
+      })
+    }
+    aulaDialBtn.addEventListener('click',e=>{
+      e.stopPropagation()
+      if(suppressClick){suppressClick=false;return}
+      if(aulaDial.mode==='light'){dialEffect();return}
+      aulaDial.muted=!aulaDial.muted;revealDial()
+    })
+    aulaDialBtn.addEventListener('wheel',e=>{
+      if(e.ctrlKey||!e.deltaY)return
+      e.preventDefault();e.stopPropagation();dialAdjust(e.deltaY<0?1:-1)
+    },{passive:false})
+    aulaDialBtn.addEventListener('keydown',e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey)return
+      const key=e.key.toLowerCase()
+      if(!['arrowleft','arrowright','arrowup','arrowdown','m','enter',' '].includes(key))return
+      e.stopPropagation()
+      if(key==='enter'||key===' '){suppressClick=false;return}
+      e.preventDefault()
+      if(key==='m'){if(!e.repeat)dialMode();return}
+      dialAdjust(key==='arrowleft'||key==='arrowdown'?-1:1)
+    })
+
+    // A renderer change must not leave the AULA hit target, timer, or
+    // transient announcement over a notebook/PC layout.
+    function hideAulaControls() {
+      if(aulaDialBtn.style.display==='none')return
+      aulaDialBtn.style.display='none'
+      aulaDialStatus.hidden=true
+      clearTimeout(dialTimer);clearTimeout(statusTimer);clearTimeout(modeFlashTimer)
+      aulaDial.down=0;aulaDial.flash=0;dragDial=null;suppressClick=false
+    }
     const dataNow = () =>
       source === 'sample'
         ? samples()
@@ -35087,6 +35276,7 @@ register({
     function updateHead(ms, why) {
       const { total, keysUsed, rhythms, prev, selected, lo, dayLimit } = facts
       page.dataset.view = view
+      page.dataset.device = device
       page.classList.toggle('kd-pad-open', extension)
       setLiveClass('kd-is-session', !!session)
       setLiveClass('kd-tested', !!session?.limit)
@@ -35106,11 +35296,9 @@ register({
       studio.select(host, 'span', isSession() ? '-' : span)
       studio.select(host, 'view', view)
       studio.select(host, 'graph', chart)
-      setDrop('layout', legends[layout])
-      studio.press($a('numpad'), extension)
+      updateDeviceControls()
       studio.press($a('numerals'), numerals)
       helpMotion($a('numerals'), numerals ? 'Show key labels' : 'Show counts on keys')
-      helpMotion($a('numpad'), extension ? 'Hide number pad' : 'Show number pad')
       const label = descriptor()
       const summary = $a('metric')
       summary.disabled = isChords()
@@ -35206,7 +35394,7 @@ register({
           `<button class="hit" data-act="unbrush" aria-label="Clear time selection"><span class="clip">${esc(formatBrush())}</span>${icon('close', 13, 2)}</button>`
         )
       $k('.kd-legend').dataset.tip =
-        'Darker to lighter · ' +
+        (isAula() ? 'Amber usage meters · ' : 'Darker to lighter · ') +
         (view === 'chords' ? 'shortcut uses' : metrics[metric].toLowerCase())
       $k('.kd-picks').hidden = isSession()
       $k('.kd-trend').classList.toggle('kd-pulsing', isSession())
@@ -35320,7 +35508,58 @@ register({
       return { a, b, w, h, z, cx, cy, corners, p, k, level, notch, rad }
     }
 
+    // One world unit is one 19.05 mm switch pitch. The documented length,
+    // width and overall rear height are 406.76 × 139.31 × 43.28 mm. Body
+    // thickness and sculpted cap heights below are photo-derived estimates,
+    // not unverified CAD measurements. A single affine camera projects paint,
+    // hit-testing, control targets, and all exported imagery.
+    function aulaProjection(w, h, r, s=0) {
+      const columns=20.35,levels=6.26
+      const insetX=(406.76/19.05-columns)/2,insetY=(139.31/19.05-levels)/2
+      const yaw=(.116+.102*s)*r, elevation=Math.PI/2-(.63+.20*s)*r
+      const tilt=Math.tan(yaw)*Math.sin(elevation), slope=-Math.tan(yaw)
+      const pitchRatio=Math.sin(elevation)
+      const zScale=Math.max(.041,Math.cos(elevation)/Math.cos(yaw))
+      const x0=-insetX,x1=columns+insetX,y0=-insetY,y1=levels+insetY
+      const stockHeightAt=y=>mix(1.63,1.04,clamp((y-y0)/(y1-y0)))
+      const depthAt=y=>zScale*stockHeightAt(y)
+      const crown=zScale*(.65+.36*(1-s))
+      const points=[]
+      for(const x of [x0,x1])for(const y of [y0,y1]){
+        points.push([x+slope*(y-levels/2),pitchRatio*y+tilt*(x-columns/2)-crown])
+        points.push([x+slope*(y-levels/2),pitchRatio*y+tilt*(x-columns/2)+depthAt(y)])
+      }
+      const left=Math.min(...points.map(a=>a[0])),right=Math.max(...points.map(a=>a[0]))
+      const top=Math.min(...points.map(a=>a[1])),bottom=Math.max(...points.map(a=>a[1]))
+      const guardX=clamp(w*.016,4,22),guardY=clamp(h*.032,4,22)
+      const ux=Math.max(.5,Math.min((w-2*guardX)/(right-left),(h-2*guardY)/(bottom-top)))
+      const uy=ux*pitchRatio
+      const a=w/2-(right+left)*ux/2,b=h/2-(top+bottom)*ux/2
+      return {aula:true,ux,uy,r,studio:s,specimen:s>.98,columns,levels,tilt,shear:slope/pitchRatio,
+        step:ux*.055,edge:ux*zScale*.184,extra:0,
+        margin:ux*insetX,insetX,insetY,depth:depthAt(y1),crown,zScale,depthAt,
+        ledPower:aulaDial.light/100,ledAt:aulaLedAt,
+        xy:(x,y,z=0)=>[a+ux*(x+slope*(y-levels/2)),
+                        b+uy*y+ux*tilt*(x-columns/2)-z]}
+    }
+    function aulaProjectionShape(p,k,level,offset) {
+      const {ux,uy,r,studio}=p
+      const gx=.058,gy=.064
+      // Cherry-profile rows sit progressively lower on the plate and have
+      // similar travel. In Studio only these stock heights are visible.
+      const row=k.y<1 ? 0 : Math.round(k.y-.26)
+      const profile=[.642,.607,.55,.507,.488,.54][Math.min(5,row)]
+      const stockZ=ux*(p.zScale*profile+.009)
+      const dataZ=ux*p.zScale*.385*Math.pow(level,.83)*(1-studio)*r
+      const z=Math.max(.012*ux,stockZ+dataZ-offset)
+      const [a,b]=p.xy(k.x+gx/2,k.y+gy/2,z)
+      const w=ux*(k.w-gx),h=uy*(k.h-gy)
+      const corners=[[a,b],[a+w,b+w*p.tilt],[a+w+h*p.shear,b+w*p.tilt+h],[a+h*p.shear,b+h]]
+      const cx=(corners[0][0]+corners[2][0])/2,cy=(corners[0][1]+corners[2][1])/2
+      return {a,b,w,h,z,stockZ,dataZ,cx,cy,corners,p,k,level,notch:null,rad:Math.min(w,h)*.085}
+    }
     function keyProjection(w, h, r, extent = +extension) {
+      if (isAula()) return aulaProjection(w,h,r)
       if (apple) return macProjection(w, h, r, 14.5 + 4.36 * extent)
       const columns = mainWidth() + 4.36 * extent,
         extra = 0.32 * r,
@@ -35365,6 +35604,7 @@ register({
       }
     }
     function projectionShape(p, k, level, offset) {
+      if (k.aula) return aulaProjectionShape(p,k,level,offset)
       if (apple) return macGeometry(p, k, level, offset)
       const { ux, uy, r, step, edge } = p
       const g = step * (1 + 0.22 * camera.q) * (k.h < 0.6 ? 0.72 : 1)
@@ -35566,7 +35806,298 @@ register({
       finish(deck)
       ctx.restore()
     }
+    // Dimensioned injection-moulded enclosure, projected as a closed,
+    // continuously rounded cross section. Only outward-facing wall surfaces
+    // are painted, preserving the silhouette at changing camera elevations.
+    function paintAulaChassis(ctx,p) {
+      const {ux:u,uy,tilt,shear,columns:C,levels:H,insetX:bx,insetY:by}=p
+      const x0=-bx,y0=-by,W=C+2*bx,L=H+2*by,rad=.36
+      const contour=(inset,fraction)=>{
+        const x=x0+inset,y=y0+inset,w=W-2*inset,h=L-2*inset,r=Math.max(.083,rad-inset*.7)
+        const pts=[]
+        const corners=[[x+w-r,y+r,-Math.PI/2],[x+w-r,y+h-r,0],
+                       [x+r,y+h-r,Math.PI/2],[x+r,y+r,Math.PI]]
+        for(const [cx,cy,a] of corners)for(let j=0;j<=10;j++){
+          const t=a+j*Math.PI/20
+          const X=cx+r*Math.cos(t),Y=cy+r*Math.sin(t)
+          const pos=p.xy(X,Y,-u*p.depthAt(Y)*fraction)
+          pts.push({pos,X,Y,normal:[Math.cos(t),Math.sin(t)]})
+        }
+        return pts
+      }
+      const polygon=(ps)=>{ctx.beginPath();for(let i=0;i<ps.length;i++)i?ctx.lineTo(...ps[i]):ctx.moveTo(...ps[i]);ctx.closePath()}
+      const gradient=(x,y,x1,y1,stops)=>{
+        const g=ctx.createLinearGradient(x,y,x1,y1)
+        for(const [t,col] of stops)g.addColorStop(t,col)
+        return g
+      }
+      const paint=(path,color)=>{polygon(path.map(q=>q.pos));ctx.fillStyle=color;ctx.fill()}
+      const levels=[
+        [.092*p.r,0,[239,237,230]], [.024*p.r,.038,[245,243,237]],
+        [0,.101,[223,220,212]], [.014,.43,[217,214,206]],
+        [.020,.455,[148,145,139]], [.026,.477,[177,175,168]],
+        [.017,.505,[220,217,208]], [.050,.81,[207,204,196]],
+        [.052,.84,[168,169,167]], [.068,.873,[211,213,210]],
+        [.093,.927,[176,174,166]], [.142,1,[155,152,145]],
+      ]
+      const rings=levels.map(([i,f])=>contour(i,f))
+      ctx.save()
+      // A low contact occlusion and a broad shadow anchored to the bottom
+      // surface. The penumbra shrinks naturally when viewed face-on.
+      ctx.save();ctx.shadowColor='rgba(0,0,0,.62)';ctx.shadowBlur=u*.39
+      ctx.shadowOffsetY=Math.min(u*.14,8);paint(rings.at(-1),'#161615');ctx.restore()
+      for(let j=rings.length-2;j>=0;j--){
+        const top=rings[j],bot=rings[j+1],base=levels[j][2],next=levels[j+1][2]
+        for(let i=0;i<top.length;i++){
+          const k=(i+1)%top.length,a=top[i],b=top[k],c=bot[k],d=bot[i]
+          if(b.pos[0]>=a.pos[0]-.0001)continue
+          const dx=b.X-a.X,dy=b.Y-a.Y,len=Math.hypot(dx,dy)
+          if(len<.00001)continue
+          // Broad studio light from camera-left, angular ambient occlusion
+          // darkens the lower right shell without cartoon panel outlines.
+          const nx=dy/len,ny=-dx/len
+          const light=.90-.115*Math.max(0,nx)+.027*Math.max(0,ny)-.045*p.studio
+          const tint=rgb=>'rgb('+rgb.map(v=>Math.round(v*light)).join(',')+')'
+          const pa=[(a.pos[0]+b.pos[0])/2,(a.pos[1]+b.pos[1])/2]
+          const pb=[(c.pos[0]+d.pos[0])/2,(c.pos[1]+d.pos[1])/2]
+          if(Math.hypot(pb[0]-pa[0],pb[1]-pa[1])<.0001)continue
+          const gr=gradient(...pa,...pb,[[0,tint(base)],[1,tint(next)]])
+          polygon([a.pos,b.pos,c.pos,d.pos]);ctx.fillStyle=gr;ctx.fill()
+          // Fractional stroke overlap eliminates cracks between independently
+          // rasterized mesh patches on noninteger device pixel ratios.
+          ctx.strokeStyle=gr;ctx.lineWidth=.25;ctx.stroke()
+        }
+      }
+      const a=rings[0],nw=p.xy(x0,y0),se=p.xy(x0+W,y0+L)
+      paint(a,gradient(...nw,...se,[[0,'#fcfbf7'],[.47,'#e9e7e1'],[.82,'#e6e3db'],[1,'#dcd8ce']]))
+      ctx.restore()
+      // Deck-plane moulded transitions are independent of the wedge body.
+      const [x,y]=p.xy(0,0)
+      ctx.save();ctx.transform(u,u*tilt,uy*shear,uy,x,y)
+      const round=(x,y,w,h,r,fill)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill()}
+      round(x0+.085,y0+.085,W-.17,L-.17,rad-.05,
+        gradient(x0,y0,x0+W,y0+L,[[0,'#f9f8f2'],[.41,'#eeece6'],[.75,'#e7e4dc'],[1,'#d8d5ca']]))
+      round(x0+.12,y0+.12,W-.24,L-.24,rad-.07,
+        gradient(x0,y0,x0+W,y0+L,[[0,'#eae8e1'],[.55,'#eeece6'],[1,'#e5e2d9']]))
+      ctx.restore()
+    }
+    // Cache one exact device-pixel chassis image only after the same
+    // projection is painted twice. While a camera is transitioning we render
+    // the real mesh directly and do not allocate another backing canvas.
+    // Key travel, needle/dial, indicators and RGB all remain live.
+    let aulaChassis=null,aulaChassisKey='',aulaLastPose=''
+    function chassisLayer(ctx,p) {
+      const t=ctx.getTransform(),w=ctx.canvas.width,h=ctx.canvas.height
+      // Bound the sole texture to 48 MB at RGBA8. On larger displays the
+      // exact original vector path is used; there is no resolution fallback.
+      // In the unlit state retain direct vectors. Repeated Canvas readbacks
+      // can switch Chromium's backing to software, where the composite
+      // texture antialiases differently. This preserves the dark silhouette.
+      if(p.ledPower===0){paintAulaChassis(ctx,p);return}
+      if(w*h>12000000){
+        aulaChassis=null;aulaChassisKey='';aulaLastPose=''
+        paintAulaChassis(ctx,p);return
+      }
+      const pose=[w,h,t.a,t.b,t.c,t.d,t.e,t.f,p.ux,p.uy,p.tilt,p.shear,
+        p.r,p.studio,...p.xy(0,0)].join(':')
+      if(aulaChassisKey!==pose){
+        if(aulaLastPose!==pose){
+          aulaLastPose=pose;paintAulaChassis(ctx,p);return
+        }
+        if(!aulaChassis)aulaChassis=document.createElement('canvas')
+        if(aulaChassis.width!==w)aulaChassis.width=w
+        if(aulaChassis.height!==h)aulaChassis.height=h
+        const c=aulaChassis.getContext('2d')
+        c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h)
+        c.setTransform(t.a,t.b,t.c,t.d,t.e,t.f)
+        paintAulaChassis(c,p);aulaChassisKey=pose
+      }
+      aulaLastPose=pose
+      ctx.save();ctx.setTransform(1,0,0,1,0,0)
+      ctx.drawImage(aulaChassis,0,0);ctx.restore()
+    }
+    function aulaCaseSurface(ctx,p) {
+      chassisLayer(ctx,p)
+      const {ux:u,uy,tilt,shear,columns:C,levels:H,insetY:by}=p
+      const [x,y]=p.xy(0,0)
+      ctx.save();ctx.transform(u,u*tilt,uy*shear,uy,x,y)
+      const round=(x,y,w,h,r,fill)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill()}
+      const illumination=p.ledPower
+      const plate=aulaRGBPlate()
+      const glow=(path)=>{
+        ctx.fillStyle='#414140';ctx.fill(path)
+        if(illumination>0){
+          ctx.save();ctx.clip(path);ctx.globalAlpha*=Math.pow(illumination,.57)
+          ctx.drawImage(plate,-.15,-.1,20.8,6.65);ctx.restore()
+        }
+        // Inner well side lit on the south wall; upper edge stays occluded.
+        ctx.save();ctx.clip(path);ctx.lineWidth=.042
+        ctx.strokeStyle='rgba(16,16,19,.49)';ctx.stroke(path)
+        ctx.restore();ctx.strokeStyle='#5b5956';ctx.lineWidth=.012;ctx.stroke(path)
+      }
+      const well=(x,y,w,h)=>{
+        const path=new Path2D();path.roundRect(x-.01,y-.004,w+.02,h+.014,.049);glow(path)
+      }
+      well(0,0,1,1);well(2,0,4,1);well(6.5,0,4,1);well(11,0,4,1)
+      well(15.18,0,1,1);well(16.35,0,2,1)
+      const floor=new Path2D()
+      floor.moveTo(-.008,1.26);floor.lineTo(15.008,1.26);floor.lineTo(15.008,5.26)
+      floor.lineTo(16.005,5.26);floor.lineTo(16.005,6.265);floor.lineTo(12.995,6.265)
+      floor.lineTo(12.995,5.26);floor.lineTo(12.505,5.26);floor.lineTo(12.505,6.265)
+      floor.lineTo(-.008,6.265);floor.closePath();glow(floor)
+      well(15.18,1.26,1,3);well(16.35,1.26,4,5)
+      const slit=(cx,cy,w,h,halo,ink)=>{
+        round(cx-w/2-.022,cy-h/2-.018,w+.044,h+.036,w*.48,'#cccac4')
+        round(cx-w/2,cy-h/2,w,h,w*.47,halo)
+        round(cx-w*.26,cy-h/2+.035,w*.52,h-.07,w*.23,ink)
+        round(cx-w*.09,cy-h*.39,w*.18,h*.78,w*.09,'rgba(255,255,255,.54)')
+      }
+      // Dedicated atmosphere/status bar is independent of per-key lighting.
+      slit(1.51,.49,.134,.88,'#9bdfcb','#e3fff4')
+      const num=aulaDial.num,cap=lockLamp
+      round(16.76,1.11,.16,.068,.034,'#b3aea6')
+      round(16.774,1.121,.132,.046,.023,num?'#ea4d45':'#67655e')
+      round(-.15,3.56,.058,.13,.025,cap?'#b9edbc':'#555650')
+      drawAulaEncoder(ctx,p,19.86,.445)
+      ctx.restore()
+      // Narrow translucent lower-side mould seam. It catches light, never
+      // paints the otherwise white cabinet with a large false RGB stripe.
+      if(illumination>0){
+        ctx.save();ctx.lineCap='round';ctx.lineWidth=clamp(.015*u, .25, 1.15)
+        for(let j=0;j<68;j++){
+          const start=.02+C*j/68,end=.02+C*(j+1)/68
+          const y=H+by-.07,z=-p.depthAt(y)*u*.856
+          ctx.strokeStyle='rgba('+aulaLedAt(start,5.92).join(',')+','+illumination*.46+')'
+          ctx.beginPath();ctx.moveTo(...p.xy(start,y,z));ctx.lineTo(...p.xy(end,y,z));ctx.stroke()
+        }
+        ctx.restore()
+      }
+    }
+
+    // The PCB uses south-facing emitters. This procedural light-transport
+    // tile models a dark switch plate, overlapping point sources, falloff,
+    // adjoining diffuse wells and small white caustic cores. It is not a
+    // screenshot or remote asset. Effect palettes are deliberately identified
+    // as specimen previews, not claims about exact embedded firmware effects.
+    const aulaPalette=[[0,[66,229,125]],[1.2,[163,228,100]],[2.5,[255,199,62]],
+      [3.7,[255,111,102]],[4.9,[253,101,206]],[6.4,[174,126,255]],
+      [8,[106,132,255]],[9.8,[119,150,255]],[11.3,[165,128,255]],
+      [13,[237,115,254]],[14.5,[255,92,176]],[15.6,[254,97,96]],
+      [16.8,[255,167,84]],[18.2,[217,236,118]],[19.9,[90,227,144]],[22,[87,235,174]]]
+    const aulaEffectNames=['Spectrum','Ice','Sunset','Ocean','Amethyst','Mint',
+      'Warm white','Cool white','Gold','Rose','Aurora','Cyan–violet',
+      'Blue–rose','Ember','Forest','Monochrome']
+    const aulaEffectColors=[null,[[79,153,255],[210,246,255]],[[255,81,114],[255,207,100]],
+      [[38,96,238],[86,233,211]],[[104,68,237],[237,126,255]],[[53,182,117],[201,255,213]],
+      [[255,226,176],[255,251,238]],[[196,218,249],[242,249,255]],[[240,166,43],[255,228,120]],
+      [[255,64,123],[251,179,224]],[[73,232,174],[155,102,255]],[[52,222,239],[166,85,255]],
+      [[76,126,253],[255,96,171]],[[199,48,30],[252,144,61]],[[48,123,74],[134,232,109]],[[148,152,166],[219,222,228]]]
+    function aulaLedAt(x,y) {
+      // Actual hardware flashes Caps Lock and Win green in Game mode and
+      // blue in Office mode. A single reduced-duration pulse signals change.
+      if(aulaDial.flash&&((x>=0&&x<1.78&&y>=3.24&&y<=4.27)||
+         (x>=1.25&&x<=2.50&&y>=5.24&&y<=6.28)))
+        return aulaDial.flash===1?[45,255,124]:[65,160,255]
+      const effect=aulaDial.effect
+      if(effect){
+        const [a,b]=aulaEffectColors[effect],m=.5+.5*Math.sin(x*.29+y*.53)
+        return a.map((v,j)=>Math.round(v+(b[j]-v)*m))
+      }
+      const n=clamp(x-.42*y+.62,0,22),i=aulaPalette.findIndex(([v])=>v>=n)
+      if(i<=0)return aulaPalette[i===0?0:aulaPalette.length-1][1]
+      const [at,a]=aulaPalette[i-1],[next,b]=aulaPalette[i],t=(n-at)/(next-at)
+      return a.map((v,j)=>Math.round(v+(b[j]-v)*t))
+    }
+    let aulaPlateMaterial=null,aulaPlateEffect=-1
+    function aulaRGBPlate(){
+      const pose=aulaDial.effect+16*aulaDial.flash
+      if(aulaPlateMaterial&&aulaPlateEffect===pose)return aulaPlateMaterial
+      const img=document.createElement('canvas'),res=64
+      img.width=Math.ceil(20.8*res);img.height=Math.ceil(6.65*res)
+      const g=img.getContext('2d')
+      g.setTransform(img.width/20.8,0,0,img.height/6.65,.15*img.width/20.8,.1*img.height/6.65)
+      const rgb=(c,a=1)=>'rgba('+c.join(',')+','+a+')'
+      const grad=g.createLinearGradient(0,.1,20.5,3.55)
+      for(let j=0;j<=28;j++){
+        const color=aulaLedAt(22*j/28,1.6)
+        grad.addColorStop(j/28,rgb(color.map(v=>Math.round(28+v*.45))))
+      }
+      g.fillStyle=grad;g.fillRect(-.15,-.1,20.8,6.65)
+      for(const k of caps){
+        const count=k.w>=4?3:k.w>2?2:1
+        for(let i=0;i<count;i++){
+          const x=k.x+k.w*(i+.5)/count,y=k.y+k.h*.81
+          const c=aulaLedAt(x,y),white=c.map(v=>Math.round(229+v*.1))
+          g.save();g.translate(x,y);g.scale(Math.min(1.5,k.w/count),Math.min(1.35,k.h))
+          const glow=g.createRadialGradient(0,.13,.006,0,.12,.79)
+          glow.addColorStop(0,rgb(white,1));glow.addColorStop(.14,rgb(white,.88))
+          glow.addColorStop(.34,rgb(c,.91));glow.addColorStop(.64,rgb(c,.54))
+          glow.addColorStop(1,rgb(c,0))
+          g.globalCompositeOperation='screen';g.fillStyle=glow;g.fillRect(-.87,-.68,1.74,1.74);g.restore()
+        }
+      }
+      aulaPlateEffect=pose;return aulaPlateMaterial=img
+    }
+
+    // Turned aluminium encoder. A real cylindrical wall, brushed crown and
+    // multiple fine chamfers are all projected at the deck camera angle.
+    function drawAulaEncoder(ctx,p,cx,cy) {
+      const rad=.59,z=p.zScale*(.56-.075*aulaDial.down)
+      const disk=(x,y,r,fill)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill()}
+      const sweep=(cx,cy,angle,stops)=>{
+        const g=ctx.createConicGradient(angle,cx,cy)
+        for(const [t,s] of stops)g.addColorStop(t,s)
+        return g
+      }
+      const highlights=[[0,'#80817e'],[.09,'#dbdddb'],[.17,'#fcfcf8'],[.25,'#c7c9c6'],
+        [.39,'#e7e7e2'],[.51,'#8e8f8c'],[.60,'#4d4d49'],[.69,'#b8bab6'],[.81,'#f5f5ee'],
+        [.89,'#fafbf8'],[.94,'#9a9c98'],[1,'#80817e']]
+      ctx.save()
+      disk(cx,cy+.015,rad+.063,'#cecbc4');disk(cx,cy+.006,rad+.037,'#6d6c68')
+      disk(cx,cy,rad+.011,'#bebeb9')
+      const lift=z*p.ux/(p.uy*(1-p.tilt*p.shear)),dx=lift*p.uy*p.shear/p.ux
+      const top=cy-lift,X=cx+dx
+      const wall=ctx.createLinearGradient(cx-rad,cy,cx+rad,cy)
+      ;[[0,'#858681'],[.14,'#dcddda'],[.27,'#f8f7f0'],[.52,'#b8b8b2'],[.73,'#838581'],[.9,'#ededeb'],[1,'#8b8e88']].forEach(([t,s])=>wall.addColorStop(t,s))
+      const A=p.shear*p.uy/p.ux,theta=Math.atan2(1,A)
+      // Tangent-plane angular disk extruded toward the projected deck.
+      ctx.beginPath();ctx.arc(cx,cy,rad,theta-Math.PI/2,theta+Math.PI/2)
+      ctx.arc(X,top,rad,theta+Math.PI/2,theta+3*Math.PI/2)
+      ctx.closePath();ctx.fillStyle=wall;ctx.fill()
+      if(p.r>.08){
+        const spin=aulaDial.turn*.115
+        for(let j=0;j<120;j++){
+          const t=j*Math.PI/60+spin
+          const Y=Math.sin(t),xx=Math.cos(t)
+          if(Y-A*xx<.12)continue
+          const sy=rad*Y,sx=rad*xx
+          ctx.beginPath();ctx.moveTo(X+sx,top+sy);ctx.lineTo(cx+sx,cy+sy)
+          ctx.lineWidth=.0027;ctx.strokeStyle=j%3===0?'rgba(246,246,239,.33)':'rgba(72,74,70,.15)';ctx.stroke()
+        }
+      }
+      disk(X,top,rad,sweep(X,top,.64,highlights))
+      disk(X,top,rad*.968,'#d4d5d0')
+      disk(X,top,rad*.924,sweep(X,top,.98,highlights))
+      disk(X,top,rad*.866,'#8c8f89')
+      const face=ctx.createLinearGradient(X-rad,top-rad,X+rad,top+rad)
+      ;[[0,'#dddeda'],[.26,'#f7f7f3'],[.52,'#dddeda'],[.78,'#efefed'],[1,'#c3c6c1']].forEach(([t,s])=>face.addColorStop(t,s))
+      disk(X,top,rad*.842,face)
+      // Micro lathe rings and broad reflection. Their low contrast preserves
+      // the blank stock knob rather than inventing a painted notch or mark.
+      const spin=aulaDial.turn*.115
+      ctx.lineWidth=.0026
+      for(let j=0;j<36;j++){
+        ctx.strokeStyle=j%2?'rgba(249,250,246,.25)':'rgba(104,106,100,.10)'
+        ctx.beginPath();ctx.arc(X,top,rad*(.105+j*.0203),spin+.28,spin+5.88);ctx.stroke()
+      }
+      ctx.restore()
+      const pos=p.xy(cx,cy,z*p.ux),size=(rad+.065)*2,bw=size*p.ux,bh=size*p.uy
+      const style='position:absolute;z-index:2;display:block;left:'+(pos[0]-bw/2)+'px;top:'+(pos[1]-bh/2)+'px;width:'+bw+'px;height:'+bh+'px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;touch-action:none'
+      if(aulaDialBtn.getAttribute('style')!==style) aulaDialBtn.setAttribute('style',style)
+      aulaDial.center=pos
+    }
     function caseSurface(ctx, p) {
+      if (p.aula) return aulaCaseSurface(ctx,p)
       if (apple) return macWell(ctx, p)
       const { ux, shear, tilt, columns, uy, r } = p
       if (!r) return
@@ -36929,7 +37460,354 @@ register({
         )
     }
 
+    // The top-printed White Black Grey edition, not the gradient/side-print set.
+    // These are our own orthographic moulds. There are no product photograph
+    // textures. Units are switch pitch; camera projection stays in Ply.
+    const aulaPBT = [
+      [248, 248, 244], // porcelain alpha and num keys
+      [204, 201, 193], // mushroom modifiers
+      [49, 48, 48],    // graphite moulds and bar
+    ]
+    const aulaMoulds = new Map()
+    const aulaGroup = (c) =>
+      /^(Escape|Enter|Space|Arrow(Left|Right|Up|Down)|NumpadEnter)$/.test(c)
+        ? 2
+        : /^(F[5-8]|Control(Left|Right)|Meta(Left|Right)|Alt(Left|Right)|Fn|Shift(Left|Right)|CapsLock|Tab|Backspace|Home|PageUp|PageDown|Delete|ScrollLock|LaunchApp2|NumLock|Numpad(Divide|Multiply|Subtract|Add))$/.test(c)
+          ? 1 : 0
+    function aulaSd(x,y,hw,hh,r) {
+      const a=Math.abs(x)-hw+r, b=Math.abs(y)-hh+r
+      return Math.hypot(Math.max(0,a),Math.max(0,b))+Math.min(Math.max(a,b),0)-r
+    }
+    function aulaProfile(k) {
+      // Numeric pad belongs to physical rows, irrespective of its data bank.
+      return k.y<.5?0:Math.min(5,Math.round(k.y-.26))
+    }
+    // A PBT cap is not a padded button. Its cylindrical crown, tapered
+    // shoulders, lightly radiused heel and mount have distinct geometries.
+    // These dimensions are photographic proportions expressed in 19.05 mm
+    // key pitch, not claimed caliper measurements or manufacturing CAD.
+    function aulaMould(k) {
+      const mat=aulaGroup(k.code), row=aulaProfile(k), space=k.code==='Space'
+      const slug=[mat,row,k.w,k.h,+space].join(':')
+      if(aulaMoulds.has(slug)) return aulaMoulds.get(slug)
+      const u=184, W=Math.max(.25,k.w-.058), H=Math.max(.25,k.h-.064)
+      const L=.090, R=.101
+      const N=[.085,.087,.078,.073,.065,.060][row],
+        S=[.153,.143,.124,.116,.108,.107][row]
+      const cw=W-L-R,ch=H-N-S, radius=.066
+      const cv=document.createElement('canvas')
+      cv.width=Math.ceil(cw*u);cv.height=Math.ceil(ch*u)
+      const ctx=cv.getContext('2d'), image=ctx.createImageData(cv.width,cv.height)
+      const {width:pw,height:ph}=cv
+      const stepx=cw/pw,stepy=ch/ph, hw=cw*.5,hh=ch*.5
+      const tilt=[-.022,-.025,-.012,.013,.043,.066][row]
+      const hash=(x,y)=>{
+        let n=(Math.imul(x+1103,73856093)^Math.imul(y+621,19349663))|1
+        n=Math.imul(n^(n>>>13),1274126177)
+        return ((n^(n>>>16))>>>0)/4294967295-.5
+      }
+      const height=(x,y)=>{
+        // Cylindrical contact well. Rounded face edge rolls over just inside
+        // the crown instead of the broad embossed rim of a plastic badge.
+        const X=x/hw,Y=y/hh,d=aulaSd(x,y,hw,hh,radius)
+        const scooped=space?.038*(1-Y*Y):-.038*(1-X*X)
+        const e=clamp(1+d/.042)
+        const edge=.030*(1-Math.sqrt(Math.max(0,1-e*e)))
+        return scooped+Y*tilt*.5-edge
+      }
+      const albedo=aulaPBT[mat].map(v=>Math.pow(v/255,2.2))
+      for(let j=0;j<ph;j++)for(let i=0;i<pw;i++){
+        const x=(i+.5)*stepx-hw, y=(j+.5)*stepy-hh
+        const base=(j*pw+i)*4,sdf=aulaSd(x,y,hw,hh,radius)
+        const alpha=clamp(.5-sdf*u)
+        if(!alpha)continue
+        const nx=(height(x-stepx,y)-height(x+stepx,y))/(2*stepx)
+        const ny=(height(x,y-stepy)-height(x,y+stepy))/(2*stepy)
+        const h1=hash(i,j), h2=hash(i+1,j+37)
+        const ax=nx+h1*.10,ay=ny+h2*.10, inv=1/Math.hypot(ax,ay,1)
+        // Large softbox + opposing bounce. Lighting accumulates in linear
+        // color; the PBT lobe is broad, almost matte, with no glassy hot rim.
+        const key=Math.max(0,(-.423*ax-.405*ay+.811)*inv)
+        const bounce=Math.max(0,(.677*ax+.298*ay+.675)*inv)
+        const lighting=.43+.53*key+.12*bounce
+        const half=Math.max(0,(-.222*ax-.209*ay+.952)*inv)
+        const spec=Math.pow(half,8)*.0085
+        const grain=1+.022*h1+.014*hash(i>>1,j>>1)
+        for(let c=0;c<3;c++){
+          const linear=Math.max(0,albedo[c]*lighting*grain+spec)
+          image.data[base+c]=255*Math.pow(linear,1/2.2)
+        }
+        image.data[base+3]=255*alpha
+      }
+      ctx.putImageData(image,0,0)
+      const tile={cv,mat,crown:[L/W,N/H,cw/W,ch/H], row, radius}
+      aulaMoulds.set(slug,tile)
+      return tile
+    }
+
+    // Corresponding ring geometry. A convex projection of each nested
+    // ring closes the shoulder with a continuous radius, rather than
+    // individual shiny polygon faces. Three blended shoulder contours and
+    // the analytic rough-surface crown share one matte material.
+    function aulaRing(x,y,w,h,r,dx=0,dy=0) {
+      const corners=[[x+r,y+r,Math.PI],[x+w-r,y+r,-Math.PI/2],
+        [x+w-r,y+h-r,0],[x+r,y+h-r,Math.PI/2]]
+      return corners.flatMap(([cx,cy,a])=>Array.from({length:5},(_,i)=>{
+        const t=a+i*Math.PI/8
+        return [cx+dx+r*Math.cos(t),cy+dy+r*Math.sin(t)]
+      }))
+    }
+    function aulaPolygon(ctx,points) {
+      ctx.beginPath();ctx.moveTo(points[0][0],points[0][1])
+      for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1])
+      ctx.closePath()
+    }
+    function aulaHull(points) {
+      const a=points.sort((a,b)=>a[0]-b[0]||a[1]-b[1])
+      const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
+      function half(points) {
+        const h=[]
+        for(const p of points){while(h.length>1&&cross(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p)}
+        h.pop();return h
+      }
+      return half(a).concat(half(a.slice().reverse()))
+    }
+    function aulaTint(mat,f,lift=0) {
+      return 'rgb('+mat.map(c=>Math.round(clamp((c*f+lift)/255)*255)).join(',')+')'
+    }
+    function aulaSleeve(ctx,g,tile) {
+      const {w,h,p,k}=g, u=p.ux
+      const [x,y,cw,ch]=tile.crown.map((v,i)=>v*(i%2?h:w))
+      const [W,H]=[w,h], mat=aulaPBT[tile.mat]
+      const denom=Math.max(.60,1-p.shear*p.tilt)
+      const stock=Math.max(0,(g.stockZ??g.z)/denom)
+      const total=Math.max(0,g.z/denom)
+      // Account for bottom-out and keep a small actual contact clearance.
+      const rise=Math.max(0,total-(g.dataZ||0)/denom)
+      const heel=Math.min(total,Math.max(0,rise-stock*.17))
+      const skirt=total-heel
+      const shift=d=>[-p.shear*d,d]
+      const [sx,sy]=shift(heel)
+      const [ex,ey]=shift(total)
+      const r=Math.min(w,h)*.068
+      if(skirt>stock*.26+.6) {
+        // Relief is a visual statistic, not an implausibly tall mechanical
+        // switch. A quiet inset data pedestal lives below the physical heel.
+        const pad=u*.064
+        const depth=ctx.createLinearGradient(0,h+sy,ex,h+ey)
+        const low=aulaTint(mat,.31,8), high=aulaTint(mat,.59,3)
+        depth.addColorStop(0,high);depth.addColorStop(.24,aulaTint(mat,.45,8));depth.addColorStop(1,low)
+        const a=[sx+pad,sy+h-pad], b=[sx+w-pad,sy+h-pad]
+        const c=[ex+w-pad,ey+h-pad], d=[ex+pad,ey+h-pad]
+        const shell=new Path2D()
+        shell.roundRect(ex+pad,ey+pad,w-pad*2,h-pad*2,r)
+        shell.roundRect(sx+pad,sy+pad,w-pad*2,h-pad*2,r)
+        ctx.fillStyle=depth;ctx.fill(shell)
+        aulaPolygon(ctx,[a,b,c,d]);ctx.fill()
+        aulaPolygon(ctx,[[sx+w-pad,sy+pad],b,c,[ex+w-pad,ey+pad]]);ctx.fill()
+      }
+      const crownR=Math.min(u*.065,cw*.18,ch*.18)
+      const crown=aulaRing(x,y,cw,ch,crownR)
+      // Convex orthographic outlines of concentric mould sections. All
+      // fills stay under the true crown; no alpha seams between triangles.
+      const rings=[[1,.79],[.54,.84],[.19,.90],[.055,.946]]
+      const led=p.ledAt?.(k.x+k.w*.5,k.y+k.h*.81) || [122,143,190]
+      const power=p.ledPower??0
+      for(const [t,tone] of rings){
+        // Tooling rounds the shoulder into a longer gently tapering skirt.
+        const e=t<.30?Math.sin(t*Math.PI*.5)*.8:t
+        const a=x*(1-e), b=y*(1-e)
+        const ring=aulaRing(a,b,cw+(W-cw)*e,ch+(H-ch)*e,
+          mix(crownR,r,e),sx*t,sy*t)
+        const profile=aulaHull([...crown,...ring])
+        const lowY=y+ch+(H-(y+ch))*e+sy*t
+        const grad=ctx.createLinearGradient(0,b+sy*t*.15,w*.18+sx*t,Math.max(b+1,lowY))
+        grad.addColorStop(0,aulaTint(mat,tone+.055,1))
+        grad.addColorStop(.36,aulaTint(mat,tone+.016,1))
+        grad.addColorStop(.81,aulaTint(mat,tone-.028,1))
+        const foot=mat.map((v,c)=>Math.round(v*Math.max(.2,tone-.10)+led[c]*power*.12*t))
+        grad.addColorStop(1,'rgb('+foot.join(',')+')')
+        aulaPolygon(ctx,profile);ctx.fillStyle=grad;ctx.fill()
+      }
+      return {x,y,cw,ch,heel,dx:sx,dy:sy}
+    }
+
+    // Marking locations follow the stock top print: pairs in the upper left,
+    // a separate numpad navigation mark, a two-line Tab, and blank space bar.
+    const aulaPairs = {
+      Backquote:['~','`'],Digit1:['!','1'],Digit2:['@','2'],Digit3:['#','3'],
+      Digit4:['$','4'],Digit5:['%','5'],Digit6:['^','6'],Digit7:['&','7'],
+      Digit8:['*','8'],Digit9:['(','9'],Digit0:[')','0'],Minus:['_','−'],Equal:['+','='],
+      BracketLeft:['{','['], BracketRight:['}',']'],Backslash:['|','\\'],
+      Semicolon:[':', ';'],Quote:['"',"'"],Comma:['<',','],Period:['>','.'],Slash:['?','/']
+    }
+    const aulaShort = {
+      Escape:'Esc',ControlLeft:'Ctrl',ControlRight:'Ctrl',AltLeft:'Alt',AltRight:'Alt',
+      MetaLeft:'Win',MetaRight:'Win',Fn:'Fn',CapsLock:'Caps Lock',Home:'Home',PageUp:'PgUp',
+      PageDown:'PgDn',Delete:'Delete', ScrollLock:'Scroll',NumLock:'Lock',
+      NumpadDivide:'÷',NumpadMultiply:'×',NumpadSubtract:'−',NumpadAdd:'+',
+    }
+    const aulaNav = ['Ins','End','↓','PgDn','←','','→','Home','↑','PgUp']
+    const aulaArrow = {ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓'}
+    // Stroked mould markings: scale-free, tight optical rectangles even on
+    // platforms where the system keyboard glyphs would be emoji or boxed.
+    function aulaMark(ctx, type, x, y, d) {
+      ctx.save(); ctx.translate(x,y); ctx.scale(d/12,d/12)
+      ctx.lineWidth=1.25; ctx.lineCap='square'; ctx.lineJoin='round'
+      const path = new Path2D()
+      if (type === 'shift') {
+        path.moveTo(6,.7); path.lineTo(11.45,6.35); path.lineTo(8.35,6.35)
+        path.lineTo(8.35,11.3); path.lineTo(3.65,11.3); path.lineTo(3.65,6.35)
+        path.lineTo(.55,6.35); path.closePath()
+      } else if (type === 'return') {
+        path.moveTo(10.3,1.9);path.lineTo(10.3,7.8);path.lineTo(1.5,7.8)
+        path.moveTo(5.1,4.2);path.lineTo(1.5,7.8);path.lineTo(5.1,11.4)
+      } else if (type === 'tab-L'||type === 'tab-R') {
+        if(type==='tab-L'){ctx.translate(12,0);ctx.scale(-1,1)}
+        path.moveTo(.9,6);path.lineTo(10.1,6)
+        path.moveTo(6.7,2.8);path.lineTo(10.1,6);path.lineTo(6.7,9.2)
+        path.moveTo(11.25,2.6);path.lineTo(11.25,9.4)
+      } else if (type === 'calc') {
+        path.roundRect(2.4,.75,7.2,10.5,1.3); path.moveTo(4,4.3); path.lineTo(8,4.3)
+        for (const a of [4.5,7.5]) for (const b of [6.8,9.0]) {path.moveTo(a-.25,b);path.lineTo(a+.25,b)}
+      } else {
+        const rot = {'←':Math.PI,'↑':-Math.PI/2,'↓':Math.PI/2,'→':0}[type] || 0
+        ctx.translate(6,6);ctx.rotate(rot);ctx.translate(-6,-6)
+        path.moveTo(1,6);path.lineTo(10.7,6);path.moveTo(6.7,2.4);path.lineTo(10.7,6);path.lineTo(6.7,9.6)
+      }
+      ctx.stroke(path);ctx.restore()
+    }
+    function aulaPrint(ctx,g,tile,ink,raw) {
+      const {k,p,w,h}=g, c=k.code, u=Math.min(p.ux,p.uy*(1+.25*p.r))
+      const [left,top,width,height] = tile.crown
+      const Fx=left*w,Fy=top*h,Fw=width*w,Fh=height*h
+      const x=Fx+u*.043, y=Fy+u*.046
+      const digits=g.digits||0
+      ctx.fillStyle = ctx.strokeStyle = ink
+      ctx.textBaseline='top';ctx.textAlign='left'
+      function type(t,x,y,size,weight=640,max=Fw-u*.09) {
+        ctx.font=weight+' '+size+'px Geist,Arial,sans-serif'
+        ctx.fillText(t,x,y,Math.max(2,max))
+      }
+      ctx.save()
+      ctx.beginPath();ctx.roundRect(Fx,Fy,Fw,Fh,Math.min(.048*u,Fw/2,Fh/2));ctx.clip()
+      if (digits > 0) {
+        // Preserve the interruption-safe Ply legend/count flip.
+        const pos=digits<.5?-digits:1-digits
+        ctx.translate(0,pos*Fh)
+      }
+      if (digits>=.5) {
+        ctx.globalAlpha*=smooth(clamp((digits-.5)*2))
+        const v=amountText(raw,p.ux<52 || (raw>99999 && k.w<1.5))
+        const fs=Math.min(u*(v.length>3?.223:.277),Fh*.67)
+        ctx.textAlign='center';ctx.textBaseline='middle'
+        type(v,Fx+Fw*.5,Fy+Fh*.50,fs,650,Fw*.93)
+      } else {
+        ctx.globalAlpha*=1-smooth(clamp(digits*2))
+        if (aulaPairs[c]) {
+          const [a,b]=aulaPairs[c], fs=Math.min(u*.241,Fh*.39)
+          type(a,x,y,fs,610); type(b,x,y+fs*1.10,fs,610)
+        } else if (/^Numpad\d$/.test(c)||c==='NumpadDecimal') {
+          const number=c==='NumpadDecimal'?'.':c.at(-1), alt=c==='NumpadDecimal'?'Del':aulaNav[+number]
+          const fs=Math.min(u*.282,Fh*.42)
+          type(number,x,y,fs,650)
+          if (alt&&alt.length===1) {
+            // ↑/↓ sit alongside their numeral. ←/→ sit below the numeral
+            // and face outwards on the 4 and 6, as on the top-print set.
+            const vertical=alt==='↑' || alt==='↓'
+            const d=vertical ? fs*1.17 : fs*1.11
+            aulaMark(ctx,alt,vertical?Fx+Fw*.60:x+u*.065,vertical?Fy+Fh*.38:y+fs*.99,d)
+          } else if (alt) type(alt,x,y+fs*1.12,fs*.72,650)
+        } else if (/^Key[A-Z]$/.test(c)) {
+          type(c.slice(3),x,y,u*.313,650)
+        } else if (aulaArrow[c]) {
+          const d=u*.348
+          aulaMark(ctx,aulaArrow[c],Fx+Fw*.5-d/2,Fy+Fh*.44-d/2,d)
+        } else if (c==='LaunchApp2') {
+          const d=u*.255;aulaMark(ctx,'calc',Fx+Fw*.39-d*.5,Fy+Fh*.42-d*.5,d)
+        } else if (c==='Tab') {
+          const d=u*.218
+          aulaMark(ctx,'tab-L',x,y-u*.012,d);type('Tab',x,y+d*.79,d*.91)
+          aulaMark(ctx,'tab-R',x,y+d*1.62,d)
+        } else if (c.startsWith('Shift')) {
+          const d=u*.29, sy=Fy+Fh*.48-d/2
+          aulaMark(ctx,'shift',x,sy,d); type('Shift',x+d*1.14,sy+d*.16,u*.202)
+        } else if (c==='Enter'||c==='Backspace') {
+          const d=u*.24, yy=Fy+Fh*.45
+          aulaMark(ctx,c==='Enter'?'return':'←',x,yy-d/2,d);type(c==='Enter'?'Enter':'Backspace',x+d*1.13,yy-u*.084,u*.191,650,Fw-d-u*.12)
+        } else if (c==='NumpadEnter') {
+          const fs=u*.203
+          type('Enter',x,Fy+Fh*.46,fs);aulaMark(ctx,'return',x,Fy+Fh*.46+fs,fs*1.35)
+        } else if (c!=='Space') {
+          const txt=aulaShort[c] || (/^F\d+$/.test(c)?c:shortKey(c))
+          const fs=u*(txt.length===1?.281:txt.length>6?.180:.207)
+          type(txt,x,Fy+Fh*.43-fs*.46,fs,640)
+        }
+      }
+      ctx.restore()
+    }
+
+    function aulaPaintCap(ctx,g,raw,emphasis,press,fade) {
+      const {w,h,p,k,level}=g
+      if (w<1||h<1) return
+      const u=p.ux,q=clamp(level||0), tile=aulaMould(k)
+      ctx.save();ctx.transform(1,p.tilt,p.shear,1,g.a,g.b)
+      const face=aulaSleeve(ctx,g,tile)
+      const {x,y,cw,ch,heel,dx,dy}=face
+      const outline=new Path2D()
+      outline.roundRect(x,y,cw,ch,Math.min(cw/2,ch/2,.065*u))
+      ctx.drawImage(tile.cv,x,y,cw,ch)
+      // The material and the data are distinct. Backlight comes from the
+      // switch wells; usage is a recessed amber witness with a linear
+      // length and a brighter fill for heavier usage, not emissive PBT.
+      const shade=(1-Math.sqrt(q))*.235+press*.12+fade*.52
+      if(shade>.005) {
+        ctx.fillStyle='rgba(20,21,24,'+shade+')';ctx.fill(outline)
+      }
+      if(q>0 && u>10 && (g.digits||0)<.5) {
+        // The OEM legends stay visually dominant in the canonical map.
+        // A quiet amber inlay tracks usage while the native numeric toggle
+        // provides exact values. No decorative meter on unused switches.
+        const barW=Math.min(cw*.70,1.30*u), x0=x+(cw-barW)/2
+        const y0=y+ch-u*.041, thick=Math.max(.65,u*.021)
+        const alpha=1-smooth(clamp((g.digits||0)*2))
+        ctx.save();ctx.globalAlpha*=alpha*(1-fade*.7)
+        ctx.fillStyle=tile.mat===2?'rgba(181,151,102,.20)':'rgba(64,53,35,.20)'
+        ctx.beginPath();ctx.roundRect(x0-u*.010,y0-u*.007,barW+u*.020,thick+u*.014,thick*.68);ctx.fill()
+        const a=Math.sqrt(q), rr=Math.round(mix(181,243,a)),gg=Math.round(mix(151,217,a)),bb=Math.round(mix(102,150,a))
+        const visualW=q*barW
+        ctx.fillStyle='rgba('+rr+','+gg+','+bb+','+(.48+.52*q)+')'
+        ctx.beginPath();ctx.roundRect(x0,y0,visualW,thick,Math.min(thick*.50,visualW*.5));ctx.fill()
+        ctx.restore()
+      }
+      if(emphasis>.005||press>.005) {
+        const a=Math.max(emphasis,press)
+        ctx.lineWidth=clamp(u*.032,.9,2.8)
+        // Like the original Ply Mac board, focus/press is a neutral outline.
+        // The inner dark trace makes it readable on a porcelain cap.
+        ctx.strokeStyle='rgba(20,21,24,'+(a*(tile.mat===2?.18:.55))+')';ctx.stroke(outline)
+        ctx.lineWidth=clamp(u*.019,.7,1.7)
+        ctx.strokeStyle='rgba(248,248,248,'+(a*.94)+')';ctx.stroke(outline)
+      }
+      const ink = tile.mat===2?'#f7f6f0':'#181b1e'
+      const inlaid=k.code==='Space'?inlay(ctx,g,243):0
+      if(inlaid<1){
+        ctx.globalAlpha*=(1-.20*fade)*(1-inlaid)
+        aulaPrint(ctx,g,tile,ink,raw)
+      }
+      if (/^(KeyF|KeyJ|Numpad5)$/.test(k.code) && u>20) {
+        const bx=x+cw*.5-u*.065, by=y+ch*.83
+        const ridge=ctx.createLinearGradient(0,by-u*.013,0,by+u*.02)
+        ridge.addColorStop(0,'rgba(255,255,255,.82)');ridge.addColorStop(.45,'rgba(226,226,217,.76)')
+        ridge.addColorStop(1,'rgba(42,40,38,.44)')
+        ctx.fillStyle=ridge;ctx.beginPath()
+        ctx.roundRect(bx,by-u*.010,u*.13,u*.025,u*.007);ctx.fill()
+      }
+      ctx.restore()
+    }
+
     function keyPaint(ctx, g, raw, emphasis, press, fade) {
+      if (g.k.aula) return aulaPaintCap(ctx, g, raw, emphasis, press, fade)
       const { p, k, level, a, b, w, h, z } = g
       const shoulder = p.edge
       if (h < 1 || w < 1) return
@@ -36974,7 +37852,33 @@ register({
       if (inlaid < 1) faceText(ctx, g, raw, ink, (1 - 0.48 * fade) * (1 - inlaid))
       ctx.restore()
     }
+    // Native legend on other boards is untouched. The AULA factory color
+    // palette remains distinct from activity; its inset is a proportional
+    // amber signal shared by dark and light caps.
+    function aulaLegendPaint() {
+      const el=$k('.kd-legend canvas')
+      if(el.dataset.profile==='aula')return
+      el.dataset.profile='aula'
+      const w=102,h=8
+      el.width=w*2;el.height=h*2
+      const ctx=el.getContext('2d');ctx.scale(2,2)
+      const steps=13
+      for(let n=0;n<steps;n++){
+        const q=intensity(n,steps-1), x=n*w/steps, f=Math.sqrt(q)
+        const ww=w/steps-1.8
+        roundPath(ctx,x,0,ww,h,1.65);ctx.fillStyle='rgba(105,91,73,.42)';ctx.fill()
+        if(q){
+          const rgb=[181,151,102].map((v,i)=>Math.round(mix(v,[243,217,150][i],f)))
+          ctx.globalAlpha=.48+.52*q
+          ctx.fillStyle='rgb('+rgb.join(',')+')'
+          roundPath(ctx,x,h*(1-q),ww,h*q,Math.min(1.65,h*q*.5));ctx.fill()
+          ctx.globalAlpha=1
+        }
+      }
+    }
+
     function legendPaint() {
+      if (caps.some(k => k.aula)) return aulaLegendPaint()
       const el = $k('.kd-legend canvas')
       if (el.dataset.profile === String(apple)) return
       el.dataset.profile = String(apple)
@@ -37278,12 +38182,13 @@ register({
     }
     function paintBoard(time) {
       if (!active || !facts) return
+      if (!isAula()) hideAulaControls()
       const screen = resolution(boardCanvas, false)
       if (!screen) return
       const { ctx, w, h } = screen
       const dt = Math.max(1, Math.min(40, time - (strokeFrame || time - 16)))
       strokeFrame = time
-      const swap = phaseOfExchange(time)
+      const swap = isAula() ? null : phaseOfExchange(time)
       let running = !!swap
       const tween = boardTween
       if (tween) {
@@ -37335,7 +38240,7 @@ register({
       }
       const routed = new Set([...arcGoal.values()].flat())
       const subject = hinted()?.id === readingKey ? chosen : hinted()
-      const folded = page.classList.contains('kd-full') && page.clientWidth <= 695
+      const folded = !isAula() && page.classList.contains('kd-full') && page.clientWidth <= 695
       const plan = folded ? foldedPlan(w, h, camera.r, +extension) : null
       const base = folded ? null : keyProjection(w, h, camera.r, camera.extent)
       if (apple) {
@@ -37354,7 +38259,7 @@ register({
       const decals = []
       let drawer = false
       let visible =
-        !folded && camera.extent > 0 && !extension
+        !isAula() && !folded && camera.extent > 0 && !extension
           ? caps.concat([...byCode.values()].filter(isPad))
           : caps
       if (swap?.split && swap.extra && layout === 'us') {
@@ -37396,12 +38301,13 @@ register({
         )
         hot.fade = approach(hot.fade, faded, 56)
         hotParts.set(c, hot)
-        const sunk =
-          press *
+        const sunk = k.aula
+          ? press * p.edge + hot.outline * camera.q * p.edge * .38
+          : press *
             (p.edge * 0.865 + camera.r * p.uy * heat * 0.315 * (apple && k.h === 0.5 ? 0.48 : 1)) +
           hot.outline * camera.q * p.edge * 0.62
-        if (!folded && isPad(k) && camera.extent === 0) continue
-        const pose = folded ? bank[1] : isPad(k) ? { ...k, x: k.x - 4.36 * (1 - camera.extent) } : k
+        if (!k.aula && !folded && isPad(k) && camera.extent === 0) continue
+        const pose = k.aula ? k : folded ? bank[1] : isPad(k) ? { ...k, x: k.x - 4.36 * (1 - camera.extent) } : k
         const trade = keyTrade(swap, k)
         const old = trade && swap.prior.get(trade.other)
         if (trade?.c === 'IntlBackslash' && trade.iso * p.ux <= p.step * (1 + 0.18 * camera.q) + 1)
@@ -37419,7 +38325,7 @@ register({
       }
       if (camera.q > 0) drawRoutes(ctx, camera.q)
       for (const { g, amount, hot, press } of decals) {
-        if (!folded && g.k.i >= 6 && !drawer && camera.extent < 1) {
+        if (!g.k.aula && !folded && g.k.i >= 6 && !drawer && camera.extent < 1) {
           drawer = true
           ctx.save()
           ctx.beginPath()
@@ -37529,7 +38435,7 @@ register({
       const next = same(item, chosen) ? null : item
       clearFocus()
       chosen = next
-      if (next && next.type === 'key' && byCode.get(next.id)?.i === 7 && !extension) {
+      if (!isAula() && next && next.type === 'key' && byCode.get(next.id)?.i === 7 && !extension) {
         extension = true
         caps = getLayout()
       }
@@ -38096,7 +39002,74 @@ register({
  </svg>`
     }
 
+    // Schematic of a generic MX-compatible spring switch, not a cutaway of a
+    // claimed stock switch SKU. One optical system for all three PBT blends.
+    // The full mould, socket and stem travel together; the spring is fixed to
+    // the same 71.4px datum as the native Ply hold replay.
+    function aulaSwitchDrawing(code) {
+      const blend=aulaGroup(code), stock=aulaPBT[blend], wide=code==='Space'
+      const name='f99-cut-'+code.replace(/[^A-Za-z0-9]/g,'')
+      const tone=(s,b=0)=>'rgb('+stock.map(v=>Math.max(0,Math.min(255,Math.round(v*s+b)))).join(',')+')'
+      const pitch=byCode.get(code)?.w || 1
+      const L=wide?5:Math.max(12,21-(pitch-1)*6.8), R=102-L
+      const dst=wide?-1.35:2.05, stabilized=pitch>=2
+      const col=blend===2?'#f4f3ed':'#181b1e'
+      const label=code==='NumpadAdd'?'+':aulaArrow[code]||aulaShort[code]||
+        (aulaPairs[code]?aulaPairs[code].join(' '):
+        /^Key[A-Z]$/.test(code)?code.slice(3):/^Numpad\d$/.test(code)?code.at(-1):shortKey(code))
+      const glyph=wide?'':code==='LaunchApp2'
+        ? '<g fill="none" stroke="'+col+'" stroke-width="1.15"><rect x="46.4" y="12.2" width="9.2" height="12" rx="1.4"/><path d="M48.5 16h5m-4.9 3.1h1m2.8 0h1m-4.8 2.4h1m2.8 0h1"/></g>'
+        : '<text x="51" y="23.2" text-anchor="middle" fill="'+col+'" font-family="Geist,Arial,sans-serif" font-size="'+(label.length===1?14:label.length<5?11:8.5)+'" font-weight="620">'+esc(label)+'</text>'
+      // Stabilized keys widen the section diagram. The stem, sockets and
+      // stabilizer plungers remain attached to the cap during all replays.
+      const guideBody=stabilized?[15,87].map(x=>
+        '<path d="M'+(x-3.5)+' 52h7v19h-7z" fill="#404749" stroke="#828d8f" stroke-width=".8"/>').join(''):''
+      const guideStem=stabilized?[15,87].map(x=>
+        '<path d="M'+(x-1.6)+' 29h3.2v31h-3.2z" fill="#949fa1" stroke="#c4cece" stroke-width=".65"/>').join(''):''
+      let coil=''
+      for(let i=0;i<5;i++){
+        const y=45+i*5.25
+        coil+='<path d="M59.8 '+y+'Q57.4 '+(y+1.35)+' 43 '+(y+2.55)+'" stroke="#718286" stroke-width="1.25"/>'
+        coil+='<path d="M43 '+(y+2.55)+'Q46 '+(y+4.08)+' 59.8 '+(y+5.25)+'" stroke="url(#'+name+'-wire)" stroke-width="1.95"/>'
+      }
+      return `<svg viewBox="0 0 102 83" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <defs>
+          <linearGradient id="${name}-cap" x2=".28" y2="1" gradientUnits="objectBoundingBox">
+            <stop stop-color="${tone(1.00,1)}"/><stop offset=".48" stop-color="${tone(.97)}"/>
+            <stop offset=".82" stop-color="${tone(.84)}"/><stop offset="1" stop-color="${tone(.70)}"/>
+          </linearGradient>
+          <linearGradient id="${name}-wire"><stop stop-color="#81949b"/><stop offset=".28" stop-color="#f0f3f2"/><stop offset=".68" stop-color="#c1ccca"/><stop offset="1" stop-color="#8d9394"/></linearGradient>
+          <linearGradient id="${name}-stem"><stop stop-color="#787f80"/><stop offset=".28" stop-color="#c2c8c6"/><stop offset=".53" stop-color="#9aa5a5"/><stop offset="1" stop-color="#687273"/></linearGradient>
+        </defs>
+        <path d="M9.5 77.1h83v3H9.5z" fill="#323c3d" stroke="#758283" stroke-width=".75"/>
+        <path d="M17 81.8h68" stroke="#4a5355" stroke-width=".75"/>
+        <path d="M35 78.4h10m12 0h10" stroke="#b89960" stroke-width=".75"/>
+        <path d="M19.7 73.7h62.6v3.7H19.7z" fill="#373d3e" stroke="#8e9999" stroke-width=".8"/>
+        <path d="M25 51h9.5V67q0 4.5 4.4 4.5h24.2q4.4 0 4.4-4.5V51H77v18.5h3v3.8H22v-3.8h3z" fill="#394245" stroke="#9aa7a7" stroke-width="1"/>
+        <path d="M24.7 53h10.2m32.2 0h10.2M28.7 55v11m44.6-11v11m-32.4 6.1h20.2" stroke="#778586" stroke-width=".8"/>
+        <path d="M31.2 51.2v-3.9h7v4m25.6 0v-4h7v3.9" stroke="#9ba5a4" stroke-width="1.15"/>
+        ${guideBody}
+        <!-- Visible section of the fixed switch leaf and south-side emitter,
+             not a wiring diagram or a claim about a supplied switch model. -->
+        <path d="M65.9 69h3v-8.8q0-2.9-4-3.6l-2.4-1.3" stroke="#bda475" stroke-width="1.15"/>
+        <path d="M71.2 69v-8.5" stroke="#bda475" stroke-width="1.15"/>
+        <path d="M42 70.7h18" stroke="#c0c6c6" stroke-width=".7"/>
+        <path d="M46 74h10v2.5H46z" fill="#a2c6c3" opacity=".8" stroke="#697f82" stroke-width=".60"/>
+        <g class="kd-spring">${coil}</g>
+        <g class="kd-stem"><g>
+          ${guideStem}
+          <path d="M42 29.8h18v7.5h3.1v7.8H38.9v-7.8H42z" fill="url(#${name}-stem)" stroke="#cdd1cd" stroke-width=".8"/>
+          <path d="M46 34v6.8m10-6.8v6.8m-14.4 1.8h19" stroke="#626e70" stroke-width="1"/>
+          <path d="M${L} 9q.9-5.8 6.5-5.3Q51 ${3.7+dst*2.7} ${R-6.5} 3.7q5.6-.5 6.5 5.3l4.7 18.5q1 4.1-3.2 4.1H${L-1.5}q-4.2 0-3.2-4.1Z" fill="url(#${name}-cap)" stroke="${blend===2?'#878985':tone(.87)}" stroke-width=".8"/>
+          <path d="M${L+2} 8.6q.4-2.7 3.6-2.7Q51 ${5.9+dst*2.6} ${R-5.6} 5.9" stroke="${tone(1.025,3)}" stroke-width=".7"/>
+          <path d="M${L-2} 29h${R-L+4}" stroke="${tone(.59)}" stroke-width=".7"/>
+          ${glyph}
+        </g></g>
+      </svg>`
+    }
+
     function switchDrawing(code) {
+      if (byCode.get(code)?.aula) return aulaSwitchDrawing(code)
       if (apple) return scissorDrawing(code)
       const glyph = glyphFor(code),
         label = shortKey(code)
@@ -38974,20 +39947,75 @@ register({
       hideProbe()
       refresh(410, 'metric')
     }
+    DRAW['aula-light'] = 'M12 2.75v2.5m0 13.5v2.5M2.75 12h2.5m13.5 0h2.5M5.45 5.45l1.77 1.77m9.56 9.56 1.77 1.77m0-13.1-1.77 1.77m-9.56 9.56-1.77 1.77M12 7.7a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6Z'
+    function updateDeviceLabel() {
+      const roomy = page.clientWidth > 1080
+      const model = apple ? 'Mac' : 'PC'
+      setDrop('layout', isAula() ? 'AULA F99 Pro' : (roomy ? model + ' · ' : '') + legends[layout])
+      $a('layout').setAttribute('aria-label', isAula() ? 'Keyboard model and layout: AULA F99 Pro, ANSI US' : 'Keyboard model and layout: ' + model + ', ' + legends[layout])
+    }
+    function updateDeviceControls() {
+      updateDeviceLabel()
+      board.setAttribute('aria-label',(isAula()?'AULA F99 Pro keyboard':'Keyboard')+' heatmap. Use arrow keys to explore and Enter to select.')
+      const b=$a('numpad')
+      if (isAula() && b.dataset.hardwareGlyph !== 'aula') {
+        b.innerHTML=icon('aula-light',18)
+        b.dataset.hardwareGlyph='aula'
+      } else if (!isAula() && b.dataset.hardwareGlyph === 'aula') {
+        b.innerHTML=icon('numpad',18)
+        delete b.dataset.hardwareGlyph
+      }
+      studio.press(b, isAula() ? !!aulaDial.light : extension)
+      helpMotion(b, isAula() ? 'Toggle simulated backlight' : extension ? 'Hide number pad' : 'Show number pad')
+    }
+    function changeDevice(next, desiredApple=standardPref.apple) {
+      // Device changes are a presentation operation, not a way of editing
+      // any data or abandoning an in-progress typing session.
+      if (session) return
+      if (next === 'standard' && !isAula()) {
+        if (apple !== desiredApple) changeLayout({apple:desiredApple})
+        return
+      }
+      if (next === device) return
+      if (isAula()) hideAulaControls()
+      else {standardPref={layout, apple, extension};standardView=view}
+      device = next
+      if (isAula()) {
+        layout='us';apple=false;extension=true;view='map'
+      } else {
+        layout=standardPref.layout;apple=desiredApple;extension=standardPref.extension;view=standardView
+      }
+      // Never interpolate two incompatible topologies. Settle the newly
+      // selected model at its real geometry, retaining the native transitions
+      // for changes of view, data, keyboard locale or optional number pad.
+      exchange=null;boardTween=null;painted.clear();fieldGeometry.clear()
+      hotParts.clear();pressEffects.clear();arcSeeds.clear();arcGoal.clear()
+      readings.clear();displayMix=0;displayWant=null
+      activePointer=null;boardFocus=null
+      camera={r:+(view==='relief'),q:+isChords(),extent:+extension}
+      caps=getLayout()
+      persistKeyboardOptions()
+      clearFocus();resetFilter()
+      $k('.kd-instrument').scrollLeft=0
+      refresh(0,'device')
+      resize()
+      announce(isAula()?'AULA F99 Pro · ANSI US · top-down heatmap':(apple?'Mac':'Windows / Linux')+' · '+legends[layout])
+    }
     function changeNumerals() {
       numerals = !numerals
-      saveData('keyboard.options', { layout, apple, extension, numerals })
+      persistKeyboardOptions()
       studio.press($a('numerals'), numerals)
       helpMotion($a('numerals'), numerals ? 'Show key labels' : 'Show counts on keys')
       boardTarget(375, 'figures')
       announce(numerals ? 'Showing values on the keys' : 'Showing key labels')
     }
     function changeLayout(patch) {
+      if (isAula()) return // The F99 Pro model has a fixed physical ANSI layout.
       beginExchange(patch)
       if (patch.layout) layout = patch.layout
       if (patch.apple !== undefined) apple = patch.apple
       if (patch.extension !== undefined) extension = patch.extension
-      saveData('keyboard.options', { layout, apple, extension, numerals })
+      persistKeyboardOptions()
       caps = getLayout()
       clearFocus()
       boardFocus = null
@@ -39080,23 +40108,22 @@ register({
       )
     }
     function layoutMenu(el) {
-      menu(
-        el,
-        [
+      menu(el, [
+        'Keyboard model',
+        rowItem('', 'Mac', () => changeDevice('standard',true), {active:!isAula()&&apple, disabled:!!session}),
+        rowItem('', 'AULA F99 Pro', () => changeDevice('aula'), {active:isAula(),disabled:!!session}),
+        rowItem('', 'Windows / Linux', () => changeDevice('standard',false), {active:!isAula()&&!apple,disabled:!!session}),
+        null,
+        ...(isAula() ? [
+          'ANSI US · White Black Grey',
+          rowItem('aula-light', 'Backlight', dialLight, {active:!!aulaDial.light}),
+        ] : [
           'Key legends',
-          ...Object.keys(legends).map((k) =>
-            rowItem('', legends[k], () => changeLayout({ layout: k }), { active: k === layout })
-          ),
+          ...Object.keys(legends).map(k=>rowItem('',legends[k],()=>changeLayout({layout:k}),{active:k===layout})),
           null,
-          rowItem('', 'Mac', () => changeLayout({ apple: true }), { active: apple }),
-          rowItem('', 'Windows / Linux', () => changeLayout({ apple: false }), { active: !apple }),
-          null,
-          rowItem('numpad', 'Number pad', () => changeLayout({ extension: !extension }), {
-            active: extension,
-          }),
-        ],
-        { width: 196 }
-      )
+          rowItem('numpad','Number pad',()=>changeLayout({extension:!extension}),{active:extension}),
+        ])
+      ], {width:224})
     }
     function filterMenu(el) {
       const opts = isChords()
@@ -39330,7 +40357,7 @@ register({
         return
       }
       if (!codeSet.has(e.code)) return
-      if (e.getModifierState) lockLamp = e.getModifierState('CapsLock')
+      if (e.getModifierState) { lockLamp = e.getModifierState('CapsLock'); if (isAula() && e.code === 'NumLock') aulaDial.num = e.getModifierState('NumLock') }
       if (session.limit && elapsed() >= session.limit) {
         finish()
         return
@@ -39368,7 +40395,7 @@ register({
     }
     function boardUp(e) {
       if (!e.isTrusted || !counting() || !codeSet.has(e.code)) return
-      if (e.getModifierState) lockLamp = e.getModifierState('CapsLock')
+      if (e.getModifierState) { lockLamp = e.getModifierState('CapsLock'); if (isAula() && e.code === 'NumLock') aulaDial.num = e.getModifierState('NumLock') }
       releaseKey(e.code)
       if (mods[e.code] === 8 && !e.metaKey) {
         // Some keyboards omit keyup while Command is held. Never invent
@@ -40260,7 +41287,7 @@ register({
       graph: (_, v) => changePlot(v),
       unbrush,
       layout: layoutMenu,
-      numpad: () => changeLayout({ extension: !extension }),
+      numpad: () => isAula() ? dialLight() : changeLayout({ extension: !extension }),
       expand,
       numerals: changeNumerals,
       clear: () => select(null),
@@ -40296,6 +41323,7 @@ register({
     function resize() {
       if (!active || !facts) return
       periodLabel()
+      updateDeviceLabel()
       const w = board.clientWidth,
         h = board.clientHeight
       if (w && h) {
@@ -40357,9 +41385,14 @@ register({
           ]
         : []),
       rowItem('keyvalues', numerals ? 'Show key labels' : 'Show counts on keys', changeNumerals),
-      rowItem('numpad', extension ? 'Hide number pad' : 'Show number pad', () =>
-        changeLayout({ extension: !extension })
-      ),
+      ...(session ? [] : [
+        rowItem('keyboard','Keyboard: Mac',()=>changeDevice('standard',true)),
+        rowItem('keyboard','Keyboard: AULA F99 Pro',()=>changeDevice('aula')),
+        rowItem('keyboard','Keyboard: Windows / Linux',()=>changeDevice('standard',false)),
+      ]),
+      isAula()
+        ? rowItem('aula-light','Toggle simulated backlight',dialLight)
+        : rowItem('numpad',extension?'Hide number pad':'Show number pad',()=>changeLayout({extension:!extension})),
       rowItem('info', 'What gets counted', about),
     ]
     function key(e, k, mod) {
@@ -40415,6 +41448,7 @@ register({
         resize()
       },
       leave() {
+        hideAulaControls()
         dragState?.stop?.()
         if (recording) pauseSession(true)
         if (activePointer) {

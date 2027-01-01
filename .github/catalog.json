@@ -22,8 +22,8 @@
     "name": "Ply Mac",
     "file": "Ply-Mac.html",
     "title": "Mac keyboard stats",
-    "blurb": "Inspect key travel on a Mac-style keyboard. Replay the measured hold for one key or change the physical layout.",
-    "cue": "Select E, replay its switch and compare typing patterns.",
+    "blurb": "Inspect key travel on Mac or AULA F99 Pro in one keyboard workspace. Switch models from the native layout menu.",
+    "cue": "Select E, replay its switch, or choose AULA F99 Pro from the keyboard model menu.",
     "alt": "A dark Mac-style keyboard with an activity graph and ranked keys."
   },
   {

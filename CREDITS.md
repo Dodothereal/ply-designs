@@ -4,6 +4,10 @@ The recordings and screenshots show the templates running with their bundled exa
 
 ## Ply, Ply Keyboard and Ply Mac
 
+### Integrated AULA F99 Pro model
+
+The White Black Grey F99 Pro is a programmatic reconstruction within the existing Ply Mac keyboard workspace. The [EPOMAKER × AULA product gallery](https://epomaker.com/products/epomaker-x-aula-f99-pro) and the [F99 Pro manual](https://www.aulastar.com/uploads/soft/20250611/1-250611111G14V.pdf) were visual and dimensional references. No manufacturer photographs are embedded; the new keyboard gallery and silent model-switch recording show the actual running renderer. The original keyboard editions and their other materials remain unchanged. The product name identifies an independent design study, not a manufacturer-endorsed product.
+
 ### Motion and sound
 
 Knot and Split adapt the point geometry and state transitions from the supplied `Mote-v4.html`. Only those two sculptures are included. The workspace, node editor, progress and playback controls, icons, example projects and the synthesized composition *Soft Current* were made for Ply. The people, repositories, conversations and schedules are fictional.

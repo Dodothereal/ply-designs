@@ -1,0 +1,18 @@
+/* AULA's integral number pad never splits. At phone size the existing
+   enlarged workspace scrolls the complete physical board as one instrument.
+   The original Mac/PC layout CSS remains untouched. */
+@container(max-width:695px){
+  .kd-page[data-device=aula].kd-full .kd-instrument,
+  .kd-page[data-device=aula].kd-full.kd-pad-open .kd-instrument {
+    overflow-x:auto;overflow-y:hidden;height:clamp(240px,45vh,380px);
+    min-height:240px;flex:none;overscroll-behavior-x:contain;
+  }
+  .kd-page[data-device=aula].kd-full .kd-field {
+    width:max(100%,740px);right:auto;touch-action:pan-x pan-y;
+  }
+}
+.kd-page[data-device=aula] .kd-layout {white-space:nowrap;min-width:0}
+@container(max-width:360px) {
+  .kd-page[data-device=aula] .kd-layout{font-size:11px;gap:3px}
+  .kd-page[data-device=aula] .kd-legend canvas{width:39px}
+}
