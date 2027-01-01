@@ -397,23 +397,45 @@ async function mobilePan(p) {
     if (p.context().browser().browserType().name() === 'chromium') {
       const cdp = await p.context().newCDPSession(p),
         finger = (x) => [{ x, y: cy, radiusX: 4, radiusY: 4, force: 0.7 }]
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: finger(start) })
-      for (let i = 1; i <= 12; i++) {
-        await cdp.send('Input.dispatchTouchEvent', {
-          type: 'touchMove',
-          touchPoints: finger(Math.round(start + ((end - start) * i) / 12)),
-        })
-        await pause(p, 18)
+      try {
+        // A 270px swipe cannot cover 370px of travel without inertia. Slow
+        // runners may have none. Finish each gesture before measuring again.
+        for (let swipe = 0; swipe < 2; swipe++) {
+          const gesture = await frame.evaluateHandle((el) => {
+            const state = { ended: false }
+            el.addEventListener('scrollend', () => (state.ended = true), { once: true })
+            return state
+          })
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: finger(start) })
+          for (let i = 1; i <= 12; i++) {
+            await cdp.send('Input.dispatchTouchEvent', {
+              type: 'touchMove',
+              touchPoints: finger(Math.round(start + ((end - start) * i) / 12)),
+            })
+            await pause(p, 18)
+          }
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+          await p.waitForFunction((state) => state.ended, gesture)
+          await gesture.dispose()
+          if (await frame.evaluate((el) => el.scrollLeft + el.clientWidth >= el.scrollWidth - 1)) break
+        }
+      } finally {
+        await cdp.detach()
       }
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-      await cdp.detach()
     } else {
       // WebKit exposes taps and horizontal wheel input, but no CDP swipe.
       await p.mouse.move(start, cy)
       await p.mouse.wheel(scroll.extent, 0)
     }
-    await p.waitForFunction(() => document.querySelector('.keyboard .kd-instrument').scrollLeft > 80)
-    await pause(p, 300)
+    await p.waitForFunction(() => {
+      const el = document.querySelector('.keyboard .kd-instrument')
+      return el.scrollLeft + el.clientWidth >= el.scrollWidth - 1
+    })
+    const enter = await board(p).locator('[data-cap=NumpadEnter]').boundingBox()
+    assert.ok(
+      enter.x >= rect.x && enter.x + enter.width <= rect.x + rect.width,
+      'Panning must reveal the entire numpad Enter key before tapping it'
+    )
   }
   await hit(p, 'NumpadEnter', true)
   await selected(p, 'NumpadEnter')

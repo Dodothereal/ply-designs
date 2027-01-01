@@ -10,6 +10,7 @@ on:
       - 'CREDITS.md'
       - '.github/catalog.json'
       - '.github/check.cjs'
+      - '.github/aula-integrated/qa.cjs'
       - '.github/package*.json'
       - '.github/release.py'
       - '.github/release-notes.md'
