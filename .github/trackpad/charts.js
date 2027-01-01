@@ -284,15 +284,17 @@
     let plotBox, plotFrame
     function activityLayout(w, h) {
       const { bins, matrix, hourly, days, max } = facts.series
-      const x0 = w < 500 ? 27 : 39,
+      // Leave space for a thousands suffix even on a narrow phone.
+      const x0 = w < 470 && max < 1000 ? 29 : 39,
         y0 = 11,
         width = Math.max(1, w - x0 - 3),
         height = Math.max(8, h - y0 - 28)
       const dx = width / (matrix ? 24 : bins.length),
         dy = height / 7
       const bw = Math.max(0.55, dx - Math.min(4, dx * 0.27))
-      const unit = 10 ** Math.floor(Math.log10(Math.max(1, max)))
-      const ceiling = max < 5 ? Math.max(1, max) : (Math.ceil((max / unit) * 4) * unit) / 4
+      // When there is a middle tick, both marks should count whole gestures.
+      const increment = max < 20 ? 2 : max < 100 ? 10 : 10 ** Math.floor(Math.log10(max)) / 2
+      const ceiling = max < 2 ? 1 : Math.ceil(max / increment) * increment
       const bars = bins.map((n, i) => {
         const x = x0 + (matrix ? i % 24 : i) * dx + (dx - bw) / 2
         const heightPx = matrix ? Math.max(1, dy - 3) : Math.max(1.5, (n / ceiling) * height)
@@ -330,6 +332,7 @@
     function activityAxes(ctx, m) {
       const { x0, y0, width, height, matrix, days, hours, labels, dy, ceiling } = m
       const bottom = y0 + height
+      const labelEnd = x0 - (x0 < 39 ? 7 : 9)
       ctx.font = `440 ${width < 440 ? 10 : 11.5}px Geist, sans-serif`
       ctx.textBaseline = 'middle'
       ctx.textAlign = 'right'
@@ -337,7 +340,7 @@
       ctx.lineWidth = 1
       if (matrix) {
         ;['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach((label, i) =>
-          ctx.fillText(label, x0 - 7, y0 + dy * (i + 0.5), x0 - 6)
+          ctx.fillText(label, labelEnd, y0 + dy * (i + 0.5), labelEnd - 1)
         )
       } else {
         ctx.setLineDash([2, 3])
@@ -348,7 +351,7 @@
           const y = bottom - fraction * height
           ctx.moveTo(x0, y)
           ctx.lineTo(x0 + width, y)
-          ctx.fillText(short(+(ceiling * fraction).toFixed(1)), x0 - 9, y, Math.max(22, x0 - 5))
+          ctx.fillText(short(ceiling * fraction), labelEnd, y, labelEnd - 1)
         }
         ctx.stroke()
         ctx.setLineDash([])

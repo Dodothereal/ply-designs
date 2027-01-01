@@ -357,6 +357,29 @@ async function mobile(p, url) {
   await p.goto(url + '#trackpad')
   await pad(p).waitFor()
   await checkLayout(p, 390, 844)
+  // DOM bounds alone miss clipped text drawn inside a canvas. Exercise
+  // both the gesture scale and weekday labels with the actual chart font.
+  const ticks = await p.locator('.tp-plot canvas').evaluate(canvas => {
+    const ctx = canvas.getContext('2d')
+    const draw = ctx.fillText
+    const marks = []
+    ctx.fillText = function (text, x, y, limit) {
+      if (this.textAlign === 'right') {
+        const width = Math.min(this.measureText(text).width, limit ?? Infinity)
+        marks.push({ text, left: x - width })
+      }
+      return draw.apply(this, arguments)
+    }
+    try {
+      for (const value of ['swipes', 'week', 'time', 'map'])
+        canvas.closest('.trackpad').querySelector(`[data-value="${value}"]`).click()
+    } finally {
+      ctx.fillText = draw
+    }
+    return marks
+  })
+  assert.ok(ticks.some(t => t.text === 'Wed') && ticks.some(t => t.text === '0'))
+  assert.deepEqual(ticks.filter(t => t.left < 0 || /^\d+\.\d+$/.test(t.text)), [])
   await act(p, 'model', 'magic').tap()
   await checkLayout(p, 390, 844, 'magic')
   await act(p, 'model', 'macbook').tap()
