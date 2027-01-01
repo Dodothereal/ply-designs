@@ -1,12 +1,14 @@
 ## Ply 2.0
 
+**[MacBook](https://ply-designs.dodothereal.chatgpt.site/ply-mac/#macbook)** brings key presses, clicks and swipes together on one MacBook. Select a key or a spot on the glass to change the detail panel. Both surfaces share a date range, session controls and PNG export. Use the buttons below the MacBook to open either close-up.
+
 **[Ply Trackpad](https://ply-designs.dodothereal.chatgpt.site/ply-trackpad/)** now opens on a MacBook palm rest. The switch below the glass moves the same heatmap to a Magic Trackpad. Dots show where clicks cluster and short lines follow your swipes.
 
 Hover or touch and hold to inspect a spot. Select a half in **Touch balance**, filter the timeline and replay those gestures. Export just the glass or the full device as a PNG.
 
 **Start session** records gestures on the illustrated pad. For physical contact positions, [use the optional Mac recorder](https://github.com/Dodothereal/ply-designs/tree/main/ply-trackpad#record-physical-positions-on-a-mac) and open its JSON file.
 
-**Ply Mac** and **Ply Trackpad** include both workspaces. Use the keyboard and trackpad icons to switch between them. The **Mac / AULA F99 Pro** switch remains below the keyboard.
+**Ply Mac** and **Ply Trackpad** include all three workspaces. Use the keyboard and trackpad icons to switch between them. The **Mac / AULA F99 Pro** switch remains below the keyboard.
 
 ## Get the templates
 

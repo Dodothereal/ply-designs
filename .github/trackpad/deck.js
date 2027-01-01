@@ -65,7 +65,18 @@
       const laptop = model === 'macbook'
       const [ctx] = sizeCanvas(deck)
       let width, top
-      if (laptop) {
+      if (paired) {
+        const s = Math.min(w/1000, h/722)
+        const x = (w-1000*s)/2, y = (h-722*s)/2
+        width = s*book.glass
+        top = y + s*(300+book.top)
+        ctx.save()
+        ctx.translate(x,y+300*s)
+        ctx.scale(s,s)
+        drawDeck(ctx,1000,true)
+        ctx.restore()
+        paired.place(x+83*s,y+32*s,834*s,354*s)
+      } else if (laptop) {
         // A phone shows the span from the left Option key through the left
         // arrow. Both edges fall in key gutters, clear of engraved labels.
         const zoom = expanded
@@ -197,10 +208,11 @@
       ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height)
       ctx.restore()
     }
-    function drawDeck(ctx, span) {
+    function drawDeck(ctx, span, full = false) {
       const fade = (x, y, u, v, stops) => gradient(ctx.createLinearGradient(x, y, u, v), stops)
       function shell(edge, y, fill) {
-        rounded(ctx, edge, -60, 1000 - 2 * edge, y + 60, 44 - edge)
+        const top = full ? -300+edge : -60
+        rounded(ctx, edge, top, 1000 - 2 * edge, y - top, 44 - edge)
         ctx.fillStyle = fill
         ctx.fill()
       }
@@ -263,8 +275,14 @@
       ])
       ctx.fillRect(0, 330, 1000, 84)
       texture(ctx, 0.9)
-      speakerGrilles(ctx)
-      paintKeys(ctx)
+      speakerGrilles(ctx, full)
+      if (full) {
+        rounded(ctx, 93,-300,814,16,5)
+        ctx.fillStyle = fade(0,-300,0,-284,[[0,'#080809'],[.7,'#141415'],[1,'#070707']])
+        ctx.fill()
+        ctx.fillStyle = '#ffffff22'
+        ctx.fillRect(100,-284,800,.85)
+      } else paintKeys(ctx)
       ctx.restore()
       // Shallow, dished cut in the leading edge for lifting the display.
       ctx.save()
@@ -318,6 +336,7 @@
         ctx.fillStyle = fill
         ctx.fill()
       }
+      if (full) return
       // Continue the keyboard beyond the frame. The falloff ends above the
       // palm rest, leaving every point of the heatmap at full contrast.
       ctx.globalCompositeOperation = 'destination-in'
@@ -342,10 +361,10 @@
         ctx.fillRect(left - 1, -1, span + 2, 430)
       }
     }
-    function speakerGrilles(ctx) {
+    function speakerGrilles(ctx, full) {
       const holes = new Path2D()
       for (const offset of [26, 925]) {
-        for (let j = 0; j < 39; j++)
+        for (let j = 0; j < (full ? 188 : 39); j++)
           for (let i = 0; i < 24; i++) {
             const x = offset + i * 2.08 + (j % 2) * 1.04,
               y = 81 - j * 1.83

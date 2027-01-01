@@ -86,4 +86,5 @@ def install(source):
     for tag, text in (("style", css), ("script", script)):
         marker = f'<{tag} data-part="git">'
         replace(marker, f'<{tag} data-part="trackpad">\n{text}\n</{tag}>\n{marker}')
-    return source
+    from trackpad.macbook import install as install_macbook
+    return install_macbook(source)

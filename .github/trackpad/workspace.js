@@ -5,7 +5,7 @@ register({
   icon: 'trackpad',
   studio: true,
   tags: 'trackpad Magic Trackpad Mac MacBook macOS touch gestures pad clicks taps swipe scroll heatmap pointer zones direction',
-  init(host) {
+  init(host, paired = null) {
     const find = sel => $(sel, host)
     const action = id => byAct(host, id)
     const ranges = [
@@ -26,7 +26,7 @@ register({
     ]
     const drop = (act, label, cl = '') =>
       `<button class="hit tp-drop ${cl}" data-act="${act}" aria-haspopup="menu"><span>${label}</span>${icon('down', 14, 2)}</button>`
-    const prefs = loadData('trackpad.view', {})
+    const prefs = paired ? {} : loadData('trackpad.view', {})
     const models = {
       macbook: { name: 'MacBook', ratio: 1.6, inset: 0.002, corner: 0.032, rows: 70 },
       magic: {
@@ -219,6 +219,7 @@ register({
     // include session
 
     function updateSource() {
+      if (paired) return
       if (!active) return
       studio.context(session ? (recording() ? 'Recording' : 'Paused') : names[source], sourceMenu)
       find('.context-btn').disabled = !!session
@@ -233,6 +234,7 @@ register({
       reading.hidden = bubble.hidden = true
       chartIndex = null
       facts = snapshot()
+      paired?.touch(facts.map, zone == null ? null : zoneName(zone), mode)
       if (!keepSurface) heat = contactField(facts.map.events)
       updateHeader(animate)
       rankZones(animate)
@@ -397,6 +399,7 @@ register({
       drawSurface(key !== 'grid')
     }
     function saveDisplay() {
+      if (paired) return
       saveData('trackpad.view', { model, grid, marks: showMarks, contours: showContours })
     }
     find('.tp-device').onkeydown = event => {
@@ -549,6 +552,12 @@ register({
     ]
     legendPaint()
     return {
+      paired: paired && {
+        range: setRange, clear: () => selectZone(null), view, playGestures,
+        start: startSession, pause: togglePause, end: endSession, running: recording, open: () => !!session,
+        reload() { if (!session) sources.saved = savedGestures() },
+        source: useSource,
+      },
       enter() {
         active = true
         observer.observe(instrument)

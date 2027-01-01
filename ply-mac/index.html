@@ -7667,6 +7667,58 @@ button.tp-half:disabled {
   }
 }
 </style>
+<style data-part="macbook">
+.mb-join {gap:6px;margin-right:8px}
+.kd-running .mb-join,.tp-running .mb-join {display:none}
+@media(max-width:1180px){.mb-join span{display:none}.mb-join{padding:0 7px}}
+.macbook {
+  --kd-side:clamp(16px,1.7vw,32px);--kd-pad:var(--kd-side);--kd-top:14px;
+  --tp-side:var(--kd-side);--tp-pad:var(--kd-side);--tp-top:14px;
+  background:#111;container-type:inline-size
+}
+.mb-page {
+  display:grid;min-height:0;min-width:0;overflow:auto;
+  --margin:clamp(22px,3cqw,65px);
+  padding-left:var(--margin);column-gap:var(--margin);
+  grid-template-columns:minmax(0,1fr) clamp(315px,28%,475px);
+  grid-template-areas:'head switch' 'head ranks' 'device ranks' 'device detail' 'foot detail';
+  grid-template-rows:63px 40px minmax(195px,1fr) clamp(160px,21vh,268px) 68px
+}
+.macbook :is(.mb-k,.mb-t,.kd-page,.tp-page,.kd-main,.tp-main){display:contents!important}
+.macbook :is(.mb-k,.mb-t) :is(.tools,.kd-overview,.tp-overview,.kd-live,.kd-under,.tp-under,.kd-trend,.tp-trend,input[type=file]){display:none!important}
+.macbook .mb-page :is(.kd-instrument,.tp-instrument){grid-area:device;min-height:0;min-width:0;margin:0}
+.macbook .mb-page .tp-instrument {width:100%;height:100%;align-self:stretch}
+.macbook .mb-page .kd-instrument {align-self:start;justify-self:start;z-index:2}
+.macbook .mb-page :is(.kd-ranks,.tp-ranks) {grid-area:ranks}
+.macbook .mb-page :is(.kd-lens,.tp-lens) {grid-area:detail}
+.macbook .mb-page :is(.kd-ranks,.tp-ranks,.kd-lens,.tp-lens) {
+  min-height:0;height:auto;min-width:0;background:#151515;overflow:hidden;
+  border-left:1px solid var(--line);display:flex;flex-direction:column
+}
+.mb-page[data-panel=keys] :is(.tp-ranks,.tp-lens),.mb-page[data-panel=pad] :is(.kd-ranks,.kd-lens),
+.mb-page.mb-wide :is(.kd-ranks,.kd-lens,.tp-ranks,.tp-lens,.mb-switch){display:none!important}
+.mb-switch{grid-area:switch;padding:12px var(--kd-side) 0;background:#151515;border-left:1px solid var(--line)}
+.mb-switch .segment{width:100%;display:flex}
+.mb-switch button{flex:1}
+.mb-head{grid-area:head;gap:clamp(14px,4cqw,74px);justify-content:center}
+.mb-metric {text-align:left;gap:5px;flex-direction:column;align-items:start;display:flex;padding:5px;border-radius:8px}
+.mb-metric span{display:flex;align-items:center;gap:7px;color:#bbb;font-size:13px;font-weight:450}
+.mb-metric strong{font-size:clamp(26px,2.7cqw,47px);line-height:1.04;font-weight:540;letter-spacing:-.038em;color:#eee}
+.mb-metric:hover span{color:white}
+.mb-foot{grid-area:foot;gap:7px}
+.mb-controls{gap:7px}
+.mb-foot .btn{gap:7px}
+.mb-page.mb-wide{grid-template-columns:1fr;grid-template-areas:'head' 'device' 'foot';grid-template-rows:86px minmax(200px,1fr) 60px;padding-right:var(--margin)}
+@container(max-width:870px){
+  .macbook .mb-page{grid-template-columns:minmax(0,1fr);grid-template-areas:'head' 'device' 'foot' 'switch' 'ranks' 'detail';
+    grid-template-rows:86px calc((100cqw - 24px)*.722) 56px 58px 390px 258px;padding-inline:12px}
+  .macbook .mb-page.mb-wide{grid-template-areas:'head' 'device' 'foot';grid-template-rows:86px calc((100cqw - 24px)*.722) 56px}
+  .mb-head{gap:0;justify-content:space-evenly}
+  .mb-metric span{font-size:12px;gap:4px}
+  .mb-foot .btn{padding:0 8px;font-size:12px}
+  .mb-switch,.macbook .mb-page :is(.kd-ranks,.tp-ranks,.kd-lens,.tp-lens){border-left:0}
+}
+</style>
 <style data-part="git">
 /* Branch graph */
 .git {
@@ -23596,6 +23648,8 @@ function glyphPath(key, t) {
     return `M${x} ${y}l${k * heel} ${k * (2.8 - 1.8 * a)}l${k * endX} ${-k * (6.1 - 5.9 * a)}`
   }
   switch (key) {
+    case 'macbook':
+      return box(3, 3.7, 18, 12.6, 1.8) + 'M3 16.3 1.5 19q-.2 1 1 1h19q1.2 0 1-1L21 16.3M10 18.1h4'
     case 'trackpad': {
       const q = pulse(0, 0.88)
       return (
@@ -24936,6 +24990,7 @@ const glyphNames = [
   'filemap',
   'stratum',
   'tokens',
+  'macbook',
   'trackpad',
   'padclick',
   'padswipe',
@@ -25975,6 +26030,7 @@ const initialPins = [
   'notes',
   'keyboard',
   'trackpad',
+  'macbook',
 ]
 let pinIds = loadData('pins', initialPins)
 const pinnedApps = () => pinIds.map(id => apps.find(a => a.id === id)).filter(Boolean)
@@ -26032,8 +26088,8 @@ function placeIndicator(smoothly = true) {
   if (!active) return
   const slots = innerWidth < 350 ? 4 : 5
   const favourites = buttons.filter(b => b.dataset.pinned === 'true').slice(0, slots)
-  if (['keyboard', 'trackpad'].includes(current.id)) {
-    const pair = buttons.filter(b => ['keyboard', 'trackpad'].includes(b.dataset.app) &&
+  if (['keyboard', 'trackpad', 'macbook'].includes(current.id)) {
+    const pair = buttons.filter(b => ['keyboard', 'trackpad', 'macbook'].includes(b.dataset.app) &&
       (b === active || b.dataset.pinned === 'true'))
     favourites.splice(0, slots, ...favourites.filter(b => !pair.includes(b)).slice(0, slots - pair.length), ...pair)
   } else if (!favourites.includes(active)) favourites.splice(slots - 1, 1, active)
@@ -26306,6 +26362,14 @@ function workspace(id, write = true) {
     currentEl = el
     bar = drawBar()
     const api = warm?.api || app.init(el)
+    if (!solo && ['keyboard','trackpad'].includes(id)) {
+      const shortcut = document.createElement('button')
+      shortcut.className = 'btn line mb-join'
+      shortcut.setAttribute('aria-label','MacBook overview')
+      shortcut.innerHTML = icon('macbook',18) + '<span>MacBook</span>'
+      shortcut.onclick = () => workspace('macbook')
+      $('.kd-run,.tp-run', el).prepend(shortcut)
+    }
     mountBar(el)
     entry = { el, api, bar }
     mounted.set(id, entry)
@@ -35188,7 +35252,7 @@ register({
   icon: 'keystats',
   studio: true,
   tags: 'keyboard stats keys counts statistics shortcuts hotkeys hand balance kpm typing speed wpm heatmap chart input keypress',
-  init(host) {
+  init(host, paired = null) {
     // Layout describes physical positions. Changing legends never changes the
     // counters underneath them. Left and right modifiers stay independent.
     const $k = (sel) => $(sel, host),
@@ -35478,6 +35542,7 @@ register({
       [['Numpad0', 2], 'NumpadDecimal'],
     ]
     const kbPref = loadData('keyboard.options', {})
+    if (paired) Object.assign(kbPref, {device:'standard', apple:true, extension:false, standardView:'map', numerals:false})
     let layout = Object.hasOwn(legends, kbPref.layout)
       ? kbPref.layout
       : { de: 'de', fr: 'fr', 'en-GB': 'uk' }[navigator.language] ||
@@ -35498,6 +35563,7 @@ register({
     let standardPref = {layout, apple, extension}
     let standardView = ['relief','chords'].includes(kbPref.standardView) ? kbPref.standardView : 'map'
     function persistKeyboardOptions() {
+      if (paired) return
       if (!isAula()) standardPref = {layout, apple, extension}
       saveData('keyboard.options', {...standardPref, numerals, device, standardView})
     }
@@ -36092,7 +36158,7 @@ register({
       imported: 'Imported data',
       session: 'This session',
     }
-    let source = Object.keys(personal).length ? 'personal' : 'sample'
+    let source = !paired && Object.keys(personal).length ? 'personal' : 'sample'
     let numerals = !!kbPref.numerals
     let view = 'map',
       metric = 'count',
@@ -36684,12 +36750,14 @@ register({
       listViewport = { y: sc.scrollTop, h: sc.clientHeight }
       facts = currentWindow()
       updateHead(duration, why)
+      paired?.keys(facts.total, chosen && itemName(chosen))
       boardTarget(duration, why)
       updateRanks(duration, why)
       updateDetail(duration, why)
       updatePlot(duration, why)
     }
     function updateSource() {
+      if (paired) return
       studio.context(names[source], sourcesMenu)
       $('.context-btn', host)?.toggleAttribute('disabled', !!session)
     }
@@ -37328,6 +37396,18 @@ register({
       ctx.save()
       ctx.transform(1, tilt, shear, 1, x, y)
       ctx.beginPath()
+      if (paired) {
+        shape(0.128, 0.234)
+        finish('#0c0c0d')
+        ctx.lineWidth = Math.max(.65,u*.021)
+        ctx.strokeStyle = '#ffffff52'
+        ctx.stroke()
+        ctx.beginPath()
+        shape(0.104, 0.215)
+        finish('#171718')
+        ctx.restore()
+        return
+      }
       shape(0.221, 0.34, depth)
       shape(0.086, 0.12)
       finish('#070707')
@@ -40831,7 +40911,7 @@ register({
       const next = same(item, chosen) ? null : item
       clearFocus()
       chosen = next
-      if (!isAula() && next && next.type === 'key' && byCode.get(next.id)?.i === 7 && !extension) {
+      if (!paired && !isAula() && next && next.type === 'key' && byCode.get(next.id)?.i === 7 && !extension) {
         extension = true
         caps = getLayout()
       }
@@ -43085,7 +43165,7 @@ register({
       clearTimeout(saveTimer)
       saveTimer = 0
       updateLive()
-      if (!Object.keys(sessionData).length) {
+      if (!paired && !Object.keys(sessionData).length) {
         switchSource(Object.keys(personal).length ? 'personal' : 'sample')
         if (show) toast('Session ended without any key presses.')
         return
@@ -43991,6 +44071,22 @@ register({
     }
 
     return {
+      paired: paired && {
+        range: setRange, clear: () => select(null), numerals: changeNumerals,
+        start: startSession, pause: pauseSession, end() { finish(false); refresh(0) },
+        running: () => counting(), open: () => !!session,
+        source(next) {
+          if (next === 'session') { source = next; span = 'all'; clearFocus(); refresh(0) }
+          else switchSource(next)
+        },
+        reload() {
+          if (session) return
+          try {
+            const stored = loadData(storeKey,null)
+            personal = stored ? deserialize(stored) : {}
+          } catch { dataWarning = true }
+        }
+      },
       enter() {
         active = true
         boardWidth = board.clientWidth
@@ -44103,7 +44199,7 @@ register({
   icon: 'trackpad',
   studio: true,
   tags: 'trackpad Magic Trackpad Mac MacBook macOS touch gestures pad clicks taps swipe scroll heatmap pointer zones direction',
-  init(host) {
+  init(host, paired = null) {
     const find = sel => $(sel, host)
     const action = id => byAct(host, id)
     const ranges = [
@@ -44124,7 +44220,7 @@ register({
     ]
     const drop = (act, label, cl = '') =>
       `<button class="hit tp-drop ${cl}" data-act="${act}" aria-haspopup="menu"><span>${label}</span>${icon('down', 14, 2)}</button>`
-    const prefs = loadData('trackpad.view', {})
+    const prefs = paired ? {} : loadData('trackpad.view', {})
     const models = {
       macbook: { name: 'MacBook', ratio: 1.6, inset: 0.002, corner: 0.032, rows: 70 },
       magic: {
@@ -44581,7 +44677,18 @@ register({
       const laptop = model === 'macbook'
       const [ctx] = sizeCanvas(deck)
       let width, top
-      if (laptop) {
+      if (paired) {
+        const s = Math.min(w/1000, h/722)
+        const x = (w-1000*s)/2, y = (h-722*s)/2
+        width = s*book.glass
+        top = y + s*(300+book.top)
+        ctx.save()
+        ctx.translate(x,y+300*s)
+        ctx.scale(s,s)
+        drawDeck(ctx,1000,true)
+        ctx.restore()
+        paired.place(x+83*s,y+32*s,834*s,354*s)
+      } else if (laptop) {
         // A phone shows the span from the left Option key through the left
         // arrow. Both edges fall in key gutters, clear of engraved labels.
         const zoom = expanded
@@ -44713,10 +44820,11 @@ register({
       ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height)
       ctx.restore()
     }
-    function drawDeck(ctx, span) {
+    function drawDeck(ctx, span, full = false) {
       const fade = (x, y, u, v, stops) => gradient(ctx.createLinearGradient(x, y, u, v), stops)
       function shell(edge, y, fill) {
-        rounded(ctx, edge, -60, 1000 - 2 * edge, y + 60, 44 - edge)
+        const top = full ? -300+edge : -60
+        rounded(ctx, edge, top, 1000 - 2 * edge, y - top, 44 - edge)
         ctx.fillStyle = fill
         ctx.fill()
       }
@@ -44779,8 +44887,14 @@ register({
       ])
       ctx.fillRect(0, 330, 1000, 84)
       texture(ctx, 0.9)
-      speakerGrilles(ctx)
-      paintKeys(ctx)
+      speakerGrilles(ctx, full)
+      if (full) {
+        rounded(ctx, 93,-300,814,16,5)
+        ctx.fillStyle = fade(0,-300,0,-284,[[0,'#080809'],[.7,'#141415'],[1,'#070707']])
+        ctx.fill()
+        ctx.fillStyle = '#ffffff22'
+        ctx.fillRect(100,-284,800,.85)
+      } else paintKeys(ctx)
       ctx.restore()
       // Shallow, dished cut in the leading edge for lifting the display.
       ctx.save()
@@ -44834,6 +44948,7 @@ register({
         ctx.fillStyle = fill
         ctx.fill()
       }
+      if (full) return
       // Continue the keyboard beyond the frame. The falloff ends above the
       // palm rest, leaving every point of the heatmap at full contrast.
       ctx.globalCompositeOperation = 'destination-in'
@@ -44858,10 +44973,10 @@ register({
         ctx.fillRect(left - 1, -1, span + 2, 430)
       }
     }
-    function speakerGrilles(ctx) {
+    function speakerGrilles(ctx, full) {
       const holes = new Path2D()
       for (const offset of [26, 925]) {
-        for (let j = 0; j < 39; j++)
+        for (let j = 0; j < (full ? 188 : 39); j++)
           for (let i = 0; i < 24; i++) {
             const x = offset + i * 2.08 + (j % 2) * 1.04,
               y = 81 - j * 1.83
@@ -46815,6 +46930,7 @@ register({
     }
 
     function updateSource() {
+      if (paired) return
       if (!active) return
       studio.context(session ? (recording() ? 'Recording' : 'Paused') : names[source], sourceMenu)
       find('.context-btn').disabled = !!session
@@ -46829,6 +46945,7 @@ register({
       reading.hidden = bubble.hidden = true
       chartIndex = null
       facts = snapshot()
+      paired?.touch(facts.map, zone == null ? null : zoneName(zone), mode)
       if (!keepSurface) heat = contactField(facts.map.events)
       updateHeader(animate)
       rankZones(animate)
@@ -46993,6 +47110,7 @@ register({
       drawSurface(key !== 'grid')
     }
     function saveDisplay() {
+      if (paired) return
       saveData('trackpad.view', { model, grid, marks: showMarks, contours: showContours })
     }
     find('.tp-device').onkeydown = event => {
@@ -47145,6 +47263,12 @@ register({
     ]
     legendPaint()
     return {
+      paired: paired && {
+        range: setRange, clear: () => selectZone(null), view, playGestures,
+        start: startSession, pause: togglePause, end: endSession, running: recording, open: () => !!session,
+        reload() { if (!session) sources.saved = savedGestures() },
+        source: useSource,
+      },
       enter() {
         active = true
         observer.observe(instrument)
@@ -47210,6 +47334,187 @@ register({
         ],
         'Trackpad session': [startSession, pointerDown, pointerUp, wheel, addGesture, parseData],
       },
+    }
+  },
+})
+</script>
+<script data-part="macbook">
+'use strict'
+register({
+  id: 'macbook', name: 'MacBook', icon: 'macbook', studio: true,
+  tags: 'macbook keyboard trackpad laptop gestures keys clicks heatmap',
+  init(host) {
+    const find = s => $(s,host)
+    const ranges = [['1','Today'],['7','7D'],['30','30D'],['all','All']]
+    const labels = {sample:'Sample data',saved:'My activity',session:'This session'}
+    const metric = (id,glyph,label) =>
+      `<button class="mb-metric hit" data-act="mb-metric" data-value="${id}"><span>${icon(glyph,16)}${label}</span><strong class="num mb-${id}">0</strong></button>`
+    set(host,studio.tools(
+      seg(ranges,'7','mb-days') + sep + ib('transfers','Save MacBook image','mb-save'),
+      `<div class="mb-run flex">${btn('play','Start session','mb-start','solid')}
+      <div class="mb-controls flex" hidden>${btn('pause','Pause','mb-pause')}${btn('square','End','mb-end','solid')}</div></div>`
+    ) + `<div class="mb-page scroll slim grow" data-panel="keys">
+      <div class="mb-head flex" data-ui="MacBook activity">
+        ${metric('presses','keyboard','Key presses')}${metric('clicks','padclick','Clicks')}${metric('swipes','padswipe','Swipes')}
+      </div>
+      <div class="mb-switch flex">${seg([['keys','Keyboard'],['pad','Trackpad']],'keys','mb-panel')}</div>
+      <div class="mb-k"></div><div class="mb-t"></div>
+      <div class="mb-foot flex">
+        ${solo?'':btn('keyboard','Keyboard','mb-keyboard','line')+btn('trackpad','Trackpad','mb-trackpad','line')}
+        <span class="grow"></span>
+        ${ib('play','Replay gestures','mb-replay','sm',17)}
+        ${ib('expand','Toggle full view','mb-full','sm',17)}
+      </div></div>`)
+    const page = find('.mb-page')
+    let source = 'sample', live = false, completed = false, active = false
+    const bridge = {
+      place(x,y,w,h) {
+        Object.assign(find('.kd-instrument').style, {
+          marginLeft:x+'px', marginTop:y+'px', width:w+'px', height:h+'px'
+        })
+      },
+      keys(total) { find('.mb-presses').textContent = total.toLocaleString('en-US') },
+      touch(map) {
+        find('.mb-clicks').textContent = map.clicks.toLocaleString('en-US')
+        find('.mb-swipes').textContent = map.swipes.toLocaleString('en-US')
+      },
+    }
+    const kb = apps.find(a=>a.id==='keyboard').init(find('.mb-k'),bridge)
+    const tp = apps.find(a=>a.id==='trackpad').init(find('.mb-t'),bridge)
+    const k = kb.paired, t = tp.paired
+    function resize() {
+      tp.resize()
+      kb.resize()
+    }
+    function panel(next) {
+      if (page.dataset.panel===next) return
+      page.dataset.panel = next
+      studio.select(host,'mb-panel', next)
+      resize()
+    }
+    function selectSurface(e) {
+      if (e.target.closest('.kd-field')) panel('keys')
+      if (e.target.closest('.tp-pad')) panel('pad')
+    }
+    page.addEventListener('pointerdown',selectSurface,true)
+    page.addEventListener('focusin',selectSurface)
+    function context() {
+      if (!active) return
+      studio.context(live ? (k.running()?'Recording':'Paused') : labels[source], button =>
+        menu(button,Object.entries(labels).filter(([id])=>id!=='session'||completed)
+          .map(([id,label])=>rowItem('layers',label,()=>choose(id),{active:source===id}))))
+      find('.context-btn').disabled = live
+    }
+    function choose(next) {
+      source = next
+      if (next==='saved') { k.reload(); t.reload() }
+      k.source(next==='saved'?'personal':next)
+      t.source(next)
+      studio.select(host,'mb-days',next==='sample'?'7':'all')
+      context()
+    }
+    function controls() {
+      byAct(host,'mb-start').hidden = live
+      find('.mb-controls').hidden = !live
+      const paused = live && !k.running()
+      set(byAct(host,'mb-pause'),icon(paused?'play':'pause',16)+(paused?'Resume':'Pause'))
+      for (const b of $$('[data-act="mb-days"],[data-act="mb-replay"],[data-act="mb-keyboard"],[data-act="mb-trackpad"]',host))
+        b.disabled = live
+      context()
+    }
+    function pause(value) {
+      if (!live) return
+      if (t.running()===value) t.pause()
+      k.pause(value)
+      controls()
+    }
+    function start() {
+      if (live) return
+      live = true
+      source = 'session'
+      t.reload()
+      k.reload()
+      t.start()
+      k.start()
+      studio.select(host,'mb-days','all')
+      controls()
+    }
+    function end() {
+      if (!live) return
+      live = false
+      completed = true
+      k.end()
+      t.end()
+      choose('session')
+      controls()
+    }
+    function sync() {
+      if (live && (!t.running() || !k.running())) pause(true)
+    }
+    host.addEventListener('focusout',()=>queueMicrotask(sync))
+    host.addEventListener('mousedown',e=>{
+      if (live && e.target.closest('button')) e.preventDefault()
+    },true)
+    function full() {
+      studio.press(byAct(host,'mb-full'),page.classList.toggle('mb-wide'))
+      resize()
+    }
+    function save() {
+      const base = find('.tp-deck').getBoundingClientRect()
+      const unit = Math.min(base.width/1000,base.height/722)
+      const canvas = document.createElement('canvas')
+      canvas.width = 2400
+      canvas.height = 1733
+      const ctx = canvas.getContext('2d')
+      ctx.fillStyle = '#111'
+      ctx.fillRect(0,0,canvas.width,canvas.height)
+      ctx.translate(canvas.width/2, canvas.height/2)
+      ctx.scale(2.4/unit,2.4/unit)
+      ctx.translate(-base.left-base.width/2,-base.top-base.height/2)
+      for (const selector of ['.tp-deck','.kd-field canvas','.tp-glass']) {
+        const part = find(selector), r = part.getBoundingClientRect()
+        ctx.drawImage(part,r.left,r.top,r.width,r.height)
+      }
+      canvas.toBlob(blob=>saveBlob(blob,'Ply-MacBook.png'))
+    }
+    studio.events(host,{
+      'mb-panel':(_,next)=>panel(next),
+      'mb-metric':(_,id)=>panel(id==='presses'?'keys':'pad'),
+      'mb-days':(_,v)=>{ k.range(v); t.range(v); studio.select(host,'mb-days',v) },
+      'mb-replay':()=>t.playGestures(),
+      'mb-save':save, 'mb-start':start, 'mb-pause':()=>pause(k.running()), 'mb-end':end,
+      'mb-full':full,
+      'mb-keyboard':()=>workspace('keyboard'), 'mb-trackpad':()=>workspace('trackpad'),
+    })
+    return {
+      enter() {
+        active = true
+        tp.enter()
+        kb.enter()
+        window.addEventListener('blur',sync)
+        if (source==='saved') choose(source)
+        resize()
+      },
+      leave() {
+        if (live) pause(true)
+        active = false
+        window.removeEventListener('blur',sync)
+        kb.leave()
+        tp.leave()
+      },
+      bar:context, resize,
+      key(e,key,mod) {
+        if (key==='escape') {
+          if (live) pause(true)
+          else if (page.classList.contains('mb-wide')) full()
+          else { k.clear(); t.clear() }
+          return true
+        }
+        if (e.target.closest('.kd-field') && /^(arrow|enter$| $|home$|end$)/.test(key)) return kb.key(e,key,mod)
+        if (!mod && !live && key==='f') { full(); return true }
+      },
+      commands:()=>[rowItem('transfers','Save MacBook image',save),rowItem('expand','Toggle full view',full)],
+      sources:{...kb.sources,...tp.sources},
     }
   },
 })
@@ -75647,6 +75952,7 @@ const inspector = (() => {
     const head = document.head.cloneNode(true)
     const allowed = ['fonts', 'core']
     if (!unit) allowed.push(id)
+    if (!unit && id === 'macbook') allowed.push('keyboard','trackpad')
     if (!unit && currentApp.studio) allowed.push('studio')
     const includesControls = unit
       ? !!unit[4]
@@ -75720,6 +76026,7 @@ const inspector = (() => {
       )
     else {
       if (currentApp.studio) scripts.push(pickScript('studio'))
+      if (id === 'macbook') scripts.push(pickScript('keyboard'),pickScript('trackpad'))
       if (id === 'flow') scripts.push(pickScript('shapes'))
       if (id === 'audio') scripts.push(pickScript('score'))
       scripts.push(
@@ -76760,7 +77067,7 @@ function boot() {
       activeApp?.resize?.()
     })
   })
-  workspace(location.hash.slice(1) || root.dataset.home || (apps.some(a=>a.id==='keyboard')?'keyboard':''), false)
+  workspace(location.hash.slice(1) || root.dataset.home || (solo && apps.some(a=>a.id==='macbook')?'macbook':apps.some(a=>a.id==='keyboard')?'keyboard':''), false)
   warmShell()
 }
 // Canvas text is rasterized. Unlike DOM text it won't reflow by itself

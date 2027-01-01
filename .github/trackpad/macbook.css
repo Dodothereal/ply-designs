@@ -1,0 +1,51 @@
+
+.mb-join {gap:6px;margin-right:8px}
+.kd-running .mb-join,.tp-running .mb-join {display:none}
+@media(max-width:1180px){.mb-join span{display:none}.mb-join{padding:0 7px}}
+.macbook {
+  --kd-side:clamp(16px,1.7vw,32px);--kd-pad:var(--kd-side);--kd-top:14px;
+  --tp-side:var(--kd-side);--tp-pad:var(--kd-side);--tp-top:14px;
+  background:#111;container-type:inline-size
+}
+.mb-page {
+  display:grid;min-height:0;min-width:0;overflow:auto;
+  --margin:clamp(22px,3cqw,65px);
+  padding-left:var(--margin);column-gap:var(--margin);
+  grid-template-columns:minmax(0,1fr) clamp(315px,28%,475px);
+  grid-template-areas:'head switch' 'head ranks' 'device ranks' 'device detail' 'foot detail';
+  grid-template-rows:63px 40px minmax(195px,1fr) clamp(160px,21vh,268px) 68px
+}
+.macbook :is(.mb-k,.mb-t,.kd-page,.tp-page,.kd-main,.tp-main){display:contents!important}
+.macbook :is(.mb-k,.mb-t) :is(.tools,.kd-overview,.tp-overview,.kd-live,.kd-under,.tp-under,.kd-trend,.tp-trend,input[type=file]){display:none!important}
+.macbook .mb-page :is(.kd-instrument,.tp-instrument){grid-area:device;min-height:0;min-width:0;margin:0}
+.macbook .mb-page .tp-instrument {width:100%;height:100%;align-self:stretch}
+.macbook .mb-page .kd-instrument {align-self:start;justify-self:start;z-index:2}
+.macbook .mb-page :is(.kd-ranks,.tp-ranks) {grid-area:ranks}
+.macbook .mb-page :is(.kd-lens,.tp-lens) {grid-area:detail}
+.macbook .mb-page :is(.kd-ranks,.tp-ranks,.kd-lens,.tp-lens) {
+  min-height:0;height:auto;min-width:0;background:#151515;overflow:hidden;
+  border-left:1px solid var(--line);display:flex;flex-direction:column
+}
+.mb-page[data-panel=keys] :is(.tp-ranks,.tp-lens),.mb-page[data-panel=pad] :is(.kd-ranks,.kd-lens),
+.mb-page.mb-wide :is(.kd-ranks,.kd-lens,.tp-ranks,.tp-lens,.mb-switch){display:none!important}
+.mb-switch{grid-area:switch;padding:12px var(--kd-side) 0;background:#151515;border-left:1px solid var(--line)}
+.mb-switch .segment{width:100%;display:flex}
+.mb-switch button{flex:1}
+.mb-head{grid-area:head;gap:clamp(14px,4cqw,74px);justify-content:center}
+.mb-metric {text-align:left;gap:5px;flex-direction:column;align-items:start;display:flex;padding:5px;border-radius:8px}
+.mb-metric span{display:flex;align-items:center;gap:7px;color:#bbb;font-size:13px;font-weight:450}
+.mb-metric strong{font-size:clamp(26px,2.7cqw,47px);line-height:1.04;font-weight:540;letter-spacing:-.038em;color:#eee}
+.mb-metric:hover span{color:white}
+.mb-foot{grid-area:foot;gap:7px}
+.mb-controls{gap:7px}
+.mb-foot .btn{gap:7px}
+.mb-page.mb-wide{grid-template-columns:1fr;grid-template-areas:'head' 'device' 'foot';grid-template-rows:86px minmax(200px,1fr) 60px;padding-right:var(--margin)}
+@container(max-width:870px){
+  .macbook .mb-page{grid-template-columns:minmax(0,1fr);grid-template-areas:'head' 'device' 'foot' 'switch' 'ranks' 'detail';
+    grid-template-rows:86px calc((100cqw - 24px)*.722) 56px 58px 390px 258px;padding-inline:12px}
+  .macbook .mb-page.mb-wide{grid-template-areas:'head' 'device' 'foot';grid-template-rows:86px calc((100cqw - 24px)*.722) 56px}
+  .mb-head{gap:0;justify-content:space-evenly}
+  .mb-metric span{font-size:12px;gap:4px}
+  .mb-foot .btn{padding:0 8px;font-size:12px}
+  .mb-switch,.macbook .mb-page :is(.kd-ranks,.tp-ranks,.kd-lens,.tp-lens){border-left:0}
+}
