@@ -6253,6 +6253,248 @@ button.kd-mechanism:hover .kd-stem > path:nth-child(3) {
     gap: 6px;
   }
 }
+
+/* AULA's integral number pad never splits. At phone size the existing
+   enlarged workspace scrolls the complete physical board as one instrument.
+   The original Mac/PC layout CSS remains untouched. */
+@container (max-width:695px) {
+  .kd-page[data-device='aula'].kd-full .kd-instrument,
+  .kd-page[data-device='aula'].kd-full.kd-pad-open .kd-instrument {
+    overflow-x: auto;
+    overflow-y: hidden;
+    height: clamp(240px, 45vh, 380px);
+    min-height: 240px;
+    flex: none;
+    overscroll-behavior-x: contain;
+  }
+  .kd-page[data-device='aula'].kd-full .kd-field {
+    width: max(100%, 740px);
+    right: auto;
+    touch-action: pan-x pan-y;
+  }
+}
+
+/* Keep the model visible at both ends of a switch. Use the same sliding
+   segment as the view chooser. The locale belongs with the other settings. */
+.keyboard .kd-under {
+  container: keyboard-tools / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+}
+.kd-device.segment {
+  grid-column: 1;
+  justify-self: start;
+  align-items: center;
+  background: #181818;
+  box-shadow: inset 0 0 0 1px #ffffff12;
+  gap: 2px;
+}
+.kd-device.segment button {
+  gap: 7px;
+  height: 26px;
+  padding-inline: 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.kd-device.segment button.selected::before,
+.kd-device.segment .segment-track {
+  background: #313131;
+  box-shadow:
+    inset 0 0 0 1px #ffffff0d,
+    0 1px 2px #0003;
+}
+.kd-device svg {
+  opacity: 0.9;
+}
+.kd-device button:focus-visible {
+  outline-offset: 1px;
+}
+@media (pointer: coarse) {
+  .kd-device.segment button::after {
+    content: '';
+    position: absolute;
+    inset: -6px 0;
+  }
+}
+.kd-mechanism .kd-aula-leaf {
+  transform-box: view-box;
+  transform-origin: 64.5px 70.7px;
+}
+.kd-mechanism .kd-aula-shell {
+  transition: stroke var(--fast) var(--ease);
+}
+button.kd-mechanism:hover .kd-aula-shell {
+  stroke: #fff;
+}
+.kd-field [data-aula-dial] {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+.kd-field [data-aula-dial]:focus-visible {
+  outline: 1.5px solid #222328;
+  outline-offset: 4px;
+}
+/* Reuse the legend slot for the dial readout. A floating label near the
+   knob would cover the button in short windows and the enlarged view. */
+.kd-under [data-aula-status] {
+  grid-column: 2;
+  justify-self: center;
+  font-variant-numeric: tabular-nums;
+  color: #ececec;
+  background: #242424;
+  box-shadow: inset 0 0 0 1px #ffffff0f;
+  white-space: nowrap;
+  padding: 5px 8px;
+  font-size: 12px;
+  line-height: 16px;
+  border-radius: 7px;
+  pointer-events: none;
+}
+.kd-under [data-aula-status] svg {
+  display: none;
+}
+.kd-under [data-aula-status]:not([hidden]) ~ :is(.kd-legend, .kd-selection) {
+  display: none;
+}
+.kd-under .kd-options {
+  grid-column: 3;
+  justify-self: end;
+  margin: 0;
+}
+.kd-under .kd-layout {
+  flex: none;
+  margin: 0 8px 0 0;
+  white-space: nowrap;
+}
+.kd-under .kd-legend,
+.kd-under .kd-selection {
+  position: static;
+  transform: none;
+  grid-column: 2;
+  justify-self: center;
+  max-width: 154px;
+}
+.kd-under .kd-selection:not([hidden]) + .kd-legend {
+  display: none;
+}
+@container keyboard-tools (max-width: 640px) {
+  .kd-under [data-aula-status] {
+    font-size: 0;
+    padding-inline: 5px;
+    line-height: 0;
+  }
+  .kd-under [data-aula-status]::before {
+    content: attr(data-brief);
+    font:
+      11px/16px Geist,
+      sans-serif;
+  }
+  .kd-device.segment button {
+    padding-inline: 8px;
+    gap: 5px;
+  }
+  .kd-device svg {
+    display: none;
+  }
+  .kd-under .kd-layout {
+    margin: 0;
+    padding-inline: 3px;
+    gap: 4px;
+  }
+  .kd-under .kd-options {
+    gap: 1px;
+  }
+  .kd-under .kd-legend {
+    gap: 6px;
+  }
+  .kd-under .kd-legend canvas {
+    width: 68px;
+  }
+  .kd-under .kd-selection {
+    max-width: 105px;
+  }
+}
+@container keyboard-tools (max-width: 505px) {
+  .kd-product {
+    display: none;
+  }
+  .kd-under .kd-legend canvas {
+    width: 52px;
+  }
+  .kd-under .kd-layout {
+    padding-inline: 2px;
+    gap: 1px;
+  }
+  .kd-under .kd-options {
+    gap: 0;
+  }
+  .kd-under .kd-selection {
+    max-width: 85px;
+  }
+}
+@container keyboard-tools (max-width: 390px) {
+  .kd-under [data-aula-status]:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding-inline: 3px;
+  }
+  .kd-under [data-aula-status] svg {
+    display: block;
+  }
+  .kd-under [data-aula-status]::before {
+    content: attr(data-level);
+    order: 1;
+  }
+  .kd-under [data-aula-status] span {
+    position: absolute;
+  }
+  .kd-under .kd-legend {
+    gap: 4px;
+    font-size: 10px;
+  }
+  .kd-under .kd-legend canvas {
+    width: 40px;
+  }
+  .kd-under .kd-selection {
+    max-width: 70px;
+  }
+  .kd-device.segment button {
+    font-size: 11.5px;
+    padding-inline: 6px;
+  }
+  .kd-under .kd-options .ib {
+    width: 27px;
+  }
+  .kd-under .kd-layout {
+    font-size: 11px;
+  }
+}
+@container keyboard-tools (max-width: 330px) {
+  .kd-under .kd-legend span:first-child {
+    display: none;
+  }
+  .kd-under .kd-legend canvas {
+    width: 30px;
+  }
+  .kd-under .kd-selection {
+    max-width: 54px;
+  }
+  .kd-device.segment button {
+    padding-inline: 5px;
+  }
+  .kd-under .kd-options .ib {
+    width: 25px;
+  }
+}
 </style>
 <style data-part="git">
 /* Branch graph */
@@ -33850,6 +34092,7 @@ register({
       ArrowRight: 'Right',
       ArrowUp: 'Up',
       ArrowDown: 'Down',
+      LaunchApp2: 'Calculator',
       NumLock: 'Num',
       NumpadAdd: '+',
       NumpadSubtract: '−',
@@ -34051,6 +34294,16 @@ register({
     const readingKey = 'Readout'
     const isPad = (k) => k.i >= 6 && Number.isFinite(k.x)
     let extension = !!kbPref.extension
+    // Keep the original configurable keyboard's preferences independent of
+    // the fixed ANSI F99 Pro. Existing keyboard.options records still load.
+    let device = 'standard'
+    const isAula = () => device === 'aula'
+    let standardPref = {layout, apple, extension}
+    let standardView = ['relief','chords'].includes(kbPref.standardView) ? kbPref.standardView : 'map'
+    function persistKeyboardOptions() {
+      if (!isAula()) standardPref = {layout, apple, extension}
+      saveData('keyboard.options', {...standardPref, numerals, device, standardView})
+    }
     const baseId = (c) => (typeof c === 'string' ? c : c[0])
     const codes = [
       ...new Set(
@@ -34069,7 +34322,7 @@ register({
           'ArrowRight',
           ...navKeys.flat(),
           ...numpad.flat(),
-          ...extraKeys,
+          ...extraKeys, 'LaunchApp2',
         ].map(baseId)
       ),
     ]
@@ -34128,7 +34381,7 @@ register({
       if (/^(Numpad|NumLock)/.test(c)) return 'Numpad'
       if (mods[c] || c === 'CapsLock' || c === 'Fn') return 'Modifiers'
       if (/^(Arrow|Page|Home|End|Insert)/.test(c)) return 'Navigation'
-      if (/^(F\d|Audio|Media|Eject)/.test(c)) return 'Function'
+      if (/^(F\d|Audio|Media|Eject|LaunchApp2)/.test(c)) return 'Function'
       if (/^(Space|Backspace|Enter|Delete|Tab|Escape)/.test(c)) return 'Editing'
       return 'Symbols'
     }
@@ -34187,9 +34440,42 @@ register({
           x += w
         }
       }
-      // One unit is the centre-to-centre distance from Q to W. On a notebook
-      // the right column sits half a unit closer to the letters than on a PC.
-      if (apple) {
+      // One unit is the centre-to-centre distance from Q to W.
+      if (isAula()) {
+        // White / Black / Grey retail F99 Pro, photographed face-on; measured
+        // in standard 19.05 mm switch pitches. The source photograph and the
+        // manual are linked in the edition README. Extents are switch wells,
+        // not the narrower visible top faces. The encoder is not a switch key.
+        const fGroup = (start) => Array.from({ length: 4 }, (_, n) => 'F' + (start + n))
+        row(['Escape'], 0, 0)
+        row(fGroup(1), 0, 0, 2)
+        row(fGroup(5), 0, 0, 6.5)
+        row(fGroup(9), 0, 0, 11)
+        row(['Delete'], 0, 0, 15.18)
+        row(['ScrollLock', 'LaunchApp2'], 0, 0, 16.35)
+
+        const y0 = 1.26 // unusually deep F-row gutter, unlike an F99 / TKL
+        row(top, y0, 1)
+        row(rowA, y0 + 1, 2)
+        row(rowB, y0 + 2, 3)
+        row([...rowC.slice(0, -1), ['ShiftRight', 1.75]], y0 + 3, 4)
+        row([['ControlLeft', 1.25], ['MetaLeft', 1.25], ['AltLeft', 1.25],
+             ['Space', 6.25], ['AltRight', 1.25], ['Fn', 1.25]], y0 + 4, 5)
+        ;['Home', 'PageUp', 'PageDown'].forEach((code, i) => row([code], y0 + i, 6, 15.18))
+        row(['ArrowUp'], y0 + 3, 4, 14)
+        row(['ArrowLeft', 'ArrowDown', 'ArrowRight'], y0 + 4, 5, 13)
+        numpad.forEach((keys, i) => row(keys, y0 + i, 7, 16.35))
+        for (const k of a) {
+          k.aula=true
+          // Conventional touch-typing fingers. Number pad finger ranges use
+          // its true four column geometry; zero belongs to the right thumb.
+          if(k.code==='Numpad0')k.f=5
+          else if(k.i===7)k.f=6+Math.min(3,Math.max(0,Math.round(k.x-16.35)))
+          else if(k.code==='Fn'||k.i===6||k.code==='Delete'||k.code==='ScrollLock'||k.code==='LaunchApp2')k.f=9
+        }
+        // Back-to-front paint order also governs hit tests for extruded caps.
+        a.sort((a, b) => a.y - b.y || a.x - b.x)
+      } else if (apple) {
         row([['Escape', 1.5], ...digits(12).map((i) => 'F' + (i + 1)), readingKey], 0, 0)
         row([...top.slice(0, -1), ['Backspace', 1.5]], 1, 1)
         row([...rowA.slice(0, -1), iso ? ['Enter', 1, 2] : 'Backslash'], 2, 2)
@@ -34225,7 +34511,7 @@ register({
           0.655
         )
       }
-      if (iso) {
+      if (iso && !isAula()) {
         const enter = a.find((k) => k.code === 'Enter')
         enter.iso = true
         enter.i = 3
@@ -34239,7 +34525,7 @@ register({
         }
       byCode.clear()
       for (const k of meta) byCode.set(k.code, k)
-      return a.filter((k) => extension || !isPad(k))
+      return a.filter((k) => isAula() || extension || !isPad(k))
     }
     const pad = (n) => String(n).padStart(2, '0')
     const intFmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
@@ -34290,6 +34576,15 @@ register({
 
     const lastHour = () => today() * 24 + new Date().getHours()
     let caps = getLayout()
+    // Both boards view the same sample and the same recorded/imported stats.
+    // The sample's original standard geometry cannot be silently regenerated
+    // merely by changing the physical keyboard model or reloading on F99.
+    const sampleCaps = caps.slice(), sampleApple = apple
+    if (kbPref.device === 'aula') {
+      device = 'aula'
+      layout = 'us'; apple = false; extension = true
+      caps = getLayout()
+    }
 
     // An hour holds only counters. The disk representation always follows a
     // fixed key order, independent of the order in which the keys were used.
@@ -34485,16 +34780,16 @@ register({
         AltRight: 1,
         Backquote: 1,
         Backslash: 2,
-        ControlLeft: apple ? 4 : 64,
+        ControlLeft: sampleApple ? 4 : 64,
         ControlRight: 1,
-        MetaLeft: apple ? 64 : 1,
-        MetaRight: apple ? 6 : 1,
+        MetaLeft: sampleApple ? 64 : 1,
+        MetaRight: sampleApple ? 6 : 1,
       }
       const distribution = [
         0.065, 0.018, 0, 0, 0, 0, 0.01, 0.05, 0.31, 0.63, 0.83, 0.72, 0.31, 0.42, 0.83, 0.9, 0.69,
         0.56, 0.3, 0.18, 0.25, 0.37, 0.3, 0.15,
       ]
-      const m = apple ? 8 : 1
+      const m = sampleApple ? 8 : 1
       const combos = [
         [m, 'C', 11],
         [m, 'V', 9],
@@ -34532,7 +34827,7 @@ register({
           : /^Digit/.test(c)
             ? [8, 12, 10, 6, 4, 5, 3, 4, 4, 5][+c.at(-1)]
             : (weights[c] ?? (c.startsWith('F') ? 0.5 : 0.12))
-      const used = caps.filter((k) => !isPad(k) && k.code !== 'Fn' && k.code !== readingKey)
+      const used = sampleCaps.filter((k) => !isPad(k) && k.code !== 'Fn' && k.code !== readingKey)
       let state = 72831
       function rand() {
         state = (Math.imul(1664525, state) + 1013904223) | 0
@@ -34674,14 +34969,34 @@ register({
           <div class="kd-field" tabindex="0" role="group" aria-label="Keyboard heatmap. Use arrow keys to explore and Enter to select.">
             <canvas aria-hidden="true"></canvas>
             <div class="kd-access" role="group" aria-label="Key positions"></div>
+            <button type="button" data-aula-dial hidden aria-label="Demo dial: volume 60%. Arrows adjust, press toggles mute, M changes mode."></button>
           </div>
           <div class="kd-peek" hidden></div>
         </div>
         <div class="kd-under flex">
-          ${miniDrop('layout', 'US QWERTY', 'kd-layout')}
+          <div class="kd-device segment" role="group" aria-label="Keyboard model">
+            <button type="button" data-act="device" data-value="standard" aria-pressed="false" aria-keyshortcuts="ArrowLeft Home">
+              <svg width="23" height="14" viewBox="0 0 23 14" fill="none" stroke="currentColor" aria-hidden="true">
+                <rect x="1" y="1.5" width="21" height="11" rx="2.3" stroke-width="1.25"/>
+                <path d="M4 4.5h15M4 7h15" stroke-width="1.35" stroke-dasharray="1.55 1.14"/>
+                <path d="M4 9.5h1.7m2 0h7.6m2 0H19" stroke-width="1.25"/>
+              </svg><span>Mac</span>
+            </button>
+            <button type="button" data-act="device" data-value="aula" aria-pressed="false" aria-keyshortcuts="ArrowRight End" aria-label="AULA F99 Pro">
+              <svg width="28" height="14" viewBox="0 0 28 14" fill="none" stroke="currentColor" aria-hidden="true">
+                <rect x="1" y="1.5" width="26" height="11" rx="2.3" stroke-width="1.25"/>
+                <path d="M4 4.5h2m1.6 0h4m1.5 0h4m1.5 0h2.5" stroke-width="1.25"/>
+                <path d="M4 7h15M20.9 7h3.8m-3.8 2.5h3.8" stroke-width="1.35" stroke-dasharray="1.55 1.14"/>
+                <path d="M4 9.5h2m1.5 0h7m1.5 0h2.8" stroke-width="1.25"/>
+                <circle cx="23.9" cy="4.4" r="1.05" stroke="none" fill="currentColor"/>
+              </svg><span>AULA<span class="kd-product"> F99 Pro</span></span>
+            </button>
+          </div>
+          <output data-aula-status hidden></output>
           <span class="kd-selection flex" hidden></span>
           <div class="kd-legend flex" aria-hidden="true"><span>0</span><canvas></canvas><span></span></div>
           <div class="kd-options flex">
+           ${miniDrop('layout', 'US QWERTY', 'kd-layout')}
            ${ib('keyvalues', 'Show counts on keys', 'numerals', 'sm', 18, 'aria-pressed="' + numerals + '"')}
            ${ib('numpad', 'Show number pad', 'numpad', 'sm', 18, 'aria-pressed="' + extension + '"')}
            ${ib('expand', 'Expand keyboard', 'expand', 'sm', 17)}
@@ -34737,6 +35052,207 @@ register({
     }
     const setDrop = (id, label) => setText($('span', $a(id)), label)
     const announce = (s) => setText($k('.kd-speak'), s)
+    // Manual p.6: Office turns control volume; press mutes. Game turns set
+    // brightness; press cycles effects. A short browser hold simulates the
+    // hardware's long press. No OS audio, actual keyboard or devices accessed.
+    const aulaDial = {
+      mode: 'volume',
+      volume: 60,
+      light: 45,
+      lastLight: 45,
+      muted: false,
+      turn: 0,
+      effect: 0,
+      down: 0,
+      num: true,
+      flash: 0,
+      box: null,
+    }
+    const aulaDialBtn = $k('[data-aula-dial]')
+    const aulaDialStatus = $k('[data-aula-status]')
+    let dialTimer = 0,
+      statusTimer = 0,
+      modeFlashTimer = 0,
+      dragDial = null,
+      suppressClick = false
+    const dialValue = () =>
+      aulaDial.mode === 'volume' ? (aulaDial.muted ? 'Muted' : aulaDial.volume + '%') : aulaDial.light + '%'
+    const dialText = () => (aulaDial.mode === 'volume' ? 'Volume' : 'Backlight') + ' · ' + dialValue()
+    function revealDial(note = dialText(), light = aulaDial.mode === 'light') {
+      set(aulaDialStatus, icon(light ? 'aula-light' : 'aula-volume', 13) + '<span>' + esc(note) + '</span>')
+      const value = light ? aulaDial.light + '%' : dialValue()
+      aulaDialStatus.dataset.brief = (light ? 'Light' : 'Vol') + ' · ' + value
+      aulaDialStatus.dataset.level = value
+      aulaDialStatus.hidden = false
+      clearTimeout(statusTimer)
+      statusTimer = setTimeout(() => {
+        aulaDialStatus.hidden = true
+        requestBoard()
+      }, 1900)
+      aulaDialBtn.setAttribute(
+        'aria-label',
+        'Demo dial: ' +
+          dialText() +
+          '. ' +
+          (aulaDial.mode === 'light' ? 'Press cycles RGB effects. ' : 'Press toggles mute. ') +
+          'Arrows adjust; M changes mode.'
+      )
+      aulaDialBtn.title =
+        aulaDial.mode === 'light'
+          ? 'Game mode · press for next RGB effect · scroll/turn to adjust · hold to switch'
+          : 'Office mode · click to mute · scroll/turn to adjust · hold to switch'
+      studio.press($a('numpad'), !!aulaDial.light)
+      announce(note)
+      requestBoard()
+    }
+    function dialMode() {
+      aulaDial.mode = aulaDial.mode === 'volume' ? 'light' : 'volume'
+      aulaDial.flash = aulaDial.mode === 'light' ? 1 : 2
+      clearTimeout(modeFlashTimer)
+      modeFlashTimer = setTimeout(() => {
+        aulaDial.flash = 0
+        requestBoard()
+      }, 390)
+      revealDial((aulaDial.mode === 'light' ? 'Game mode · ' : 'Office mode · ') + dialText())
+    }
+    function dialAdjust(step) {
+      if (!step) return
+      aulaDial.turn += step
+      if (aulaDial.mode === 'volume') {
+        aulaDial.volume = clamp(aulaDial.volume + step * 4, 0, 100)
+        aulaDial.muted = aulaDial.volume === 0
+      } else {
+        aulaDial.light = clamp(aulaDial.light + step * 5, 0, 100)
+        if (aulaDial.light) aulaDial.lastLight = aulaDial.light
+      }
+      revealDial()
+    }
+    function dialEffect() {
+      aulaDial.effect = (aulaDial.effect + 1) % aulaEffectNames.length
+      revealDial('Backlight · ' + aulaEffectNames[aulaDial.effect] + ' · ' + aulaDial.light + '%')
+    }
+    function dialLight() {
+      aulaDial.light = aulaDial.light ? 0 : aulaDial.lastLight
+      revealDial('Backlight · ' + aulaDial.light + '%', true)
+    }
+    aulaDialBtn.title = 'Office mode · click to mute · scroll/turn to adjust · hold to switch'
+    function dialPosition(e) {
+      const rect = aulaDialBtn.getBoundingClientRect()
+      const x = e.clientX - rect.x - rect.width / 2,
+        y = e.clientY - rect.y - rect.height / 2
+      const xx = x / Math.max(1, rect.width / 2),
+        yy = y / Math.max(1, rect.height / 2)
+      return {
+        x: e.clientX,
+        y: e.clientY,
+        angle: Math.atan2(yy, xx),
+        radius: Math.hypot(xx, yy),
+        diameter: Math.max(rect.width, rect.height),
+      }
+    }
+    aulaDialBtn.addEventListener('pointerenter', () => setHover(null))
+    aulaDialBtn.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary || e.button !== 0) return
+      e.stopPropagation()
+      aulaDialBtn.setPointerCapture(e.pointerId)
+      const point = dialPosition(e)
+      dragDial = { ...point, polar: point.radius > 0.34, accum: 0, last: 0 }
+      suppressClick = false
+      aulaDial.down = 1
+      requestBoard()
+      clearTimeout(dialTimer)
+      dialTimer = setTimeout(() => {
+        suppressClick = true
+        dialMode()
+      }, 650)
+    })
+    aulaDialBtn.addEventListener('pointermove', (e) => {
+      e.stopPropagation()
+      if (!dragDial) return
+      const point = dialPosition(e)
+      const delta = point.x - dragDial.x - (point.y - dragDial.y)
+      if (Math.abs(delta) > 3 || Math.abs(point.radius - dragDial.radius) > 0.25) clearTimeout(dialTimer)
+      if (dragDial.polar && point.radius > 0.12) {
+        let sweep = point.angle - dragDial.angle
+        if (sweep > Math.PI) sweep -= Math.PI * 2
+        if (sweep < -Math.PI) sweep += Math.PI * 2
+        dragDial.accum += sweep
+        dragDial.angle = point.angle
+      }
+      const d = dragDial.polar ? dragDial.accum / 0.18 : delta / Math.max(4, dragDial.diameter * 0.1)
+      const ticks = Math.trunc(d),
+        diff = ticks - dragDial.last
+      if (diff) {
+        clearTimeout(dialTimer)
+        suppressClick = true
+        dragDial.last = ticks
+        dialAdjust(diff)
+      }
+    })
+    for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      aulaDialBtn.addEventListener(kind, (e) => {
+        e.stopPropagation()
+        clearTimeout(dialTimer)
+        dragDial = null
+        aulaDial.down = 0
+        requestBoard()
+        if (kind === 'pointercancel') suppressClick = true
+      })
+    }
+    aulaDialBtn.addEventListener('click', (e) => {
+      e.stopPropagation()
+      if (suppressClick) {
+        suppressClick = false
+        return
+      }
+      if (aulaDial.mode === 'light') {
+        dialEffect()
+        return
+      }
+      aulaDial.muted = !aulaDial.muted
+      revealDial()
+    })
+    aulaDialBtn.addEventListener(
+      'wheel',
+      (e) => {
+        if (e.ctrlKey || !e.deltaY) return
+        e.preventDefault()
+        e.stopPropagation()
+        dialAdjust(e.deltaY < 0 ? 1 : -1)
+      },
+      { passive: false }
+    )
+    aulaDialBtn.addEventListener('keydown', (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return
+      const key = e.key.toLowerCase()
+      if (!['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'm', 'enter', ' '].includes(key)) return
+      e.stopPropagation()
+      if (key === 'enter' || key === ' ') {
+        suppressClick = false
+        return
+      }
+      e.preventDefault()
+      if (key === 'm') {
+        if (!e.repeat) dialMode()
+        return
+      }
+      dialAdjust(key === 'arrowleft' || key === 'arrowdown' ? -1 : 1)
+    })
+
+    // A renderer change must not leave the AULA hit target, timer, or
+    // transient announcement over a notebook/PC layout.
+    function hideAulaControls() {
+      if (aulaDialBtn.hidden) return
+      aulaDialBtn.hidden = true
+      aulaDialStatus.hidden = true
+      clearTimeout(dialTimer)
+      clearTimeout(statusTimer)
+      clearTimeout(modeFlashTimer)
+      aulaDial.down = 0
+      aulaDial.flash = 0
+      dragDial = null
+      suppressClick = false
+    }
     const dataNow = () =>
       source === 'sample'
         ? samples()
@@ -35087,6 +35603,7 @@ register({
     function updateHead(ms, why) {
       const { total, keysUsed, rhythms, prev, selected, lo, dayLimit } = facts
       page.dataset.view = view
+      page.dataset.device = device
       page.classList.toggle('kd-pad-open', extension)
       setLiveClass('kd-is-session', !!session)
       setLiveClass('kd-tested', !!session?.limit)
@@ -35106,11 +35623,9 @@ register({
       studio.select(host, 'span', isSession() ? '-' : span)
       studio.select(host, 'view', view)
       studio.select(host, 'graph', chart)
-      setDrop('layout', legends[layout])
-      studio.press($a('numpad'), extension)
+      updateDeviceControls()
       studio.press($a('numerals'), numerals)
       helpMotion($a('numerals'), numerals ? 'Show key labels' : 'Show counts on keys')
-      helpMotion($a('numpad'), extension ? 'Hide number pad' : 'Show number pad')
       const label = descriptor()
       const summary = $a('metric')
       summary.disabled = isChords()
@@ -35206,7 +35721,7 @@ register({
           `<button class="hit" data-act="unbrush" aria-label="Clear time selection"><span class="clip">${esc(formatBrush())}</span>${icon('close', 13, 2)}</button>`
         )
       $k('.kd-legend').dataset.tip =
-        'Darker to lighter · ' +
+        (isAula() ? 'Amber usage meters · ' : 'Darker to lighter · ') +
         (view === 'chords' ? 'shortcut uses' : metrics[metric].toLowerCase())
       $k('.kd-picks').hidden = isSession()
       $k('.kd-trend').classList.toggle('kd-pulsing', isSession())
@@ -35229,7 +35744,10 @@ register({
     // Wide layout changes can span hundreds of pixels on a large panel.
     const settle = (t) => t * t * (6 + t * (3 * t - 8))
     function resolution(canvas, read = true) {
-      const d = clamp(window.devicePixelRatio || 1, 1, 2)
+      // Resolve the F99's fine top print and narrow rim at two samples per
+      // axis on ordinary displays. Bound additional pixels on large panels.
+      const density = !read && isAula() && boardWidth * boardHeight <= 1600000 ? 2 : 1
+      const d = clamp(window.devicePixelRatio || 1, density, 2)
       const w = read ? canvas.clientWidth : boardWidth,
         h = read ? canvas.clientHeight : boardHeight
       if (!w || !h) return
@@ -35320,7 +35838,114 @@ register({
       return { a, b, w, h, z, cx, cy, corners, p, k, level, notch, rad }
     }
 
+    // One world unit is one 19.05 mm switch pitch. The documented length,
+    // width and overall rear height are 406.76 × 139.31 × 43.28 mm. Body
+    // thickness and sculpted cap heights below are photo-derived estimates,
+    // not unverified CAD measurements. A single affine camera projects paint,
+    // hit-testing, control targets, and all exported imagery.
+    function aulaProjection(w, h, r) {
+      const columns = 20.35,
+        levels = 6.26
+      const insetX = (406.76 / 19.05 - columns) / 2,
+        insetY = (139.31 / 19.05 - levels) / 2
+      const yaw = 0.084 * r,
+        elevation = Math.PI / 2 - 0.635 * r
+      const tilt = Math.tan(yaw) * Math.sin(elevation),
+        slope = -Math.tan(yaw)
+      const pitchRatio = Math.sin(elevation)
+      const zScale = Math.sin(0.635 * r) / Math.cos(yaw)
+      const x0 = -insetX,
+        x1 = columns + insetX,
+        y0 = -insetY,
+        y1 = levels + insetY
+      const stockHeightAt = (y) => mix(1.63, 1.04, clamp((y - y0) / (y1 - y0)))
+      const depthAt = (y) => 0.076 * (1 - r) + zScale * stockHeightAt(y)
+      const crown = zScale * 0.96
+      const points = []
+      for (const x of [x0, x1])
+        for (const y of [y0, y1]) {
+          points.push([x + slope * (y - levels / 2), pitchRatio * y + tilt * (x - columns / 2) - crown])
+          points.push([x + slope * (y - levels / 2), pitchRatio * y + tilt * (x - columns / 2) + depthAt(y)])
+        }
+      const left = Math.min(...points.map((a) => a[0])),
+        right = Math.max(...points.map((a) => a[0]))
+      const top = Math.min(...points.map((a) => a[1])),
+        bottom = Math.max(...points.map((a) => a[1]))
+      const guardX = clamp(w * 0.005, 2, 12),
+        guardY = clamp(h * 0.023, 3, 18)
+      const ux = Math.max(0.5, Math.min((w - 2 * guardX) / (right - left), (h - 2 * guardY) / (bottom - top)))
+      const uy = ux * pitchRatio
+      const a = w / 2 - ((right + left) * ux) / 2,
+        b = h / 2 - ((top + bottom) * ux) / 2
+      return {
+        aula: true,
+        ux,
+        uy,
+        r,
+        columns,
+        levels,
+        tilt,
+        shear: slope / pitchRatio,
+        step: ux * 0.064,
+        edge: ux * (0.052 + zScale * 0.145),
+        extra: 0,
+        margin: ux * insetX,
+        insetX,
+        insetY,
+        depth: depthAt(y1),
+        crown,
+        zScale,
+        depthAt,
+        ledPower: (aulaDial.light / 100) * (1 - 0.96 * camera.q),
+        xy: (x, y, z = 0) => [
+          a + ux * (x + slope * (y - levels / 2)),
+          b + uy * y + ux * tilt * (x - columns / 2) - z,
+        ],
+      }
+    }
+    function aulaProjectionShape(p, k, level, offset) {
+      const { ux, uy, r } = p
+      // Widen the channels during a shortcut trace. On the overhead board a
+      // press moves the crown within its stationary skirt, never the socket.
+      const gx = 0.042 + 0.081 * camera.q,
+        gy = 0.046 + 0.086 * camera.q
+      const row = k.y < 1 ? 0 : Math.round(k.y - 0.26)
+      const profile = [0.642, 0.607, 0.55, 0.507, 0.488, 0.54][Math.min(5, row)]
+      const stockZ = ux * p.zScale * profile
+      const dataZ = ux * p.zScale * 0.39 * Math.pow(level, 0.83) * r
+      const z = Math.max(0, stockZ + dataZ - offset * r)
+      const [a, b] = p.xy(k.x + gx / 2, k.y + gy / 2, z)
+      const w = ux * (k.w - gx),
+        h = uy * (k.h - gy)
+      const corners = [
+        [a, b],
+        [a + w, b + w * p.tilt],
+        [a + w + h * p.shear, b + w * p.tilt + h],
+        [a + h * p.shear, b + h],
+      ]
+      const cx = (corners[0][0] + corners[2][0]) / 2,
+        cy = (corners[0][1] + corners[2][1]) / 2
+      return {
+        a,
+        b,
+        w,
+        h,
+        z,
+        row,
+        dataZ,
+        travelY: offset * (1 - r),
+        cx,
+        cy,
+        corners,
+        p,
+        k,
+        level,
+        notch: null,
+        rad: Math.min(w, h) * 0.085,
+      }
+    }
     function keyProjection(w, h, r, extent = +extension) {
+      if (isAula()) return aulaProjection(w,h,r)
       if (apple) return macProjection(w, h, r, 14.5 + 4.36 * extent)
       const columns = mainWidth() + 4.36 * extent,
         extra = 0.32 * r,
@@ -35365,6 +35990,7 @@ register({
       }
     }
     function projectionShape(p, k, level, offset) {
+      if (k.aula) return aulaProjectionShape(p,k,level,offset)
       if (apple) return macGeometry(p, k, level, offset)
       const { ux, uy, r, step, edge } = p
       const g = step * (1 + 0.22 * camera.q) * (k.h < 0.6 ? 0.72 : 1)
@@ -35566,7 +36192,708 @@ register({
       finish(deck)
       ctx.restore()
     }
+    // Dimensioned injection-moulded enclosure, projected as a closed,
+    // continuously rounded cross section. Only outward-facing wall surfaces
+    // are painted, preserving the silhouette at changing camera elevations.
+    function paintAulaChassis(ctx, p) {
+      const { ux: u, uy, tilt, shear, columns: C, levels: H, insetX: bx, insetY: by } = p
+      const x0 = -bx,
+        y0 = -by,
+        W = C + 2 * bx,
+        L = H + 2 * by,
+        rad = 0.36
+      const contour = (inset, fraction) => {
+        const x = x0 + inset,
+          y = y0 + inset,
+          w = W - 2 * inset,
+          h = L - 2 * inset,
+          r = Math.max(0.083, rad - inset * 0.7)
+        const pts = []
+        const corners = [
+          [x + w - r, y + r, -Math.PI / 2],
+          [x + w - r, y + h - r, 0],
+          [x + r, y + h - r, Math.PI / 2],
+          [x + r, y + r, Math.PI],
+        ]
+        for (const [cx, cy, a] of corners)
+          for (let j = 0; j <= 10; j++) {
+            const t = a + (j * Math.PI) / 20
+            const X = cx + r * Math.cos(t),
+              Y = cy + r * Math.sin(t)
+            const pos = p.xy(X, Y, -u * p.depthAt(Y) * fraction)
+            pts.push({ pos, X, Y, normal: [Math.cos(t), Math.sin(t)] })
+          }
+        return pts
+      }
+      const polygon = (ps) => {
+        ctx.beginPath()
+        for (let i = 0; i < ps.length; i++) i ? ctx.lineTo(...ps[i]) : ctx.moveTo(...ps[i])
+        ctx.closePath()
+      }
+      const gradient = (x, y, x1, y1, stops) => {
+        const g = ctx.createLinearGradient(x, y, x1, y1)
+        for (const [t, col] of stops) g.addColorStop(t, col)
+        return g
+      }
+      const paint = (path, color) => {
+        polygon(path.map((q) => q.pos))
+        ctx.fillStyle = color
+        ctx.fill()
+      }
+      const levels = [
+        [0.092 * p.r, 0, [239, 237, 230]],
+        [0.024 * p.r, 0.038, [245, 243, 237]],
+        [0, 0.101, [223, 220, 212]],
+        [0.014, 0.43, [217, 214, 206]],
+        [0.02, 0.455, [148, 145, 139]],
+        [0.026, 0.477, [177, 175, 168]],
+        [0.017, 0.505, [220, 217, 208]],
+        [0.05, 0.81, [207, 204, 196]],
+        [0.052, 0.84, [168, 169, 167]],
+        [0.068, 0.873, [211, 213, 210]],
+        [0.093, 0.927, [176, 174, 166]],
+        [0.142, 1, [155, 152, 145]],
+      ]
+      const rings = levels.map(([i, f]) => contour(i, f))
+      ctx.save()
+      // A low contact occlusion and a broad shadow anchored to the bottom
+      // surface. The penumbra shrinks naturally when viewed face-on.
+      ctx.save()
+      ctx.shadowColor = 'rgba(0,0,0,.62)'
+      ctx.shadowBlur = u * 0.39
+      ctx.shadowOffsetY = Math.min(u * 0.14, 8)
+      paint(rings.at(-1), '#161615')
+      ctx.restore()
+      for (let j = rings.length - 2; j >= 0; j--) {
+        const top = rings[j],
+          bot = rings[j + 1],
+          base = levels[j][2],
+          next = levels[j + 1][2]
+        for (let i = 0; i < top.length; i++) {
+          const k = (i + 1) % top.length,
+            a = top[i],
+            b = top[k],
+            c = bot[k],
+            d = bot[i]
+          if (b.pos[0] >= a.pos[0] - 0.0001) continue
+          const dx = b.X - a.X,
+            dy = b.Y - a.Y,
+            len = Math.hypot(dx, dy)
+          if (len < 0.00001) continue
+          // Broad studio light from camera-left, angular ambient occlusion
+          // darkens the lower right shell without cartoon panel outlines.
+          const nx = dy / len,
+            ny = -dx / len
+          const light = 0.9 - 0.115 * Math.max(0, nx) + 0.027 * Math.max(0, ny)
+          const tint = (rgb) => 'rgb(' + rgb.map((v) => Math.round(v * light)).join(',') + ')'
+          const pa = [(a.pos[0] + b.pos[0]) / 2, (a.pos[1] + b.pos[1]) / 2]
+          const pb = [(c.pos[0] + d.pos[0]) / 2, (c.pos[1] + d.pos[1]) / 2]
+          if (Math.hypot(pb[0] - pa[0], pb[1] - pa[1]) < 0.0001) continue
+          const gr = gradient(...pa, ...pb, [
+            [0, tint(base)],
+            [1, tint(next)],
+          ])
+          polygon([a.pos, b.pos, c.pos, d.pos])
+          ctx.fillStyle = gr
+          ctx.fill()
+          // Fractional stroke overlap eliminates cracks between independently
+          // rasterized mesh patches on noninteger device pixel ratios.
+          ctx.strokeStyle = gr
+          ctx.lineWidth = 0.25
+          ctx.stroke()
+        }
+      }
+      const a = rings[0],
+        nw = p.xy(x0, y0),
+        se = p.xy(x0 + W, y0 + L)
+      paint(
+        a,
+        gradient(...nw, ...se, [
+          [0, '#fcfbf7'],
+          [0.47, '#e9e7e1'],
+          [0.82, '#e6e3db'],
+          [1, '#dcd8ce'],
+        ])
+      )
+      ctx.restore()
+      // The mould line and radiused outer lip follow the case perimeter.
+      // Keep the side profile visible even on the straight overhead view.
+      const [x, y] = p.xy(0, 0)
+      ctx.save()
+      ctx.transform(u, u * tilt, uy * shear, uy, x, y)
+      const band = (d, stops) => {
+        const high = [x0 + W * 0.36, y0],
+          low = [x0 + W * 0.44, y0 + L]
+        const fill = gradient(...high, ...low, stops)
+        ctx.beginPath()
+        ctx.roundRect(x0 + d, y0 + d, W - 2 * d, L - 2 * d, rad - 0.8 * d)
+        ctx.fillStyle = fill
+        ctx.fill()
+      }
+      band(0.007, [
+        [0, '#fffffd'],
+        [0.46, '#eae8e6'],
+        [1, '#858385'],
+      ])
+      band(0.026, [
+        [0, '#c7c6c6'],
+        [0.53, '#f1f0ec'],
+        [1, '#dcdad8'],
+      ])
+      band(0.047, [
+        [0, '#e5e4e0'],
+        [0.28, '#f4f3ef'],
+        [0.89, '#dfdedb'],
+        [1, '#bdbbb9'],
+      ])
+      band(0.089, [
+        [0, '#cac9c7'],
+        [0.42, '#d9d8d6'],
+        [1, '#fffefa'],
+      ])
+      band(0.107, [
+        [0, '#b9b8b7'],
+        [0.55, '#cececc'],
+        [1, '#eeeeea'],
+      ])
+      band(0.126, [
+        [0, '#fdfcf9'],
+        [0.62, '#f5f4f1'],
+        [1, '#d5d4d0'],
+      ])
+      band(0.166, [
+        [0, '#faf9f7'],
+        [0.42, '#f6f4f3'],
+        [1, '#efeeed'],
+      ])
+      // Reflected light on the left rail and the subtle falloff at the
+      // opposite corner are part of the shell, never the light program.
+      ctx.fillStyle = gradient(x0, y0, x0 + W, y0 + L, [
+        [0, '#ffffff6b'],
+        [0.23, '#ffffff08'],
+        [0.74, '#ffffff00'],
+        [1, '#948d8424'],
+      ])
+      ctx.fill()
+      ctx.save()
+      ctx.scale(0.008, 0.008)
+      ctx.globalAlpha = 0.46
+      ctx.fillStyle = metalFinish(ctx)
+      ctx.fill()
+      ctx.restore()
+      // The projection cache includes ambient occlusion, but leaves all
+      // of the live lights, the lock indicators and the encoder interactive.
+      const holes = aulaOpenings()
+      const unit = Math.abs(ctx.getTransform().a)
+      ctx.save()
+      ctx.shadowBlur = unit * 0.146
+      ctx.shadowOffsetY = unit * 0.043
+      ctx.shadowOffsetX = unit * 0.014
+      ctx.shadowColor = 'rgba(36,30,27,.27)'
+      ctx.fillStyle = '#202025'
+      ctx.fill(holes)
+      ctx.restore()
+      ctx.lineWidth = 0.065
+      ctx.strokeStyle = gradient(0, 0, 0, H, [
+        [0, '#a4a19e'],
+        [0.48, '#d2d1ce'],
+        [1, '#ffffff'],
+      ])
+      ctx.stroke(holes)
+      ctx.lineWidth = 0.036
+      ctx.strokeStyle = '#777674'
+      ctx.stroke(holes)
+      ctx.fillStyle = '#0d0e10'
+      ctx.fill(holes)
+      ctx.restore()
+    }
+
+    // One continuous cut-out under the staggered typing block and arrows.
+    // The thin lands around the navigation column remain part of the deck.
+    let aulaAperture
+    function aulaOpenings() {
+      if (aulaAperture) return aulaAperture
+      const path = new Path2D()
+      function well(x, y, w, h) {
+        path.roundRect(x - 0.009, y - 0.011, w + 0.018, h + 0.022, 0.045)
+      }
+      well(0, 0, 1, 1)
+      well(2, 0, 4, 1)
+      well(6.5, 0, 4, 1)
+      well(11, 0, 4, 1)
+      well(15.18, 0, 1, 1)
+      well(16.35, 0, 2, 1)
+      well(15.18, 1.26, 1, 3)
+      well(16.35, 1.26, 4, 5)
+      const contour = [
+        [-0.02, 1.239],
+        [15.02, 1.239],
+        [15.02, 5.239],
+        [16.02, 5.239],
+        [16.02, 6.281],
+        [12.98, 6.281],
+        [12.98, 5.28],
+        [12.52, 5.28],
+        [12.52, 6.281],
+        [-0.02, 6.281],
+      ]
+      path.moveTo(-0.02, 3)
+      contour.forEach(([x, y], i) => path.arcTo(x, y, ...contour[(i + 1) % contour.length], 0.055))
+      path.closePath()
+      aulaAperture = path
+      return path
+    }
+    // Cache one exact device-pixel chassis image only after the same
+    // projection is painted twice. While a camera is transitioning we render
+    // the real mesh directly and do not allocate another backing canvas.
+    // Key travel, needle/dial, indicators and RGB all remain live.
+    let aulaChassis = null,
+      aulaChassisKey = '',
+      aulaLastPose = ''
+    function chassisLayer(ctx, p) {
+      const t = ctx.getTransform(),
+        w = ctx.canvas.width,
+        h = ctx.canvas.height
+      // Bound the sole texture to 48 MB at RGBA8. On larger displays the
+      // exact original vector path is used; there is no resolution fallback.
+      // In the unlit state retain direct vectors. Repeated Canvas readbacks
+      // can switch Chromium's backing to software, where the composite
+      // texture antialiases differently. This preserves the dark silhouette.
+      if (p.ledPower === 0) {
+        paintAulaChassis(ctx, p)
+        return
+      }
+      if (w * h > 12000000) {
+        aulaChassis = null
+        aulaChassisKey = ''
+        aulaLastPose = ''
+        paintAulaChassis(ctx, p)
+        return
+      }
+      const pose = [w, h, t.a, t.b, t.c, t.d, t.e, t.f, p.ux, p.uy, p.tilt, p.shear, p.r, ...p.xy(0, 0)].join(
+        ':'
+      )
+      if (aulaChassisKey !== pose) {
+        if (aulaLastPose !== pose) {
+          aulaLastPose = pose
+          paintAulaChassis(ctx, p)
+          return
+        }
+        if (!aulaChassis) aulaChassis = document.createElement('canvas')
+        if (aulaChassis.width !== w) aulaChassis.width = w
+        if (aulaChassis.height !== h) aulaChassis.height = h
+        const c = aulaChassis.getContext('2d')
+        c.setTransform(1, 0, 0, 1, 0, 0)
+        c.clearRect(0, 0, w, h)
+        c.setTransform(t.a, t.b, t.c, t.d, t.e, t.f)
+        paintAulaChassis(c, p)
+        aulaChassisKey = pose
+      }
+      aulaLastPose = pose
+      ctx.save()
+      ctx.setTransform(1, 0, 0, 1, 0, 0)
+      ctx.drawImage(aulaChassis, 0, 0)
+      ctx.restore()
+    }
+    function aulaCaseSurface(ctx, p) {
+      chassisLayer(ctx, p)
+      const { ux: u, uy, tilt, shear, columns: C, levels: H, insetY: by } = p
+      const [x, y] = p.xy(0, 0)
+      ctx.save()
+      ctx.transform(u, u * tilt, uy * shear, uy, x, y)
+      if (p.ledPower > 0) {
+        ctx.save()
+        ctx.clip(aulaOpenings())
+        ctx.globalAlpha = Math.pow(p.ledPower, 0.63)
+        ctx.drawImage(aulaRGBPlate(), -0.15, -0.1, 20.8, 6.65)
+        ctx.restore()
+      }
+      const lens = (cx, cy, w, h, light) => {
+        const box = (width, height, dy, fill) => {
+          ctx.fillStyle = fill
+          ctx.beginPath()
+          ctx.roundRect(cx - width / 2, cy - height / 2 + dy, width, height, Math.min(width, height) * 0.46)
+          ctx.fill()
+        }
+        box(w + 0.025, h + 0.025, 0.01, '#ffffffdb')
+        box(w + 0.018, h + 0.018, -0.003, '#8f8e8d')
+        box(w, h, 0, '#26262a')
+        if (light) {
+          ctx.save()
+          ctx.shadowColor = light
+          ctx.shadowBlur = u * 0.115
+          box(w * 0.86, h * 0.94, 0.001, light)
+          ctx.restore()
+        }
+        box(w * 0.48, h * 0.84, 0, light ? '#ffffffaf' : '#ffffff21')
+      }
+      lens(1.48, 0.5, 0.097, 0.832, p.ledPower ? '#7dffdf' : null)
+      lens(16.84, 1.127, 0.137, 0.06, aulaDial.num ? '#f2423c' : null)
+      lens(-0.173, 3.54, 0.052, 0.13, lockLamp ? '#60e092' : null)
+      drawAulaEncoder(ctx, p, 19.86, 0.445)
+      ctx.restore()
+      if (p.ledPower > 0 && p.r > 0.025) {
+        // The narrow translucent seam is only visible from the side.
+        const Y = H + by - 0.07,
+          z = -p.depthAt(Y) * u * 0.856
+        const a = p.xy(0.02, Y, z),
+          b = p.xy(C + 0.02, Y, z)
+        const seam = ctx.createLinearGradient(...a, ...b)
+        for (let j = 0; j <= 32; j++) seam.addColorStop(j / 32, 'rgb(' + aulaLedAt((C * j) / 32, 5.92) + ')')
+        ctx.save()
+        ctx.strokeStyle = seam
+        ctx.globalAlpha = p.ledPower * p.r
+        ctx.lineWidth = clamp(0.018 * u, 0.5, 1.8)
+        ctx.beginPath()
+        ctx.moveTo(...a)
+        ctx.lineTo(...b)
+        ctx.stroke()
+        ctx.restore()
+      }
+    }
+
+    // The PCB uses south-facing emitters. This procedural light-transport
+    // tile models a dark switch plate, overlapping point sources, falloff,
+    // adjoining diffuse wells and small white caustic cores. It is not a
+    // screenshot or remote asset. Effect palettes are deliberately identified
+    // as specimen previews, not claims about exact embedded firmware effects.
+    const aulaPalette = [
+      [0, [66, 229, 125]],
+      [1.2, [163, 228, 100]],
+      [2.5, [255, 199, 62]],
+      [3.7, [255, 111, 102]],
+      [4.9, [253, 101, 206]],
+      [6.4, [174, 126, 255]],
+      [8, [106, 132, 255]],
+      [9.8, [119, 150, 255]],
+      [11.3, [165, 128, 255]],
+      [13, [237, 115, 254]],
+      [14.5, [255, 92, 176]],
+      [15.6, [254, 97, 96]],
+      [16.8, [255, 167, 84]],
+      [18.2, [217, 236, 118]],
+      [19.9, [90, 227, 144]],
+      [22, [87, 235, 174]],
+    ]
+    const aulaEffectNames = [
+      'Spectrum',
+      'Ice',
+      'Sunset',
+      'Ocean',
+      'Amethyst',
+      'Mint',
+      'Warm white',
+      'Cool white',
+      'Gold',
+      'Rose',
+      'Aurora',
+      'Cyan–violet',
+      'Blue–rose',
+      'Ember',
+      'Forest',
+      'Monochrome',
+    ]
+    const aulaEffectColors = [
+      null,
+      [
+        [79, 153, 255],
+        [210, 246, 255],
+      ],
+      [
+        [255, 81, 114],
+        [255, 207, 100],
+      ],
+      [
+        [38, 96, 238],
+        [86, 233, 211],
+      ],
+      [
+        [104, 68, 237],
+        [237, 126, 255],
+      ],
+      [
+        [53, 182, 117],
+        [201, 255, 213],
+      ],
+      [
+        [255, 226, 176],
+        [255, 251, 238],
+      ],
+      [
+        [196, 218, 249],
+        [242, 249, 255],
+      ],
+      [
+        [240, 166, 43],
+        [255, 228, 120],
+      ],
+      [
+        [255, 64, 123],
+        [251, 179, 224],
+      ],
+      [
+        [73, 232, 174],
+        [155, 102, 255],
+      ],
+      [
+        [52, 222, 239],
+        [166, 85, 255],
+      ],
+      [
+        [76, 126, 253],
+        [255, 96, 171],
+      ],
+      [
+        [199, 48, 30],
+        [252, 144, 61],
+      ],
+      [
+        [48, 123, 74],
+        [134, 232, 109],
+      ],
+      [
+        [148, 152, 166],
+        [219, 222, 228],
+      ],
+    ]
+    function aulaLedAt(x, y) {
+      // Actual hardware flashes Caps Lock and Win green in Game mode and
+      // blue in Office mode. A single reduced-duration pulse signals change.
+      if (
+        aulaDial.flash &&
+        ((x >= 0 && x < 1.78 && y >= 3.24 && y <= 4.27) || (x >= 1.25 && x <= 2.5 && y >= 5.24 && y <= 6.28))
+      )
+        return aulaDial.flash === 1 ? [45, 255, 124] : [65, 160, 255]
+      const effect = aulaDial.effect
+      if (effect) {
+        const [a, b] = aulaEffectColors[effect],
+          m = 0.5 + 0.5 * Math.sin(x * 0.29 + y * 0.53)
+        return a.map((v, j) => Math.round(v + (b[j] - v) * m))
+      }
+      const n = clamp(x - 0.42 * y + 0.62, 0, 22),
+        i = aulaPalette.findIndex(([v]) => v >= n)
+      if (i <= 0) return aulaPalette[i === 0 ? 0 : aulaPalette.length - 1][1]
+      const [at, a] = aulaPalette[i - 1],
+        [next, b] = aulaPalette[i],
+        t = (n - at) / (next - at)
+      return a.map((v, j) => Math.round(v + (b[j] - v) * t))
+    }
+    let aulaPlateMaterial = null,
+      aulaPlateEffect = -1
+    function aulaRGBPlate() {
+      const pose = aulaDial.effect + aulaEffectNames.length * aulaDial.flash
+      if (aulaPlateMaterial && aulaPlateEffect === pose) return aulaPlateMaterial
+      const img = document.createElement('canvas'),
+        res = 74
+      img.width = Math.ceil(20.8 * res)
+      img.height = Math.ceil(6.65 * res)
+      const g = img.getContext('2d')
+      g.setTransform(
+        img.width / 20.8,
+        0,
+        0,
+        img.height / 6.65,
+        (0.15 * img.width) / 20.8,
+        (0.1 * img.height) / 6.65
+      )
+      const rgb = (c, a = 1) => 'rgba(' + c.join(',') + ',' + a + ')'
+      g.fillStyle = '#0a0a11'
+      g.fillRect(-0.15, -0.1, 20.8, 6.65)
+      g.globalCompositeOperation = 'screen'
+      // A low diffuse skirt around each switch and a much tighter, off-axis
+      // pool in front of it. No flat strip of colour underneath a whole row.
+      for (const k of caps) {
+        const count = k.w >= 4 ? 3 : k.w > 2 ? 2 : 1
+        for (let i = 0; i < count; i++) {
+          const x = k.x + (k.w * (i + 0.5)) / count,
+            y = k.y + k.h
+          const c = aulaLedAt(x, y - 0.15)
+          const light = c.map((v) => Math.max(0, Math.round(v * 1.17 - 38)))
+          g.save()
+          g.translate(x, y - 0.018)
+          g.scale(Math.min(1.5, k.w / count), Math.min(1.26, k.h))
+          const scatter = g.createRadialGradient(0, -0.17, 0.003, 0, -0.17, 0.91)
+          scatter.addColorStop(0, rgb(light, 0.93))
+          scatter.addColorStop(0.51, rgb(light, 0.47))
+          scatter.addColorStop(0.71, rgb(light, 0.23))
+          scatter.addColorStop(1, rgb(light, 0))
+          g.fillStyle = scatter
+          g.fillRect(-0.92, -1.1, 1.84, 1.86)
+          g.scale(1, 0.36)
+          const hot = g.createRadialGradient(0, 0.026, 0.004, 0, 0.026, 0.51)
+          hot.addColorStop(0, '#ffffff')
+          hot.addColorStop(0.125, '#ffffffc0')
+          hot.addColorStop(0.34, rgb(c, 0.91))
+          hot.addColorStop(0.63, rgb(light, 0.48))
+          hot.addColorStop(1, rgb(light, 0))
+          g.fillStyle = hot
+          g.fillRect(-0.52, -0.51, 1.04, 1.07)
+          g.restore()
+        }
+      }
+      aulaPlateEffect = pose
+      return (aulaPlateMaterial = img)
+    }
+
+    // The F99 knob has a recessed pale centre and two differently angled
+    // metal surfaces. Reflections follow the stationary light, machining
+    // marks rotate with the barrel, the arc appears only during adjustments.
+    function drawAulaEncoder(ctx, p, cx, cy) {
+      const rad = 0.598,
+        down = aulaDial.down
+      const z = p.zScale * (0.56 - 0.075 * down) + (0.044 - 0.035 * down) * (1 - p.r)
+      const lift = (z * p.ux) / (p.uy * (1 - p.tilt * p.shear)),
+        dx = (lift * p.uy * p.shear) / p.ux
+      const top = cy - lift,
+        X = cx + dx
+      const disk = (x, y, r, fill) => {
+        ctx.beginPath()
+        ctx.arc(x, y, r, 0, Math.PI * 2)
+        ctx.fillStyle = fill
+        ctx.fill()
+      }
+      const sweep = (angle, stops) => {
+        const grad = ctx.createConicGradient(angle, X, top)
+        for (const [t, s] of stops) grad.addColorStop(t, s)
+        return grad
+      }
+      const cuts = [
+        [0, '#737679'],
+        [0.065, '#fdfdfb'],
+        [0.154, '#a1a5a9'],
+        [0.2, '#56585b'],
+        [0.235, '#8e9296'],
+        [0.352, '#fcfcf7'],
+        [0.418, '#dadcd9'],
+        [0.48, '#6a6e71'],
+        [0.522, '#afb4b7'],
+        [0.645, '#fcfcfa'],
+        [0.743, '#d7dcdf'],
+        [0.834, '#878c8f'],
+        [0.882, '#f3f5f5'],
+        [0.96, '#a8aeb0'],
+        [1, '#737679'],
+      ]
+      ctx.save()
+      const shadow = ctx.createRadialGradient(cx + 0.07, cy + 0.061, 0.42, cx + 0.064, cy + 0.083, 0.87)
+      shadow.addColorStop(0, '#2c2522ac')
+      shadow.addColorStop(0.38, '#352e2969')
+      shadow.addColorStop(0.7, '#3e373329')
+      shadow.addColorStop(1, '#40353100')
+      disk(cx + 0.065, cy + 0.075, 0.88, shadow)
+      disk(cx, cy + 0.018, 0.622, '#ffffff8c')
+      disk(cx, cy, 0.616, '#3b3b40')
+      const wall = aulaGradient(ctx, cx - rad, cy, cx + rad, cy, [
+        [0, '#6d7172'],
+        [0.11, '#ebedec'],
+        [0.27, '#c7caca'],
+        [0.58, '#83868a'],
+        [0.7, '#45484b'],
+        [0.88, '#9b9d9f'],
+        [0.972, '#707174'],
+        [1, '#48484b'],
+      ])
+      const A = (p.shear * p.uy) / p.ux,
+        theta = Math.atan2(1, A)
+      ctx.beginPath()
+      ctx.arc(cx, cy, rad, theta - Math.PI / 2, theta + Math.PI / 2)
+      ctx.arc(X, top, rad, theta + Math.PI / 2, theta + (3 * Math.PI) / 2)
+      ctx.closePath()
+      ctx.fillStyle = wall
+      ctx.fill()
+      const spin = aulaDial.turn * 0.115
+      for (let j = 0; j < 116 && p.r > 0.04; j++) {
+        const t = (j * Math.PI) / 58 + spin
+        const Y = Math.sin(t),
+          xx = Math.cos(t)
+        if (Y - A * xx < 0.08) continue
+        const sy = rad * Y,
+          sx = rad * xx
+        ctx.beginPath()
+        ctx.moveTo(X + sx, top + sy)
+        ctx.lineTo(cx + sx, cy + sy)
+        ctx.lineWidth = 0.0065
+        ctx.strokeStyle = j % 2 ? '#ffffff64' : '#11151a63'
+        ctx.stroke()
+      }
+      disk(X, top, rad, sweep(-0.44, cuts))
+      disk(X, top, 0.579, sweep(1.43, cuts))
+      ctx.save()
+      ctx.translate(X, top)
+      ctx.rotate(spin)
+      ctx.scale(0.006, 0.006)
+      ctx.globalAlpha = 0.92
+      ctx.fillStyle = metalFinish(ctx)
+      ctx.fill()
+      ctx.restore()
+      disk(X, top, 0.526, sweep(0.73, cuts))
+      disk(
+        X,
+        top,
+        0.511,
+        sweep(1.14, [
+          [0, '#f9faf9'],
+          [0.21, '#ffffff'],
+          [0.34, '#cfd3d4'],
+          [0.43, '#eaeeee'],
+          [0.53, '#64676a'],
+          [0.6, '#323235'],
+          [0.68, '#878b8d'],
+          [0.82, '#e0e5e6'],
+          [1, '#f9faf9'],
+        ])
+      )
+      disk(X, top, 0.403, '#626366')
+      disk(X, top, 0.393, '#ffffff')
+      disk(
+        X,
+        top + 0.003,
+        0.381,
+        aulaGradient(ctx, X - 0.36, top - 0.36, X + 0.29, top + 0.38, [
+          [0, '#e4e3df'],
+          [0.3, '#f5f4f1'],
+          [0.72, '#e9e9e6'],
+          [1, '#dbdcd9'],
+        ])
+      )
+      // Subtle circular tool marks on the rim, clear of the ceramic insert.
+      ctx.lineWidth = 0.003
+      for (let j = 0; j < 8; j++) {
+        ctx.strokeStyle = j % 2 ? '#ffffff8a' : '#45444855'
+        ctx.beginPath()
+        ctx.arc(X, top, 0.531 + j * 0.006, spin + 0.36, spin + 6.01)
+        ctx.stroke()
+      }
+      if (!aulaDialStatus.hidden) {
+        const level = aulaDial.mode === 'light' ? aulaDial.light : aulaDial.muted ? 0 : aulaDial.volume
+        const start = Math.PI * 0.7,
+          span = Math.PI * 1.6
+        ctx.lineCap = 'round'
+        ctx.lineWidth = 0.031
+        ctx.strokeStyle = '#00000039'
+        ctx.beginPath()
+        ctx.arc(X, top, 0.687, start, start + span)
+        ctx.stroke()
+        ctx.strokeStyle = '#292a2b'
+        ctx.beginPath()
+        ctx.arc(X, top, 0.687, start, start + (span * level) / 100)
+        ctx.stroke()
+      }
+      ctx.restore()
+      // The physical button sinks when pressed. Leave its hit area and pivot
+      // at rest so a click near the edge cannot accidentally register a turn.
+      const pos = p.xy(cx, cy, (p.zScale * 0.56 + 0.044 * (1 - p.r)) * p.ux)
+      const size = (rad + 0.065) * 2
+      const box = [...pos, Math.max(23, size * p.ux), Math.max(23, size * p.uy)]
+      if (!aulaDial.box || box.some((v, i) => v !== aulaDial.box[i])) {
+        const [left, top, width, height] = box.map((v) => v + 'px')
+        Object.assign(aulaDialBtn.style, { left, top, width, height })
+        aulaDial.box = box
+      }
+      if (aulaDialBtn.hidden) aulaDialBtn.hidden = false
+    }
     function caseSurface(ctx, p) {
+      if (p.aula) return aulaCaseSurface(ctx,p)
       if (apple) return macWell(ctx, p)
       const { ux, shear, tilt, columns, uy, r } = p
       if (!r) return
@@ -36929,7 +38256,741 @@ register({
         )
     }
 
+    const aulaPairs = {
+      Backquote: ['~', '`'],
+      Digit1: ['!', '1'],
+      Digit2: ['@', '2'],
+      Digit3: ['#', '3'],
+      Digit4: ['$', '4'],
+      Digit5: ['%', '5'],
+      Digit6: ['^', '6'],
+      Digit7: ['&', '7'],
+      Digit8: ['*', '8'],
+      Digit9: ['(', '9'],
+      Digit0: [')', '0'],
+      Minus: ['_', '−'],
+      Equal: ['+', '='],
+      BracketLeft: ['{', '['],
+      BracketRight: ['}', ']'],
+      Backslash: ['|', '\\'],
+      Semicolon: [':', ';'],
+      Quote: ['"', "'"],
+      Comma: ['<', ','],
+      Period: ['>', '.'],
+      Slash: ['?', '/'],
+    }
+    const aulaShort = {
+      Escape: 'Esc',
+      ControlLeft: 'Ctrl',
+      ControlRight: 'Ctrl',
+      AltLeft: 'Alt',
+      AltRight: 'Alt',
+      MetaLeft: 'Win',
+      MetaRight: 'Win',
+      Fn: 'Fn',
+      CapsLock: 'Caps Lock',
+      Home: 'Home',
+      PageUp: 'PgUp',
+      PageDown: 'PgDn',
+      Delete: 'Delete',
+      ScrollLock: 'Scroll',
+      NumLock: 'Lock',
+      NumpadDivide: '÷',
+      NumpadMultiply: '×',
+      NumpadSubtract: '−',
+      NumpadAdd: '+',
+    }
+    const aulaNav = ['Ins', 'End', '↓', 'PgDn', '←', '', '→', 'Home', '↑', 'PgUp']
+    const aulaArrow = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓' }
+
+    // A round-ended alphabet drawn on a ten-unit cap line. Fixed geometry
+    // keeps the top print and the small keypad numerals sharp at fractional
+    // scales, independent of symbol fonts or the host's fallback typeface.
+    const aulaLetters = {
+      A: 'M0 10 4.1.4Q4.5-.55 4.9.4L9 10M1.9 6.3H7',
+      B: 'M.3 10V0H5Q8 0 8 2.45T5 4.9H.3M5 4.9Q8.45 4.9 8.45 7.45T5 10H.3',
+      C: 'M8.7 2C7.2-.5 3.9-.5 2 1S-.15 6 1.4 8.25C3.2 10.77 7.4 10.6 8.85 7.75',
+      D: 'M.35 0H3.9C10.8 0 10.8 10 3.9 10H.35Z',
+      E: 'M7.8 0H.3V10H8M.3 4.78H6.65',
+      F: 'M.4 10V0H7.8M.4 5H6.55',
+      G: 'M8.9 2.15C6.4-1.65.1-.45.1 5 .1 11.4 9.1 11.65 9.1 5.55H5.4',
+      H: 'M.25 0V10M8.6 0V10M.25 4.95H8.6',
+      I: 'M.4 0V10',
+      J: 'M7 0V6.35C7 11 1.2 11.25.25 7.62',
+      K: 'M.35 0V10M8.35 0 .35 6.95M3.55 4.2 8.6 10',
+      L: 'M.35 0V10H7.6',
+      M: 'M.15 10V.35Q.15-.3.65.5L5.15 8.55 9.7.5Q10.15-.3 10.15.35V10',
+      N: 'M.2 10V.25Q.2-.3.7.35L8.25 9.7Q8.75 10.3 8.75 9.65V0',
+      O: 'M4.85 0C11.3 0 11.3 10 4.85 10S-1.6 0 4.85 0Z',
+      P: 'M.3 10V0H4.9C9.4 0 9.4 5.95 4.9 5.95H.3',
+      Q: 'M4.85 0C11.3 0 11.3 10 4.85 10S-1.6 0 4.85 0ZM6.1 6.95 9.6 10.65',
+      R: 'M.3 10V0H5C9.3 0 9.3 5.55 5 5.55H.3M5 5.55 8.55 10',
+      S: 'M7.85 2C6.8-.9.4-.7.4 2.46.4 5.96 8.05 3.8 8.05 7.35 8.05 10.69 1.5 10.96.05 7.9',
+      T: 'M0 0H9.2M4.6 0V10',
+      U: 'M.15 0V5.95C.15 11.4 8.6 11.4 8.6 5.95V0',
+      V: 'M0 0 4.15 9.7Q4.38 10.3 4.69 9.7L8.9 0',
+      W: 'M0 0 2.55 9.6Q2.7 10.3 3 9.6L6.1 1.65 9.15 9.6Q9.4 10.3 9.62 9.6L12.1 0',
+      X: 'M0 0 8.6 10M8.6 0 0 10',
+      Y: 'M0 0 4.52 5.35 9.04 0M4.52 5.35V10',
+      Z: 'M.25 0H8.25L.05 10H8.45',
+      0: 'M3.85 0C8.95 0 8.95 10 3.85 10S-1.25 0 3.85 0Z',
+      1: 'M.3 2.05Q2.5 1.85 3.25 0V10',
+      2: 'M.3 2.55C1.05-.97 7.45-.85 7.45 2.4 7.45 5.9.45 5.7.15 10H7.75',
+      3: 'M.35 2C1.65-1 7.2-.5 7.2 2.3Q7.2 4.85 3.9 4.85H3.2M3.9 4.85Q7.75 4.85 7.75 7.32C7.75 10.6 1.55 10.95 0 7.9',
+      4: 'M5.2 0 .1 6.7H8.4M6.3 3.75V10',
+      5: 'M7.15 0H1.2L.55 5C2.55 3.1 7.65 3 7.65 6.75S1.6 11 0 8.05',
+      6: 'M7.35 1.9C6.2-1.1.15-.85.15 5.5.15 11.55 7.7 11.05 7.7 6.9S.4 2.65.4 6.9',
+      7: 'M0 0H7.75Q3.1 5.45 2.9 10',
+      8: 'M3.95 4.65C-.55 4.65-.55 0 3.95 0S8.45 4.65 3.95 4.65C-1.1 4.65-1.1 10 3.95 10S9 4.65 3.95 4.65Z',
+      9: 'M.65 8.1C1.75 11.1 7.6 10.85 7.6 4.5 7.6-1.55.05-1.05.05 3.1S7.45 7.35 7.45 3.1',
+    }
+    // The short legends use the same terminals, a 7.15 unit x-height
+    // and optical spacing. Compose one reusable path per printed word.
+    const aulaLower = {
+      a: 'M.7 4.1C1.6 2.2 6.35 2.32 6.35 5.1V10M6.35 5.95C3.45 6.4 0 5.55 0 8.15S5.65 10.74 6.35 7.2',
+      b: 'M0 0V10M0 6.45C0 1.65 6.55 1.65 6.55 6.45S0 11.25 0 6.45',
+      c: 'M6.25 4.35C4.45 1.45 0 2.83 0 6.4S4.45 11.4 6.25 8.55',
+      d: 'M6.55 0V10M6.55 6.45C6.55 1.65 0 1.65 0 6.45S6.55 11.25 6.55 6.45',
+      e: 'M.2 6.36H6.65C6.65 1.7 0 1.45 0 6.4 0 10.55 4.7 10.94 6.26 8.74',
+      f: 'M1.9 10V2.35Q1.9 0 4.55 0M0 3.2H4.4',
+      g: 'M6.55 2.85V9.7Q6.55 13.95 1 12.31M6.55 6.25C6.55 1.7 0 1.7 0 6.25S6.55 10.85 6.55 6.25',
+      h: 'M0 0V10M0 6C.3 1.85 6 1.77 6 5.85V10',
+      i: 'M.1 3V10M.1 0V.12',
+      k: 'M0 0V10M5.88 2.95 0 8M2.45 5.93 6.1 10',
+      l: 'M.1 0V10',
+      m: 'M0 2.95V10M0 6C.15 1.75 5.2 1.9 5.2 5.9V10M5.2 6C5.45 1.9 10.37 1.75 10.37 5.9V10',
+      n: 'M0 2.95V10M0 6C.3 1.85 6 1.77 6 5.85V10',
+      o: 'M3.42 2.85C7.98 2.85 7.98 10 3.42 10S-1.14 2.85 3.42 2.85Z',
+      p: 'M0 2.9V12.8M0 6.45C0 1.65 6.55 1.65 6.55 6.45S0 11.25 0 6.45',
+      r: 'M0 2.95V10M0 6.3Q.45 2.85 3.95 2.85',
+      s: 'M5.6 4.1C4.94 2.18.25 2.48.25 4.62S5.86 5.73 5.86 8 1 10.77 0 8.68',
+      t: 'M1.9 .95V8.1Q1.9 10.12 4.32 9.91M0 3.1H4.2',
+    }
+    const aulaStamps = new Map(
+      Object.entries({ ...aulaLetters, ...aulaLower }).map(([k, d]) => [k, new Path2D(d)])
+    )
+    const aulaWidths = {
+      A: 9,
+      B: 8.45,
+      C: 8.85,
+      D: 9,
+      E: 8,
+      F: 7.8,
+      H: 8.6,
+      I: 0.5,
+      L: 7.6,
+      P: 8.3,
+      S: 8.05,
+      T: 9.2,
+      U: 8.6,
+      W: 12.1,
+      1: 3.25,
+      4: 8.4,
+      a: 6.35,
+      b: 6.55,
+      c: 6.25,
+      d: 6.55,
+      e: 6.65,
+      f: 4.55,
+      g: 6.55,
+      h: 6,
+      i: 0.25,
+      k: 6.1,
+      l: 0.25,
+      m: 10.37,
+      n: 6,
+      o: 6.84,
+      p: 6.55,
+      r: 3.95,
+      s: 5.86,
+      t: 4.32,
+    }
+    const aulaLabels = new Map()
+    function aulaWord(text) {
+      if (aulaLabels.has(text)) return aulaLabels.get(text)
+      const path = new Path2D(),
+        marks = []
+      let x = 0
+      for (const char of text) {
+        if (char === ' ') {
+          x += 3.8
+          continue
+        }
+        const glyph = aulaStamps.get(char)
+        if (!glyph) return null
+        marks.push([char, x])
+        path.addPath(glyph, new DOMMatrix().translate(x, 0))
+        x += (aulaWidths[char] ?? 7.75) + 3.5
+      }
+      const line = { path, width: x - 3.5, marks }
+      aulaLabels.set(text, line)
+      return line
+    }
+    // Paired marks have individual optical centres. Punctuation would sit
+    // at wildly different heights if all symbols shared one font baseline.
+    const aulaSymbols = {
+      '~': 'M0 5.9Q1.5 2.85 5.5 5.05T11 4.2',
+      '`': 'M1 2.7 4.2 5.55',
+      '!': 'M1.3 0 1.48 6.25M1.48 9.78V10',
+      '@': 'M10.55 8.85C5.65 12.65-1.25 9.68.4 3.98 2.38-2.85 13.06-1.31 12 4.9 11.48 8.01 7.46 8.58 8.05 5.92L8.61 2.67M8.25 4.6C8.7 1.37 4.15 2.14 3.56 5.16 2.83 8.95 7.72 8.35 8.25 4.6',
+      '#': 'M3.3 0 1.45 10M7.9 0 6.05 10M.85 3.25H9.55M.1 6.75H8.8',
+      $: 'M7.8 2.2C6.74-.53.4-.15.4 2.72.4 5.68 7.96 4.05 7.96 7.12 7.96 10.16 1.4 10.52 0 7.7M4.06-1.25V11.1',
+      '%': 'M1.2 10 9.6 0M2.1 0C4.9 0 4.9 4.65 2.1 4.65S-.7 0 2.1 0M8.88 5.35C11.68 5.35 11.68 10 8.88 10S6.08 5.35 8.88 5.35',
+      '^': 'M0 6.5 3.9.4 7.8 6.5',
+      '&': 'M9.6 10 2.65 3.34C.86 1.65 2.45-.05 4.19-.05 6.43-.05 7.58 2.02 5.6 3.24 3.29 4.71.25 5.06.25 7.4.25 11.39 8.08 10.8 9.3 5.02',
+      '÷': 'M0 5H9.7M4.85 .48V.83M4.85 9.17V9.52',
+      '×': 'M.5 1.12 8.26 8.88M8.26 1.12 .5 8.88',
+      '*': 'M4 0V8M.3 2 7.7 6M.3 6 7.7 2',
+      '(': 'M4.6-.3Q.1 4.7 4.6 10.4',
+      ')': 'M1.2-.3Q5.75 4.7 1.2 10.4',
+      '+': 'M0 5H8.9M4.45.55V9.45',
+      '=': 'M0 3H8.5M0 7.35H8.5',
+      _: 'M0 6.5H10.6',
+      '−': 'M0 5H7.4',
+      '[': 'M4.5 0H1V10H4.5',
+      ']': 'M.5 0H4V10H.5',
+      '{': 'M4.75-.25Q2.65-.25 2.65 2V3Q2.65 5 .55 5 2.65 5 2.65 7V8Q2.65 10.25 4.75 10.25',
+      '}': 'M.6-.25Q2.7-.25 2.7 2V3Q2.7 5 4.8 5 2.7 5 2.7 7V8Q2.7 10.25.6 10.25',
+      '|': 'M1 0V10',
+      '\\': 'M0 0 5 10',
+      '/': 'M5 0 0 10',
+      '<': 'M7.9 1.45 0 5 7.9 8.55',
+      '>': 'M0 1.45 7.9 5 0 8.55',
+      ':': 'M1 1.6V2M1 8V8.4',
+      ';': 'M1 1.55V2M1.5 7.2Q2.1 8.9.3 10.3',
+      ',': 'M1.65 6.3Q2 8.3.15 9.8',
+      '.': 'M1.2 7.3V7.75',
+      "'": 'M1.2 1.15V5.1',
+      '"': 'M1.2 1.15V5.1M5.05 1.15V5.1',
+      '?': 'M.3 2.3C.9-1 7.1-.9 7.1 2.3 7.1 4.55 3.4 4.6 3.4 6.55M3.4 9.8V10',
+    }
+    const aulaPunctuation = new Map(Object.entries(aulaSymbols).map(([k, d]) => [k, new Path2D(d)]))
+    const aulaSignPaths = {
+      shift: 'M6 .62 11.55 6.6H8.48V11.4H3.52V6.6H.45Z',
+      calc: 'M2.4 6V2.8Q2.4 1 4.2 1H5M7 1H8Q9.6 1 9.6 2.8V9Q9.6 11 7.8 11H7M5 11H4.3Q2.4 11 2.4 9.2V5.45H9.6',
+      arrow:
+        'M.94 5.24H7.1L5.96 3.07Q5.5 2.15 6.58 2.63L11.32 5.42Q12.18 6 11.32 6.58L6.58 9.37Q5.5 9.85 5.96 8.93L7.1 6.76H.94A.76.76 0 0 1 .94 5.24Z',
+    }
+    const aulaSigns = Object.fromEntries(Object.entries(aulaSignPaths).map(([k, d]) => [k, new Path2D(d)]))
+    function aulaMark(ctx, type, x, y, d) {
+      ctx.save()
+      ctx.translate(x + d * 0.5, y + d * 0.5)
+      ctx.rotate(type === '↑' ? -Math.PI / 2 : type === '↓' ? Math.PI / 2 : type === '←' ? Math.PI : 0)
+      ctx.scale(((type.startsWith('tab') ? 1.52 : 1) * d) / 12, d / 12)
+      ctx.translate(-6, -6)
+      ctx.lineWidth = 1.13
+      ctx.lineJoin = 'round'
+      if (type === 'shift' || type === 'calc') ctx.stroke(aulaSigns[type])
+      else {
+        if (type === 'return' || type === 'tab-L') {
+          ctx.translate(12, 0)
+          ctx.scale(-1, 1)
+        }
+        ctx.fill(aulaSigns.arrow)
+        if (type === 'return' || type.startsWith('tab')) {
+          const tab = type !== 'return',
+            at = tab ? 11.8 : 0.94
+          ctx.beginPath()
+          ctx.moveTo(at, 1.9)
+          ctx.lineTo(at, tab ? 10.1 : 6)
+          ctx.lineWidth = 1.42
+          ctx.stroke()
+        }
+      }
+      ctx.restore()
+    }
+    function aulaPrint(ctx, g, m, ink, raw) {
+      const { x, y, w, h, space, crown } = m,
+        c = g.k.code
+      const u = g.p.ux,
+        compact = u < 30,
+        digits = g.digits || 0
+      const start = x + 7.9,
+        top = y + 10.2,
+        mid = y + h * 0.496
+      ctx.save()
+      ctx.fillStyle = ctx.strokeStyle = ink
+      ctx.textBaseline = 'middle'
+      ctx.textAlign = 'left'
+      ctx.lineCap = ctx.lineJoin = 'round'
+      if (digits > 0 && digits < 1) {
+        ctx.clip(crown)
+        ctx.translate(0, (digits < 0.5 ? -digits : 1 - digits) * h)
+      }
+      // The factory print is all vector. Dynamic readings use Ply's own
+      // number face so the counts match the surrounding dashboard.
+      function type(text, xx, yy, size, width = w - 12, weight = 575) {
+        const line = digits < 0.5 && aulaWord(text)
+        if (line) {
+          const d = size * 0.607
+          ctx.save()
+          ctx.translate(xx + 1, yy - d / 2)
+          ctx.scale(Math.min(d / 10, (width - 1) / line.width), d / 10)
+          ctx.lineWidth = 1.86
+          ctx.stroke(line.path)
+          ctx.restore()
+          return
+        }
+        ctx.font = weight + ' ' + size + 'px Geist,Arial,sans-serif'
+        if ('letterSpacing' in ctx) ctx.letterSpacing = (digits >= 0.5 ? 0 : size * 0.035) + 'px'
+        ctx.fillText(text, xx, yy, Math.max(1, width))
+      }
+      function stamp(key, xx, yy, size, paths = aulaStamps) {
+        ctx.save()
+        ctx.translate(xx, yy)
+        ctx.scale(size / 10, size / 10)
+        ctx.lineWidth = paths === aulaPunctuation ? ('%@'.includes(key) ? 1.32 : 1.73) : compact ? 1.86 : 2.05
+        ctx.stroke(paths.get(key))
+        ctx.restore()
+      }
+      if (digits >= 0.5) {
+        ctx.globalAlpha *= smooth(clamp((digits - 0.5) * 2))
+        const v = amountText(raw, u < 52 || (raw > 99999 && g.k.w < 1.5))
+        ctx.textAlign = 'center'
+        type(v, x + w / 2, mid + 1, v.length > 3 ? 23 : 28, w - 5, 590)
+      } else if (!space) {
+        ctx.globalAlpha *= 1 - smooth(clamp(digits * 2))
+        if (/^Key[A-Z]$/.test(c)) {
+          stamp(c.at(-1), start + 2, top + 2, compact ? 29 : 20.55)
+        } else if (aulaPairs[c]) {
+          const [upper, lower] = aulaPairs[c]
+          if (!compact) {
+            stamp(upper, start + 1.45, top, 16.9, aulaPunctuation)
+          }
+          stamp(
+            lower,
+            start + 1.45,
+            y + (compact ? 14 : 38),
+            compact ? 25 : 17.3,
+            /^Digit/.test(c) ? aulaStamps : aulaPunctuation
+          )
+        } else if (/^Numpad\d$/.test(c) || c === 'NumpadDecimal') {
+          const number = c === 'NumpadDecimal' ? '.' : c.at(-1),
+            alt = number === '.' ? 'Del' : aulaNav[+number]
+          if (number === '.') stamp('.', start + 1.6, top + 2, 22, aulaPunctuation)
+          else stamp(number, start + 2, top + 1, compact ? 28 : 21.4)
+          if (alt && !compact) {
+            if (alt.length === 1) {
+              const vertical = alt === '↑' || alt === '↓'
+              aulaMark(ctx, alt, vertical ? x + w - 31 : x + 18, vertical ? y + 24 : y + 35, 30)
+            } else type(alt, start, y + 53, 18.3, w - 12)
+          }
+        } else if (aulaArrow[c]) {
+          const d = compact ? 42 : 32
+          aulaMark(ctx, aulaArrow[c], start - 1, mid - d / 2, d)
+        } else if (c === 'LaunchApp2') {
+          aulaMark(ctx, 'calc', start - 1, mid - 13.5, 27)
+        } else if (c === 'Tab') {
+          if (!compact) aulaMark(ctx, 'tab-L', start + 6, y + 0.5, 23)
+          type('Tab', start, mid, compact ? 24 : 17.9)
+          if (!compact) aulaMark(ctx, 'tab-R', start + 6, y + h - 23, 23)
+        } else if (c.startsWith('Shift')) {
+          aulaMark(ctx, 'shift', start, mid - 15, 30)
+          if (!compact) type('Shift', start + 36, mid + 1, 18.4, w - 48)
+        } else if (c === 'Enter' || c === 'Backspace') {
+          const enter = c === 'Enter'
+          aulaMark(ctx, enter ? 'return' : '←', start, mid - 12, 25)
+          type(
+            enter ? 'Enter' : compact ? 'Back' : 'Backspace',
+            start + 30,
+            mid + 0.7,
+            compact ? 24 : 18.4,
+            w - 43
+          )
+        } else if (c === 'NumpadEnter') {
+          type('Enter', start, mid - 11, 19.5, w - 13)
+          aulaMark(ctx, 'return', start, mid - 2, 30)
+        } else {
+          const txt = aulaShort[c] || (/^F\d+$/.test(c) ? c : shortKey(c))
+          const fs = txt.length === 1 ? 32 : compact ? 24 : txt.length > 5 ? 17.9 : 19.2
+          if (aulaPunctuation.has(txt)) stamp(txt, start + 2, mid - 10, 20, aulaPunctuation)
+          else type(txt, start, mid + 1, fs, w - 12)
+        }
+      }
+      ctx.restore()
+    }
+
+    // The F99 is drawn in hundredths of a switch pitch, including the plate
+    // opening, die taper and the inset printing surface. No bitmap key labels.
+    const aulaPBT = [
+      [248, 248, 247], // pearl
+      [214, 212, 209], // stone
+      [49, 50, 53], // graphite
+    ]
+    const aulaGroup = (c) =>
+      /^(Escape|Enter|Space|Arrow(Left|Right|Up|Down)|NumpadEnter)$/.test(c)
+        ? 2
+        : /^(F[5-8]|Control(Left|Right)|Meta(Left|Right)|Alt(Left|Right)|Fn|Shift(Left|Right)|CapsLock|Tab|Backspace|Home|PageUp|PageDown|Delete|ScrollLock|LaunchApp2|NumLock|Numpad(Divide|Multiply|Subtract|Add))$/.test(
+              c
+            )
+          ? 1
+          : 0
+
+    function aulaGradient(ctx, x, y, X, Y, stops) {
+      const grad = ctx.createLinearGradient(x, y, X, Y)
+      for (const [t, color] of stops) grad.addColorStop(t, color)
+      return grad
+    }
+    function aulaFace(x, y, w, h, curve, r) {
+      // The front lip follows the cylindrical dish. A space bar has the
+      // opposite curvature and a much longer, nearly straight edge.
+      const path = new Path2D(),
+        end = x + w,
+        toe = y + h
+      path.moveTo(x + r, y)
+      path.quadraticCurveTo(x + w / 2, y + curve * 0.61, end - r, y)
+      path.quadraticCurveTo(end, y, end, y + r)
+      path.lineTo(end, toe - r)
+      path.quadraticCurveTo(end, toe - 1, end - r, toe)
+      path.quadraticCurveTo(x + w / 2, toe + curve * 2, x + r, toe)
+      path.quadraticCurveTo(x, toe - 1, x, toe - r)
+      path.lineTo(x, y + r)
+      path.quadraticCurveTo(x, y, x + r, y)
+      path.closePath()
+      return path
+    }
+
+    function aulaMould(g) {
+      const { p, k, row } = g,
+        mat = aulaGroup(k.code),
+        space = k.code === 'Space'
+      const W = (g.w * 100) / p.ux,
+        H = (g.h * 100) / p.uy
+      const scale = 100 / (p.uy * (1 - p.shear * p.tilt))
+      const rise = Math.max(0, g.z - g.dataZ) * scale * 0.79
+      const dx = (-p.shear * rise * p.uy) / p.ux,
+        dy = rise
+      // A small optical offset at the sides exposes the inner shoulder,
+      // as on the overhead stock photo. Switch centres stay on the grid.
+      const offset = (k.x + k.w * 0.5 - p.columns * 0.5) * 0.68 * (1 - p.r)
+      const shoulder = (space ? 10.3 : 14.75) + p.r * 0.4
+      const x = shoulder + offset,
+        w = W - 2 * shoulder
+      const y = [2.7, 2.3, 1.9, 1.7, 1.65, 1.4][row] + (g.travelY * 100) / p.uy
+      const h =
+        H -
+        [23.5, 23.1, 21.6, 20.6, 19.85, 19.95][row] +
+        (space ? 1 : 0) -
+        [3.2, 3.8, 1.3, 0, -1.7, -2][row] * p.r
+      const curve = space ? -1.35 : 2.84,
+        r = space ? 5.8 : 8.25
+      const crown = aulaFace(x, y, w, h, curve, r)
+      return { x, y, w, h, r, curve, crown, space, mat, W, H, dx, dy }
+    }
+
+    // Project the shadow with the key. A soft mask is shared by every cap
+    // of a given pitch and made once at rest, never blurred per animation
+    // frame. The F99 has only a handful of physical widths and two heights.
+    const aulaShadows = new Map()
+    function shadeAulaCap(ctx, g, m) {
+      const { k, p } = g
+      const { W, H, dx, dy } = m
+      const id = k.w + 'x' + k.h
+      let image = aulaShadows.get(id)
+      if (!image) {
+        const w = k.w * 100,
+          h = k.h * 100
+        image = document.createElement('canvas')
+        image.width = w + 80
+        image.height = h + 114
+        const s = image.getContext('2d')
+        s.translate(40, 40)
+        s.fillStyle = s.shadowColor = '#100f14'
+        s.shadowBlur = 20
+        s.shadowOffsetX = 8
+        s.shadowOffsetY = 4
+        s.moveTo(15, 4)
+        s.lineTo(w - 15, 4)
+        s.lineTo(w - 2, 36)
+        s.lineTo(w - 2, h + 31)
+        s.lineTo(3, h + 31)
+        s.lineTo(3, 36)
+        s.closePath()
+        s.fill()
+        aulaShadows.set(id, image)
+      }
+      const sx = W / (k.w * 100)
+      const sy = (H + dy) / (k.h * 100 + 34)
+      const lift = (g.dataZ * 100) / p.uy
+      ctx.save()
+      ctx.globalAlpha = 0.64 * p.r
+      ctx.drawImage(
+        image,
+        dx * 0.6 - 40 * sx + lift * 0.13,
+        -40 * sy + lift * 0.115,
+        image.width * sx,
+        image.height * sy + lift * 0.36
+      )
+      ctx.restore()
+    }
+
+    function aulaSkirt(ctx, g, m) {
+      const { W, H, x, y, w, h, dx, dy, mat, curve } = m
+      const right = dx + W,
+        bottom = dy + H,
+        toe = y + h,
+        end = x + w
+      const dark = mat === 2
+      const base = aulaPBT[mat]
+      const color = (shade, lift = 0) => 'rgb(' + base.map((v) => Math.round(v * shade + lift)).join(',') + ')'
+      const y0 = Math.min(y, dy),
+        b = 4.5
+      const rim = new Path2D()
+      if (dy > y) {
+        rim.moveTo(x + 4, y)
+        rim.lineTo(end - 4, y)
+        rim.quadraticCurveTo(end, y, end + 2, y + 2)
+        rim.lineTo(right - 0.9, dy - 1)
+        rim.quadraticCurveTo(right, dy, right, dy + b)
+      } else {
+        rim.moveTo(dx + b, dy)
+        rim.lineTo(right - b, dy)
+        rim.quadraticCurveTo(right, dy, right, dy + b)
+      }
+      rim.lineTo(right, bottom - b)
+      rim.quadraticCurveTo(right, bottom, right - b, bottom)
+      rim.lineTo(dx + b, bottom)
+      rim.quadraticCurveTo(dx, bottom, dx, bottom - b)
+      rim.lineTo(dx, dy + b)
+      if (dy > y) {
+        rim.quadraticCurveTo(dx, dy, dx + 0.9, dy - 1)
+        rim.lineTo(x - 2, y + 2)
+        rim.quadraticCurveTo(x, y, x + 4, y)
+      } else rim.quadraticCurveTo(dx, dy, dx + b, dy)
+      rim.closePath()
+
+      // Raised activity in Relief sits beneath the physical key. Its
+      // graphite pedestal meets the switch plate along the same projection.
+      if (g.z > 0) {
+        const depth = (g.z * 100) / (g.p.uy * (1 - g.p.tilt * g.p.shear)) - dy
+        const baseX = dx - (depth * g.p.shear * g.p.uy) / g.p.ux
+        const well = new Path2D()
+        well.moveTo(dx + 5, dy + 5)
+        well.lineTo(right - 5, dy + 5)
+        well.lineTo(baseX + W - 5, dy + depth + 5)
+        well.lineTo(baseX + W - 5, bottom + depth - 2)
+        well.lineTo(baseX + 5, bottom + depth - 2)
+        well.lineTo(dx + 5, bottom - 5)
+        well.closePath()
+        ctx.fillStyle = aulaGradient(ctx, 0, bottom - 1, 0, bottom + depth, [
+          [0, '#1a1b20'],
+          [0.27, '#494b50'],
+          [0.8, '#2c2d31'],
+          [1, '#15161b'],
+        ])
+        ctx.fill(well)
+      }
+
+      if (g.p.r > 0) shadeAulaCap(ctx, g, m)
+      ctx.save()
+      ctx.lineWidth = 1.1
+      ctx.strokeStyle = 'rgba(8,9,13,.44)'
+      ctx.stroke(rim)
+      // Side planes fall away under the face; the steep opposing edge is
+      // interrupted by the neighbouring key's shadow. A short hard return at
+      // each lower corner keeps a 1u cap legible even at 40px per switch.
+      const a = clamp((x - dx) / W, 0.012, 0.36),
+        z = clamp((right - end) / W, 0.015, 0.36)
+      ctx.fillStyle = aulaGradient(ctx, dx, 0, right, 0, [
+        [0, color(0.42)],
+        [a * 0.18, color(0.67, 1)],
+        [a * 0.74, color(0.94, dark ? 9 : 1)],
+        [a, color(0.978, dark ? 16 : 2)],
+        [0.5, color(0.88)],
+        [1 - z, color(0.905, dark ? 2 : 0)],
+        [1 - z * 0.66, color(0.8)],
+        [1 - z * 0.22, color(0.565)],
+        [1, color(0.39)],
+      ])
+      ctx.fill(rim)
+      ctx.clip(rim)
+      ctx.fillStyle = aulaGradient(ctx, 0, y0, 0, bottom, [
+        [0, '#ffffff2e'],
+        [0.1, '#ffffff05'],
+        [0.42, '#ffffff00'],
+        [0.8, '#15161a0f'],
+        [1, '#11141a69'],
+      ])
+      ctx.fillRect(dx, y0, W, bottom - y0)
+
+      // Moulded front apron, rolled lower edge and light catching at the
+      // diagonal corner seams. Its height grows smoothly with camera tilt.
+      const front = new Path2D()
+      front.moveTo(dx, bottom - 1)
+      front.lineTo(x + 2, toe - 5)
+      front.quadraticCurveTo(x + w / 2, toe - 5 + curve * 2, end - 2, toe - 5)
+      front.lineTo(right, bottom - 1)
+      front.lineTo(right + 1, bottom + 1)
+      front.lineTo(dx - 1, bottom + 1)
+      front.closePath()
+      ctx.fillStyle = aulaGradient(ctx, 0, toe - 2, 0, bottom, [
+        [0, color(0.873, dark ? 5 : 1)],
+        [0.18, color(0.92, dark ? 2 : 0)],
+        [0.56, color(0.829)],
+        [0.84, color(0.71)],
+        [0.965, color(0.65)],
+        [1, color(0.485)],
+      ])
+      ctx.fill(front)
+      ctx.fillStyle = aulaGradient(ctx, dx, 0, right, 0, [
+        [0, '#11141a33'],
+        [a * 0.66, '#ffffff26'],
+        [a * 1.35, '#ffffff00'],
+        [1 - z * 1.38, '#15161c00'],
+        [1 - z * 0.45, '#13151b1d'],
+        [1, '#14151b4d'],
+      ])
+      ctx.fill(front)
+      if (g.p.r > 0) {
+        ctx.globalAlpha = g.p.r
+        ctx.fillStyle = aulaGradient(ctx, 0, toe, 0, bottom, [
+          [0, '#1b141813'],
+          [0.23, '#1311160f'],
+          [0.75, '#1e1a2724'],
+          [1, '#0c0e1c74'],
+        ])
+        ctx.fill(front)
+        ctx.globalAlpha = 1
+      }
+
+      // Only the south wall receives the reflected LED. Leave the other
+      // three edges in shadow so the RGB wells never flatten the key grid.
+      if (g.p.ledPower > 0) {
+        const led = aulaLedAt(g.k.x + g.k.w * 0.5, g.k.y + g.k.h * 0.88)
+        const power = g.p.ledPower * (dark ? 0.55 : 0.78)
+        ctx.fillStyle = aulaGradient(ctx, 0, bottom - 14, 0, bottom, [
+          [0, 'rgba(' + led + ',0)'],
+          [0.7, 'rgba(' + led + ',' + power * 0.33 + ')'],
+          [1, 'rgba(' + led + ',' + power + ')'],
+        ])
+        ctx.fillRect(dx, bottom - 14, W, 14)
+      }
+      ctx.restore()
+      return rim
+    }
+
+    function aulaCrown(ctx, m) {
+      const { x, y, w, h, mat, space, crown } = m
+      const base = aulaPBT[mat],
+        dark = mat === 2
+      const c = (v) => 'rgb(' + base.map((n) => n + v).join(',') + ')'
+      // The contact dish is cylindrical on ordinary caps and convex across
+      // the depth of the space bar, with a bright rolled lip on the front.
+      ctx.fillStyle = space
+        ? aulaGradient(ctx, x, y, x, h + y, [
+            [0, c(-9)],
+            [0.12, c(4)],
+            [0.35, c(8)],
+            [0.67, c(1)],
+            [1, c(-10)],
+          ])
+        : aulaGradient(ctx, x, y, x + w, y, [
+            [0, c(-5)],
+            [0.08, c(-1)],
+            [0.34, c(-3)],
+            [0.65, c(0)],
+            [0.9, c(7)],
+            [1, c(9)],
+          ])
+      ctx.fill(crown)
+      ctx.fillStyle = aulaGradient(ctx, 0, y, 0, y + h, [
+        [0, '#ffffff21'],
+        [0.09, '#ffffff09'],
+        [0.52, '#ffffff00'],
+        [0.93, '#17192208'],
+        [1, '#15161d11'],
+      ])
+      ctx.fill(crown)
+      ctx.lineWidth = 1.18
+      ctx.strokeStyle = aulaGradient(ctx, x, y, x + w * 0.16, y + h, [
+        [0, dark ? '#ffffff49' : '#fffffffd'],
+        [0.37, dark ? '#ffffff10' : '#ffffff42'],
+        [0.84, dark ? '#0000006e' : '#ffffff23'],
+        [1, dark ? '#000000a6' : '#ffffff77'],
+      ])
+      ctx.stroke(crown)
+    }
+
+    function aulaPaintCap(ctx, g, raw, emphasis, press, fade) {
+      const { p, k } = g
+      if (g.w < 1 || g.h < 1) return
+      const m = aulaMould(g),
+        { x, y, w, h, crown, mat, space } = m
+      const u = p.ux,
+        dark = mat === 2,
+        level = clamp(g.level || 0)
+      ctx.save()
+      ctx.transform(u / 100, (p.tilt * u) / 100, (p.shear * p.uy) / 100, p.uy / 100, g.a, g.b)
+      const shell = aulaSkirt(ctx, g, m)
+      aulaCrown(ctx, m)
+      ctx.fillStyle = metalFinish(ctx)
+      ctx.globalAlpha = 0.68
+      ctx.fill(shell)
+      ctx.globalAlpha = 1
+
+      // The heat signal lives on the lower face, separated from the RGB
+      // by the shaded foot. The inlay grows from its centre on all three
+      // plastics. Keys with no activity retain their factory finish.
+      if (level && camera.q < 1) {
+        const q = level * (1 - camera.q),
+          warmth = dark ? 0.19 : 0.54
+        ctx.fillStyle = aulaGradient(ctx, 0, y, 0, y + h + 7, [
+          [0, 'rgba(255,206,141,0)'],
+          [0.32, 'rgba(255,193,113,' + 0.09 * q + ')'],
+          [0.85, 'rgba(255,166,68,' + warmth * q + ')'],
+          [1, 'rgba(255,163,58,0)'],
+        ])
+        ctx.fill(shell)
+        const length = Math.min(w * 0.75, 126) * q
+        const yy = y + h + 6.25,
+          xx = x + (w - length) / 2
+        const inlay = new Path2D()
+        inlay.roundRect(xx, yy - 1.6, length, 3.2, 1.6)
+        ctx.lineWidth = 1.5
+        ctx.strokeStyle = 'rgba(57,30,7,' + Math.min(0.62, q * 2) + ')'
+        ctx.stroke(inlay)
+        ctx.fillStyle = aulaHeatColor(q)
+        ctx.fill(inlay)
+      }
+      if (fade > 0 || press > 0) {
+        ctx.fillStyle = 'rgba(12,15,20,' + (fade * 0.51 + press * 0.085) + ')'
+        ctx.fill(shell)
+      }
+      if (emphasis > 0.001 || press > 0.001) {
+        const f = Math.max(emphasis, press)
+        ctx.lineWidth = 3.65
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,' + f + ')' : 'rgba(24,25,30,' + f * 0.83 + ')'
+        ctx.stroke(crown)
+      }
+      if (/^(KeyF|KeyJ|Numpad5)$/.test(k.code) && u > 19) {
+        const ridge = y + h - 7
+        ctx.fillStyle = aulaGradient(ctx, 0, ridge - 2, 0, ridge + 2, [
+          [0, '#ffffff'],
+          [0.46, '#ffffffbc'],
+          [0.8, '#777979ae'],
+          [1, '#515359bd'],
+        ])
+        ctx.beginPath()
+        ctx.roundRect(x + w / 2 - 8.5, ridge - 2, 17, 4, 2)
+        ctx.fill()
+      }
+      let inlaid = 0
+      if (space && displayMix) {
+        ctx.save()
+        ctx.translate(0, y + h * 0.5 - m.H / 2)
+        ctx.scale(100 / u, 100 / p.uy)
+        inlaid = inlay(ctx, g, 245)
+        ctx.restore()
+      }
+      if (inlaid < 1) {
+        ctx.globalAlpha = (1 - 0.2 * fade) * (1 - inlaid)
+        aulaPrint(ctx, g, m, dark ? '#fafaf9' : '#17191c', raw)
+      }
+      ctx.restore()
+    }
+
     function keyPaint(ctx, g, raw, emphasis, press, fade) {
+      if (g.k.aula) return aulaPaintCap(ctx, g, raw, emphasis, press, fade)
       const { p, k, level, a, b, w, h, z } = g
       const shoulder = p.edge
       if (h < 1 || w < 1) return
@@ -36974,7 +39035,42 @@ register({
       if (inlaid < 1) faceText(ctx, g, raw, ink, (1 - 0.48 * fade) * (1 - inlaid))
       ctx.restore()
     }
+    // Keep heat independent of the F99's optional multicolour light.
+    function aulaHeatColor(q) {
+      return (
+        'rgb(' +
+        [143, 85, 40].map((v, i) => Math.round(mix(v, [255, 210, 133][i], Math.sqrt(q)))).join(',') +
+        ')'
+      )
+    }
+    function aulaLegendPaint() {
+      const el = $k('.kd-legend canvas')
+      if (el.dataset.profile === 'aula') return
+      el.dataset.profile = 'aula'
+      const w = 102,
+        h = 8
+      el.width = w * 2
+      el.height = h * 2
+      const ctx = el.getContext('2d')
+      ctx.scale(2, 2)
+      const steps = 13
+      for (let n = 0; n < steps; n++) {
+        const q = intensity(n, steps - 1),
+          x = (n * w) / steps
+        const ww = w / steps - 1.8
+        roundPath(ctx, x, 0, ww, h, 1.65)
+        ctx.fillStyle = '#35312d'
+        ctx.fill()
+        if (q) {
+          ctx.fillStyle = aulaHeatColor(q)
+          roundPath(ctx, x, h * (1 - q), ww, h * q, Math.min(1.65, h * q * 0.5))
+          ctx.fill()
+        }
+      }
+    }
+
     function legendPaint() {
+      if (caps.some(k => k.aula)) return aulaLegendPaint()
       const el = $k('.kd-legend canvas')
       if (el.dataset.profile === String(apple)) return
       el.dataset.profile = String(apple)
@@ -37117,8 +39213,15 @@ register({
         const unit = keys[0].p.ux
         ctx.lineJoin = 'round'
         ctx.lineCap = 'round'
-        ctx.strokeStyle = '#fcfcfc'
-        ctx.lineWidth = clamp(unit * 0.036, 1, 2.65)
+        if (keys[0].k.aula) {
+          ctx.strokeStyle = '#ffdb91'
+          ctx.lineWidth = clamp(unit * .065, 1.15, 4)
+          ctx.shadowColor = '#ffae53b3'
+          ctx.shadowBlur = unit * .15
+        } else {
+          ctx.strokeStyle = '#fcfcfc'
+          ctx.lineWidth = clamp(unit * 0.036, 1, 2.65)
+        }
         for (let i = 1; i < keys.length; i++) {
           const t = clamp(route.alpha * (keys.length - 1) - (i - 1))
           if (!t) break
@@ -37278,12 +39381,13 @@ register({
     }
     function paintBoard(time) {
       if (!active || !facts) return
+      if (!isAula()) hideAulaControls()
       const screen = resolution(boardCanvas, false)
       if (!screen) return
       const { ctx, w, h } = screen
       const dt = Math.max(1, Math.min(40, time - (strokeFrame || time - 16)))
       strokeFrame = time
-      const swap = phaseOfExchange(time)
+      const swap = isAula() ? null : phaseOfExchange(time)
       let running = !!swap
       const tween = boardTween
       if (tween) {
@@ -37335,7 +39439,7 @@ register({
       }
       const routed = new Set([...arcGoal.values()].flat())
       const subject = hinted()?.id === readingKey ? chosen : hinted()
-      const folded = page.classList.contains('kd-full') && page.clientWidth <= 695
+      const folded = !isAula() && page.classList.contains('kd-full') && page.clientWidth <= 695
       const plan = folded ? foldedPlan(w, h, camera.r, +extension) : null
       const base = folded ? null : keyProjection(w, h, camera.r, camera.extent)
       if (apple) {
@@ -37354,7 +39458,7 @@ register({
       const decals = []
       let drawer = false
       let visible =
-        !folded && camera.extent > 0 && !extension
+        !isAula() && !folded && camera.extent > 0 && !extension
           ? caps.concat([...byCode.values()].filter(isPad))
           : caps
       if (swap?.split && swap.extra && layout === 'us') {
@@ -37396,12 +39500,13 @@ register({
         )
         hot.fade = approach(hot.fade, faded, 56)
         hotParts.set(c, hot)
-        const sunk =
-          press *
+        const sunk = k.aula
+          ? press * p.edge + hot.outline * camera.q * p.edge * .38
+          : press *
             (p.edge * 0.865 + camera.r * p.uy * heat * 0.315 * (apple && k.h === 0.5 ? 0.48 : 1)) +
           hot.outline * camera.q * p.edge * 0.62
-        if (!folded && isPad(k) && camera.extent === 0) continue
-        const pose = folded ? bank[1] : isPad(k) ? { ...k, x: k.x - 4.36 * (1 - camera.extent) } : k
+        if (!k.aula && !folded && isPad(k) && camera.extent === 0) continue
+        const pose = k.aula ? k : folded ? bank[1] : isPad(k) ? { ...k, x: k.x - 4.36 * (1 - camera.extent) } : k
         const trade = keyTrade(swap, k)
         const old = trade && swap.prior.get(trade.other)
         if (trade?.c === 'IntlBackslash' && trade.iso * p.ux <= p.step * (1 + 0.18 * camera.q) + 1)
@@ -37419,7 +39524,7 @@ register({
       }
       if (camera.q > 0) drawRoutes(ctx, camera.q)
       for (const { g, amount, hot, press } of decals) {
-        if (!folded && g.k.i >= 6 && !drawer && camera.extent < 1) {
+        if (!g.k.aula && !folded && g.k.i >= 6 && !drawer && camera.extent < 1) {
           drawer = true
           ctx.save()
           ctx.beginPath()
@@ -37529,7 +39634,7 @@ register({
       const next = same(item, chosen) ? null : item
       clearFocus()
       chosen = next
-      if (next && next.type === 'key' && byCode.get(next.id)?.i === 7 && !extension) {
+      if (!isAula() && next && next.type === 'key' && byCode.get(next.id)?.i === 7 && !extension) {
         extension = true
         caps = getLayout()
       }
@@ -37609,6 +39714,7 @@ register({
     board.onfocus = (e) => {
       if (!session && board.matches(':focus-visible')) {
         boardFocus = chosen?.type === 'key' && fieldGeometry.has(chosen.id) ? chosen.id : 'KeyF'
+        revealFocusedCap()
         setHover(keyTag(boardFocus), 'map')
       }
     }
@@ -37616,6 +39722,20 @@ register({
       boardFocus = null
       if (hoverOrigin === 'map') setHover(null)
       if (counting()) pauseSession(true)
+    }
+    function revealFocusedCap() {
+      if (!isAula() || !page.classList.contains('kd-full')) return
+      const scroller = board.parentElement
+      const g = fieldGeometry.get(boardFocus)
+      if (!g || scroller.scrollWidth <= scroller.clientWidth) return
+      // Scroll only the instrument. Leave room around the focused key so
+      // the next step is easy to see without moving the whole page.
+      const margin = g.p.ux * .8
+      const left = g.cx - g.w/2 - margin
+      const right = g.cx + g.w/2 + margin
+      if (left < scroller.scrollLeft) scroller.scrollLeft = left
+      else if (right > scroller.scrollLeft + scroller.clientWidth)
+        scroller.scrollLeft = right - scroller.clientWidth
     }
     function navigateCaps(e) {
       if (!/^(Arrow|Home$|End$|Enter$| $)/.test(e.key)) return
@@ -37650,6 +39770,7 @@ register({
             : Number.isFinite(best[1])
               ? best[0]
               : k.code
+      revealFocusedCap()
       setHover(keyTag(boardFocus), 'map')
       announce(targets.get(boardFocus)?.getAttribute('aria-label'))
     }
@@ -38096,7 +40217,141 @@ register({
  </svg>`
     }
 
+    // Reuse the board's printing paths in the side view. Short words are
+    // centred on the narrower front wall. Arrows retain their orientation.
+    function aulaSectionMark(code, ink, room) {
+      if (code === 'Space') return ''
+      if (aulaArrow[code]) {
+        const rotation = { ArrowLeft: 180, ArrowRight: 0, ArrowUp: -90, ArrowDown: 90 }[code]
+        return `<path d="${aulaSignPaths.arrow}" fill="${ink}" transform="translate(51 18) rotate(${rotation}) scale(1.33) translate(-6 -6)"/>`
+      }
+      if (code === 'LaunchApp2' || code.startsWith('Shift')) {
+        const path = code === 'LaunchApp2' ? aulaSignPaths.calc : aulaSignPaths.shift
+        return `<path d="${path}" transform="translate(43.8 11) scale(1.2)" stroke="${ink}" stroke-width="1.15"/>`
+      }
+      const label =
+        aulaShort[code] ||
+        { Tab: 'Tab', Enter: 'Enter', NumpadEnter: 'Enter', NumpadDecimal: '.', Backspace: 'Backspace' }[
+          code
+        ] ||
+        aulaPairs[code]?.[1] ||
+        (/^Key[A-Z]$|^Numpad\d$/.test(code) ? code.at(-1) : code)
+      if (aulaSymbols[label]) {
+        const align = { '.': 1.2, ',': 1.2, ';': 1.2, "'": 1.2, '[': 2.75, ']': 2.25, '/': 2.5, '\\': 2.5 }
+        return `<path d="${aulaSymbols[label]}" transform="translate(51 12.7) scale(1.05) translate(-${align[label] || 4.3} 0)" stroke="${ink}" stroke-width="1.8"/>`
+      }
+      const word = aulaWord(label)
+      if (!word) return ''
+      const size = Math.min(label.length === 1 ? 1.12 : 0.84, room / (word.width + 2))
+      const paths = word.marks
+        .map(([ch, x]) => `<path transform="translate(${x} 0)" d="${aulaLetters[ch] || aulaLower[ch]}"/>`)
+        .join('')
+      return `<g transform="translate(51 18.3) scale(${size}) translate(${-word.width / 2} -5)" stroke="${ink}" stroke-width="1.94">${paths}</g>`
+    }
+
+    // Generic MX-compatible switch section with a moving contact leaf.
+    // The full mould, socket and stem travel together; the spring is fixed to
+    // the same 71.4px datum as the native Ply hold replay.
+    function aulaSwitchDrawing(code) {
+      const blend = aulaGroup(code),
+        stock = aulaPBT[blend],
+        wide = code === 'Space'
+      const name = 'f99-cut-' + code.replace(/[^A-Za-z0-9]/g, '')
+      const tone = (s, b = 0) =>
+        'rgb(' + stock.map((v) => Math.max(0, Math.min(255, Math.round(v * s + b)))).join(',') + ')'
+      const pitch = byCode.get(code)?.w || 1
+      const L = wide ? 5 : Math.max(12, 21 - (pitch - 1) * 6.8),
+        R = 102 - L
+      const dst = wide ? -1.35 : 2.05,
+        stabilized = pitch >= 2
+      const col = blend === 2 ? '#f4f3ed' : '#181b1e'
+      const glyph = aulaSectionMark(code, col, R - L - 7)
+      // Stabilized keys widen the section diagram. The stem, sockets and
+      // stabilizer plungers remain attached to the cap during all replays.
+      const guideBody = stabilized
+        ? [15, 87]
+            .map(
+              (x) =>
+                '<path d="M' + (x - 3.5) + ' 52h7v19h-7z" fill="#404749" stroke="#828d8f" stroke-width=".8"/>'
+            )
+            .join('')
+        : ''
+      const guideStem = stabilized
+        ? [15, 87]
+            .map(
+              (x) =>
+                '<path d="M' +
+                (x - 1.6) +
+                ' 29h3.2v31h-3.2z" fill="#949fa1" stroke="#c4cece" stroke-width=".65"/>'
+            )
+            .join('')
+        : ''
+      let coil = ''
+      for (let i = 0; i < 5; i++) {
+        const y = 45 + i * 5.28
+        coil +=
+          '<path d="M59.8 ' +
+          y +
+          'Q57.4 ' +
+          (y + 1.35) +
+          ' 43 ' +
+          (y + 2.55) +
+          '" stroke="#718286" stroke-width="1.25"/>'
+        coil +=
+          '<path d="M43 ' +
+          (y + 2.55) +
+          'Q46 ' +
+          (y + 4.08) +
+          ' 59.8 ' +
+          (y + 5.28) +
+          '" stroke="url(#' +
+          name +
+          '-wire)" stroke-width="1.95"/>'
+      }
+      return `<svg viewBox="0 0 102 83" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <defs>
+              <linearGradient id="${name}-cap" x2=".28" y2="1" gradientUnits="objectBoundingBox">
+                <stop stop-color="${tone(1.0, 1)}"/><stop offset=".48" stop-color="${tone(0.97)}"/>
+                <stop offset=".82" stop-color="${tone(0.84)}"/><stop offset="1" stop-color="${tone(0.7)}"/>
+              </linearGradient>
+              <linearGradient id="${name}-wire"><stop stop-color="#81949b"/><stop offset=".28" stop-color="#f0f3f2"/><stop offset=".68" stop-color="#c1ccca"/><stop offset="1" stop-color="#8d9394"/></linearGradient>
+              <linearGradient id="${name}-stem"><stop stop-color="#787f80"/><stop offset=".28" stop-color="#c2c8c6"/><stop offset=".53" stop-color="#9aa5a5"/><stop offset="1" stop-color="#687273"/></linearGradient>
+            </defs>
+            <path d="M9.5 77.1h83v3H9.5z" fill="#323c3d" stroke="#758283" stroke-width=".75"/>
+            <path d="M17 81.8h68" stroke="#4a5355" stroke-width=".75"/>
+            <path d="M35 78.4h10m12 0h10" stroke="#b89960" stroke-width=".75"/>
+            <path d="M19.7 73.7h62.6v3.7H19.7z" fill="#373d3e" stroke="#8e9999" stroke-width=".8"/>
+            <path d="M25 51h9.5V67q0 4.5 4.4 4.5h24.2q4.4 0 4.4-4.5V51H77v18.5h3v3.8H22v-3.8h3z" fill="#394245" stroke="#9aa7a7" stroke-width="1"/>
+            <path d="M24.7 53h10.2m32.2 0h10.2M28.7 55v11m44.6-11v11m-32.4 6.1h20.2" stroke="#778586" stroke-width=".8"/>
+            <path d="M31.2 51.2v-3.9h7v4m25.6 0v-4h7v3.9" stroke="#9ba5a4" stroke-width="1.15"/>
+            ${guideBody}
+            <path d="M68.6 71V56.5h-2.4" stroke="#b28b53" stroke-width="1.5"/>
+            <path d="M68.6 61V56.5H66" stroke="#e6c286" stroke-width=".7"/>
+            <circle cx="65.8" cy="56.5" r="1.08" fill="#e1c592"/>
+            <g class="kd-aula-leaf">
+              <path d="M64.5 70.7Q62.4 69 62 61.6v-8.4q0-2.5-2.1-3.2" stroke="#c19758" stroke-width="1.4"/>
+              <path d="M62.2 61v-7.7q0-2.5-2.1-3.2" stroke="#f8d69c" stroke-width=".6"/>
+              <circle cx="62.3" cy="56.5" r="1.04" fill="#eac98d"/>
+            </g>
+            <path d="M42 70.7h18" stroke="#c0c6c6" stroke-width=".7"/>
+            <path d="M46 74h10v2.5H46z" fill="#a2c6c3" opacity=".8" stroke="#697f82" stroke-width=".60"/>
+            <g class="kd-spring">${coil}</g>
+            <g class="kd-stem"><g>
+              ${guideStem}
+              <path d="M42 29.8h18v7.5h3.1v7.8H38.9v-7.8H42z" fill="url(#${name}-stem)" stroke="#cdd1cd" stroke-width=".8"/>
+              <path d="M46 34v6.8m10-6.8v6.8m-14.4 1.8h19" stroke="#626e70" stroke-width="1"/>
+              <path class="kd-aula-shell" d="M${L} 9q.9-5.8 6.5-5.3Q51 ${3.7 + dst * 2.7} ${R - 6.5} 3.7q5.6-.5 6.5 5.3l4.7 18.5q1 4.1-3.2 4.1H${L - 1.5}q-4.2 0-3.2-4.1Z" fill="url(#${name}-cap)" stroke="${blend === 2 ? '#878985' : tone(0.87)}" stroke-width=".8"/>
+              <path d="M${L} 9l-4.2 18.85 3.7 1.6 5-24.65Z" fill="#ffffff1e"/>
+              <path d="M${R} 9l4.2 18.85-4.4 1.6-5.2-24.65Z" fill="#0b101827"/>
+              <path d="M${L + 2} 8.6q.4-2.7 3.6-2.7Q51 ${5.9 + dst * 2.6} ${R - 5.6} 5.9" stroke="${tone(1.025, 3)}" stroke-width=".7"/>
+              <path d="M${L - 2} 29h${R - L + 4}" stroke="${tone(0.59)}" stroke-width=".7"/>
+              ${glyph}
+            </g></g>
+          </svg>`
+    }
+
     function switchDrawing(code) {
+      if (byCode.get(code)?.aula) return aulaSwitchDrawing(code)
       if (apple) return scissorDrawing(code)
       const glyph = glyphFor(code),
         label = shortKey(code)
@@ -38150,6 +40405,8 @@ register({
         ['.kd-stem', 'translateY(12px)'],
         ['.kd-spring', 'scaleY(.54545)'],
       ]
+      if ($('.kd-aula-leaf', button))
+        parts.push(['.kd-aula-leaf', 'rotate(6deg)'])
       if ($('.kd-hinge', button)) {
         // Link lengths do not change. Subtract the angles at the two
         // heights. The centre pin travels half the cap's stroke.
@@ -38974,20 +41231,172 @@ register({
       hideProbe()
       refresh(410, 'metric')
     }
+    DRAW['aula-light'] =
+      'M12 2.75v2.5m0 13.5v2.5M2.75 12h2.5m13.5 0h2.5M5.45 5.45l1.77 1.77m9.56 9.56 1.77 1.77m0-13.1-1.77 1.77m-9.56 9.56-1.77 1.77M12 7.7a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6Z'
+    DRAW['aula-volume'] = 'M3 9h4l5-4v14l-5-4H3ZM15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13'
+    // The left segment returns to the last configurable board. A PC user
+    // keeps their Windows / Linux choice when switching to and from the F99.
+    const hardware = $k('.kd-device')
+    hardware.addEventListener('keydown', (e) => {
+      if (session || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return
+      e.preventDefault()
+      const target = hardware.querySelector(
+        e.key === 'Home' || e.key === 'ArrowLeft' ? '[data-value=standard]' : '[data-value=aula]'
+      )
+      target.focus({ preventScroll: true })
+      target.click()
+    })
+    function updateDeviceLabel() {
+      const model = isAula() ? 'AULA F99 Pro' : apple ? 'Mac' : 'PC'
+      const label = isAula() ? 'US ANSI' : legends[layout]
+      setDrop('layout', $k('.kd-under').clientWidth < 506 ? label.slice(0, 2) : label)
+      $a('layout').setAttribute('aria-label', 'Keyboard model and layout: ' + model + ', ' + label)
+    }
+    function updateDeviceControls() {
+      updateDeviceLabel()
+      const standard = $a('device')
+      setText($('span', standard), standardPref.apple ? 'Mac' : 'PC')
+      studio.select(host, 'device', device)
+      for (const button of all('[data-act=device]')) {
+        button.disabled = !!session
+        button.tabIndex = button.dataset.value === device ? 0 : -1
+      }
+      hardware.dataset.tip = session ? 'Finish the session to switch keyboards' : ''
+      board.setAttribute(
+        'aria-label',
+        (isAula() ? 'AULA F99 Pro keyboard' : 'Keyboard') +
+          ' heatmap. Use arrow keys to explore and Enter to select.'
+      )
+      const b = $a('numpad')
+      if (isAula() && b.dataset.hardwareGlyph !== 'aula') {
+        b.innerHTML = icon('aula-light', 18)
+        b.dataset.hardwareGlyph = 'aula'
+      } else if (!isAula() && b.dataset.hardwareGlyph === 'aula') {
+        b.innerHTML = icon('numpad', 18)
+        delete b.dataset.hardwareGlyph
+      }
+      studio.press(b, isAula() ? !!aulaDial.light : extension)
+      helpMotion(b, isAula() ? 'Toggle simulated backlight' : extension ? 'Hide number pad' : 'Show number pad')
+    }
+    function changeDevice(next, desiredApple = standardPref.apple) {
+      // Device changes are a presentation operation, not a way of editing
+      // any data or abandoning an in-progress typing session.
+      if (session) return
+      if (next === 'standard' && !isAula()) {
+        if (apple !== desiredApple) changeLayout({ apple: desiredApple })
+        return
+      }
+      if (next === device) return
+      if (isAula()) hideAulaControls()
+      else {
+        standardPref = { layout, apple, extension }
+        standardView = view
+      }
+      device = next
+      if (isAula()) {
+        layout = 'us'
+        apple = false
+        extension = true
+        view = 'map'
+      } else {
+        layout = standardPref.layout
+        apple = desiredApple
+        extension = standardPref.extension
+        view = standardView
+      }
+      // Never interpolate two incompatible topologies. Settle the newly
+      // selected model at its real geometry, retaining the native transitions
+      // for changes of view, data, keyboard locale or optional number pad.
+      exchange = null
+      boardTween = null
+      painted.clear()
+      fieldGeometry.clear()
+      hotParts.clear()
+      pressEffects.clear()
+      arcSeeds.clear()
+      arcGoal.clear()
+      readings.clear()
+      displayMix = 0
+      displayWant = null
+      activePointer = null
+      boardFocus = null
+      camera = { r: +(view === 'relief'), q: +isChords(), extent: +extension }
+      caps = getLayout()
+      persistKeyboardOptions()
+      clearFocus()
+      resetFilter()
+      $k('.kd-instrument').scrollLeft = 0
+      refresh(0, 'device')
+      resize()
+      if (!still)
+        move(
+          boardCanvas,
+          [
+            { opacity: 0.72, transform: 'translateY(3px) scale(.989)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          220,
+          ease,
+          0,
+          'hardware'
+        )
+      announce(
+        isAula()
+          ? 'AULA F99 Pro · ANSI US · top-down heatmap'
+          : (apple ? 'Mac' : 'Windows / Linux') + ' · ' + legends[layout]
+      )
+    }
+
+    function layoutMenu(el) {
+      menu(
+        el,
+        [
+          'Keyboard model',
+          rowItem('', 'Mac', () => changeDevice('standard', true), {
+            active: !isAula() && apple,
+            disabled: !!session,
+          }),
+          rowItem('', 'AULA F99 Pro', () => changeDevice('aula'), { active: isAula(), disabled: !!session }),
+          rowItem('', 'Windows / Linux', () => changeDevice('standard', false), {
+            active: !isAula() && !apple,
+            disabled: !!session,
+          }),
+          null,
+          ...(isAula()
+            ? [
+                'ANSI US · White Black Grey',
+                rowItem('aula-light', 'Backlight', dialLight, { active: !!aulaDial.light }),
+              ]
+            : [
+                'Key legends',
+                ...Object.keys(legends).map((k) =>
+                  rowItem('', legends[k], () => changeLayout({ layout: k }), { active: k === layout })
+                ),
+                null,
+                rowItem('numpad', 'Number pad', () => changeLayout({ extension: !extension }), {
+                  active: extension,
+                }),
+              ]),
+        ],
+        { width: 224 }
+      )
+    }
     function changeNumerals() {
       numerals = !numerals
-      saveData('keyboard.options', { layout, apple, extension, numerals })
+      persistKeyboardOptions()
       studio.press($a('numerals'), numerals)
       helpMotion($a('numerals'), numerals ? 'Show key labels' : 'Show counts on keys')
       boardTarget(375, 'figures')
       announce(numerals ? 'Showing values on the keys' : 'Showing key labels')
     }
     function changeLayout(patch) {
+      if (isAula()) return // The F99 Pro model has a fixed physical ANSI layout.
       beginExchange(patch)
       if (patch.layout) layout = patch.layout
       if (patch.apple !== undefined) apple = patch.apple
       if (patch.extension !== undefined) extension = patch.extension
-      saveData('keyboard.options', { layout, apple, extension, numerals })
+      persistKeyboardOptions()
       caps = getLayout()
       clearFocus()
       boardFocus = null
@@ -39077,25 +41486,6 @@ register({
             : []),
         ],
         { width: 235 }
-      )
-    }
-    function layoutMenu(el) {
-      menu(
-        el,
-        [
-          'Key legends',
-          ...Object.keys(legends).map((k) =>
-            rowItem('', legends[k], () => changeLayout({ layout: k }), { active: k === layout })
-          ),
-          null,
-          rowItem('', 'Mac', () => changeLayout({ apple: true }), { active: apple }),
-          rowItem('', 'Windows / Linux', () => changeLayout({ apple: false }), { active: !apple }),
-          null,
-          rowItem('numpad', 'Number pad', () => changeLayout({ extension: !extension }), {
-            active: extension,
-          }),
-        ],
-        { width: 196 }
       )
     }
     function filterMenu(el) {
@@ -39330,7 +41720,7 @@ register({
         return
       }
       if (!codeSet.has(e.code)) return
-      if (e.getModifierState) lockLamp = e.getModifierState('CapsLock')
+      if (e.getModifierState) { lockLamp = e.getModifierState('CapsLock'); if (isAula() && e.code === 'NumLock') aulaDial.num = e.getModifierState('NumLock') }
       if (session.limit && elapsed() >= session.limit) {
         finish()
         return
@@ -39368,7 +41758,7 @@ register({
     }
     function boardUp(e) {
       if (!e.isTrusted || !counting() || !codeSet.has(e.code)) return
-      if (e.getModifierState) lockLamp = e.getModifierState('CapsLock')
+      if (e.getModifierState) { lockLamp = e.getModifierState('CapsLock'); if (isAula() && e.code === 'NumLock') aulaDial.num = e.getModifierState('NumLock') }
       releaseKey(e.code)
       if (mods[e.code] === 8 && !e.metaKey) {
         // Some keyboards omit keyup while Command is held. Never invent
@@ -40260,7 +42650,8 @@ register({
       graph: (_, v) => changePlot(v),
       unbrush,
       layout: layoutMenu,
-      numpad: () => changeLayout({ extension: !extension }),
+      device: (_, value) => changeDevice(value),
+      numpad: () => isAula() ? dialLight() : changeLayout({ extension: !extension }),
       expand,
       numerals: changeNumerals,
       clear: () => select(null),
@@ -40288,7 +42679,7 @@ register({
     host.addEventListener(
       'scroll',
       () => {
-        if (hoverOrigin === 'map') setHover(null)
+        if (hoverOrigin === 'map' && !(isAula() && boardFocus)) setHover(null)
         if (hoverHour !== null) hideProbe()
       },
       true
@@ -40296,6 +42687,7 @@ register({
     function resize() {
       if (!active || !facts) return
       periodLabel()
+      updateDeviceLabel()
       const w = board.clientWidth,
         h = board.clientHeight
       if (w && h) {
@@ -40357,9 +42749,14 @@ register({
           ]
         : []),
       rowItem('keyvalues', numerals ? 'Show key labels' : 'Show counts on keys', changeNumerals),
-      rowItem('numpad', extension ? 'Hide number pad' : 'Show number pad', () =>
-        changeLayout({ extension: !extension })
-      ),
+      ...(session ? [] : [
+        rowItem('keyboard','Keyboard: Mac',()=>changeDevice('standard',true)),
+        rowItem('keyboard','Keyboard: AULA F99 Pro',()=>changeDevice('aula')),
+        rowItem('keyboard','Keyboard: Windows / Linux',()=>changeDevice('standard',false)),
+      ]),
+      isAula()
+        ? rowItem('aula-light','Toggle simulated backlight',dialLight)
+        : rowItem('numpad',extension?'Hide number pad':'Show number pad',()=>changeLayout({extension:!extension})),
       rowItem('info', 'What gets counted', about),
     ]
     function key(e, k, mod) {
@@ -40415,6 +42812,7 @@ register({
         resize()
       },
       leave() {
+        hideAulaControls()
         dragState?.stop?.()
         if (recording) pauseSession(true)
         if (activePointer) {
@@ -40448,6 +42846,18 @@ register({
           paintBoard,
           keyAt,
           drawRoutes,
+          changeDevice,
+          aulaProjection,
+          aulaProjectionShape,
+          paintAulaChassis,
+          aulaCaseSurface,
+          drawAulaEncoder,
+          aulaMould,
+          shadeAulaCap,
+          aulaSkirt,
+          aulaCrown,
+          aulaPaintCap,
+          aulaPrint,
         ],
         'Key ranking': [currentWindow, ranking, updateRanks, select],
         'Hand balance': [
@@ -40457,6 +42867,8 @@ register({
           syncDetail,
           relatedRows,
           switchDrawing,
+          aulaSectionMark,
+          aulaSwitchDrawing,
           replayHold,
         ],
         'Activity timeline': [

@@ -404,6 +404,10 @@ async function main() {
     if (folder)
       assert.equal(digest, sha(fs.readFileSync(path.join(root, item.folder, 'index.html'))))
     await withBrowsers(1, (b) => viewTest(b, item))
+    if (item.folder === 'ply-mac') {
+      const { aulaIntegratedTest } = require('./aula-integrated/qa.cjs')
+      await withBrowsers(1, (b) => aulaIntegratedTest(b, file))
+    }
     if (item.kit) {
       await withBrowsers(2, (a, b) => callTest(a, b, pathToFileURL(file).href, false))
       if (folder) {

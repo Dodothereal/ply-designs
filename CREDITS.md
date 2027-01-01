@@ -4,6 +4,10 @@ The recordings and screenshots show the templates running with their bundled exa
 
 ## Ply, Ply Keyboard and Ply Mac
 
+### Integrated AULA F99 Pro model
+
+The White Black Grey F99 Pro is an independent design study drawn in code for Ply Mac. The [EPOMAKER × AULA product gallery](https://epomaker.com/products/epomaker-x-aula-f99-pro) and the [F99 Pro manual](https://www.aulastar.com/uploads/soft/20250611/1-250611111G14V.pdf) provided visual and dimensional references. The cap lettering, enclosure, dial and switch section use original vector paths. The gallery and silent demonstration show the running template with sample data. The template contains no manufacturer photographs.
+
 ### Motion and sound
 
 Knot and Split adapt the point geometry and state transitions from the supplied `Mote-v4.html`. Only those two sculptures are included. The workspace, node editor, progress and playback controls, icons, example projects and the synthesized composition *Soft Current* were made for Ply. The people, repositories, conversations and schedules are fictional.
