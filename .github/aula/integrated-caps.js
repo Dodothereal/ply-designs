@@ -1,345 +1,378 @@
-    // The top-printed White Black Grey edition, not the gradient/side-print set.
-    // These are our own orthographic moulds. There are no product photograph
-    // textures. Units are switch pitch; camera projection stays in Ply.
+    // The F99 is drawn in hundredths of a switch pitch, including the plate
+    // opening, die taper and the inset printing surface. No bitmap key labels.
     const aulaPBT = [
-      [248, 248, 244], // porcelain alpha and num keys
-      [204, 201, 193], // mushroom modifiers
-      [49, 48, 48],    // graphite moulds and bar
+      [248, 248, 247], // pearl
+      [214, 212, 209], // stone
+      [49, 50, 53], // graphite
     ]
-    const aulaMoulds = new Map()
     const aulaGroup = (c) =>
       /^(Escape|Enter|Space|Arrow(Left|Right|Up|Down)|NumpadEnter)$/.test(c)
         ? 2
-        : /^(F[5-8]|Control(Left|Right)|Meta(Left|Right)|Alt(Left|Right)|Fn|Shift(Left|Right)|CapsLock|Tab|Backspace|Home|PageUp|PageDown|Delete|ScrollLock|LaunchApp2|NumLock|Numpad(Divide|Multiply|Subtract|Add))$/.test(c)
-          ? 1 : 0
-    function aulaSd(x,y,hw,hh,r) {
-      const a=Math.abs(x)-hw+r, b=Math.abs(y)-hh+r
-      return Math.hypot(Math.max(0,a),Math.max(0,b))+Math.min(Math.max(a,b),0)-r
+        : /^(F[5-8]|Control(Left|Right)|Meta(Left|Right)|Alt(Left|Right)|Fn|Shift(Left|Right)|CapsLock|Tab|Backspace|Home|PageUp|PageDown|Delete|ScrollLock|LaunchApp2|NumLock|Numpad(Divide|Multiply|Subtract|Add))$/.test(
+              c
+            )
+          ? 1
+          : 0
+
+    function aulaGradient(ctx, x, y, X, Y, stops) {
+      const grad = ctx.createLinearGradient(x, y, X, Y)
+      for (const [t, color] of stops) grad.addColorStop(t, color)
+      return grad
     }
-    function aulaProfile(k) {
-      // Numeric pad belongs to physical rows, irrespective of its data bank.
-      return k.y<.5?0:Math.min(5,Math.round(k.y-.26))
-    }
-    // A PBT cap is not a padded button. Its cylindrical crown, tapered
-    // shoulders, lightly radiused heel and mount have distinct geometries.
-    // These dimensions are photographic proportions expressed in 19.05 mm
-    // key pitch, not claimed caliper measurements or manufacturing CAD.
-    function aulaMould(k) {
-      const mat=aulaGroup(k.code), row=aulaProfile(k), space=k.code==='Space'
-      const slug=[mat,row,k.w,k.h,+space].join(':')
-      if(aulaMoulds.has(slug)) return aulaMoulds.get(slug)
-      const u=184, W=Math.max(.25,k.w-.058), H=Math.max(.25,k.h-.064)
-      const L=.090, R=.101
-      const N=[.085,.087,.078,.073,.065,.060][row],
-        S=[.153,.143,.124,.116,.108,.107][row]
-      const cw=W-L-R,ch=H-N-S, radius=.066
-      const cv=document.createElement('canvas')
-      cv.width=Math.ceil(cw*u);cv.height=Math.ceil(ch*u)
-      const ctx=cv.getContext('2d'), image=ctx.createImageData(cv.width,cv.height)
-      const {width:pw,height:ph}=cv
-      const stepx=cw/pw,stepy=ch/ph, hw=cw*.5,hh=ch*.5
-      const tilt=[-.022,-.025,-.012,.013,.043,.066][row]
-      const hash=(x,y)=>{
-        let n=(Math.imul(x+1103,73856093)^Math.imul(y+621,19349663))|1
-        n=Math.imul(n^(n>>>13),1274126177)
-        return ((n^(n>>>16))>>>0)/4294967295-.5
-      }
-      const height=(x,y)=>{
-        // Cylindrical contact well. Rounded face edge rolls over just inside
-        // the crown instead of the broad embossed rim of a plastic badge.
-        const X=x/hw,Y=y/hh,d=aulaSd(x,y,hw,hh,radius)
-        const scooped=space?.038*(1-Y*Y):-.038*(1-X*X)
-        const e=clamp(1+d/.042)
-        const edge=.030*(1-Math.sqrt(Math.max(0,1-e*e)))
-        return scooped+Y*tilt*.5-edge
-      }
-      const albedo=aulaPBT[mat].map(v=>Math.pow(v/255,2.2))
-      for(let j=0;j<ph;j++)for(let i=0;i<pw;i++){
-        const x=(i+.5)*stepx-hw, y=(j+.5)*stepy-hh
-        const base=(j*pw+i)*4,sdf=aulaSd(x,y,hw,hh,radius)
-        const alpha=clamp(.5-sdf*u)
-        if(!alpha)continue
-        const nx=(height(x-stepx,y)-height(x+stepx,y))/(2*stepx)
-        const ny=(height(x,y-stepy)-height(x,y+stepy))/(2*stepy)
-        const h1=hash(i,j), h2=hash(i+1,j+37)
-        const ax=nx+h1*.10,ay=ny+h2*.10, inv=1/Math.hypot(ax,ay,1)
-        // Large softbox + opposing bounce. Lighting accumulates in linear
-        // color; the PBT lobe is broad, almost matte, with no glassy hot rim.
-        const key=Math.max(0,(-.423*ax-.405*ay+.811)*inv)
-        const bounce=Math.max(0,(.677*ax+.298*ay+.675)*inv)
-        const lighting=.43+.53*key+.12*bounce
-        const half=Math.max(0,(-.222*ax-.209*ay+.952)*inv)
-        const spec=Math.pow(half,8)*.0085
-        const grain=1+.022*h1+.014*hash(i>>1,j>>1)
-        for(let c=0;c<3;c++){
-          const linear=Math.max(0,albedo[c]*lighting*grain+spec)
-          image.data[base+c]=255*Math.pow(linear,1/2.2)
-        }
-        image.data[base+3]=255*alpha
-      }
-      ctx.putImageData(image,0,0)
-      const tile={cv,mat,crown:[L/W,N/H,cw/W,ch/H], row, radius}
-      aulaMoulds.set(slug,tile)
-      return tile
+    function aulaFace(x, y, w, h, curve, r) {
+      // The front lip follows the cylindrical dish. A space bar has the
+      // opposite curvature and a much longer, nearly straight edge.
+      const path = new Path2D(),
+        end = x + w,
+        toe = y + h
+      path.moveTo(x + r, y)
+      path.quadraticCurveTo(x + w / 2, y + curve * 0.61, end - r, y)
+      path.quadraticCurveTo(end, y, end, y + r)
+      path.lineTo(end, toe - r)
+      path.quadraticCurveTo(end, toe - 1, end - r, toe)
+      path.quadraticCurveTo(x + w / 2, toe + curve * 2, x + r, toe)
+      path.quadraticCurveTo(x, toe - 1, x, toe - r)
+      path.lineTo(x, y + r)
+      path.quadraticCurveTo(x, y, x + r, y)
+      path.closePath()
+      return path
     }
 
-    // Corresponding ring geometry. A convex projection of each nested
-    // ring closes the shoulder with a continuous radius, rather than
-    // individual shiny polygon faces. Three blended shoulder contours and
-    // the analytic rough-surface crown share one matte material.
-    function aulaRing(x,y,w,h,r,dx=0,dy=0) {
-      const corners=[[x+r,y+r,Math.PI],[x+w-r,y+r,-Math.PI/2],
-        [x+w-r,y+h-r,0],[x+r,y+h-r,Math.PI/2]]
-      return corners.flatMap(([cx,cy,a])=>Array.from({length:5},(_,i)=>{
-        const t=a+i*Math.PI/8
-        return [cx+dx+r*Math.cos(t),cy+dy+r*Math.sin(t)]
-      }))
-    }
-    function aulaPolygon(ctx,points) {
-      ctx.beginPath();ctx.moveTo(points[0][0],points[0][1])
-      for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1])
-      ctx.closePath()
-    }
-    function aulaHull(points) {
-      const a=points.sort((a,b)=>a[0]-b[0]||a[1]-b[1])
-      const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
-      function half(points) {
-        const h=[]
-        for(const p of points){while(h.length>1&&cross(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p)}
-        h.pop();return h
-      }
-      return half(a).concat(half(a.slice().reverse()))
-    }
-    function aulaTint(mat,f,lift=0) {
-      return 'rgb('+mat.map(c=>Math.round(clamp((c*f+lift)/255)*255)).join(',')+')'
-    }
-    function aulaSleeve(ctx,g,tile) {
-      const {w,h,p,k}=g, u=p.ux
-      const [x,y,cw,ch]=tile.crown.map((v,i)=>v*(i%2?h:w))
-      const [W,H]=[w,h], mat=aulaPBT[tile.mat]
-      const denom=Math.max(.60,1-p.shear*p.tilt)
-      const stock=Math.max(0,(g.stockZ??g.z)/denom)
-      const total=Math.max(0,g.z/denom)
-      // Account for bottom-out and keep a small actual contact clearance.
-      const rise=Math.max(0,total-(g.dataZ||0)/denom)
-      const heel=Math.min(total,Math.max(0,rise-stock*.17))
-      const skirt=total-heel
-      const shift=d=>[-p.shear*d,d]
-      const [sx,sy]=shift(heel)
-      const [ex,ey]=shift(total)
-      const r=Math.min(w,h)*.068
-      if(skirt>stock*.26+.6) {
-        // Relief is a visual statistic, not an implausibly tall mechanical
-        // switch. A quiet inset data pedestal lives below the physical heel.
-        const pad=u*.064
-        const depth=ctx.createLinearGradient(0,h+sy,ex,h+ey)
-        const low=aulaTint(mat,.31,8), high=aulaTint(mat,.59,3)
-        depth.addColorStop(0,high);depth.addColorStop(.24,aulaTint(mat,.45,8));depth.addColorStop(1,low)
-        const a=[sx+pad,sy+h-pad], b=[sx+w-pad,sy+h-pad]
-        const c=[ex+w-pad,ey+h-pad], d=[ex+pad,ey+h-pad]
-        const shell=new Path2D()
-        shell.roundRect(ex+pad,ey+pad,w-pad*2,h-pad*2,r)
-        shell.roundRect(sx+pad,sy+pad,w-pad*2,h-pad*2,r)
-        ctx.fillStyle=depth;ctx.fill(shell)
-        aulaPolygon(ctx,[a,b,c,d]);ctx.fill()
-        aulaPolygon(ctx,[[sx+w-pad,sy+pad],b,c,[ex+w-pad,ey+pad]]);ctx.fill()
-      }
-      const crownR=Math.min(u*.065,cw*.18,ch*.18)
-      const crown=aulaRing(x,y,cw,ch,crownR)
-      // Convex orthographic outlines of concentric mould sections. All
-      // fills stay under the true crown; no alpha seams between triangles.
-      const rings=[[1,.79],[.54,.84],[.19,.90],[.055,.946]]
-      const led=p.ledAt?.(k.x+k.w*.5,k.y+k.h*.81) || [122,143,190]
-      const power=p.ledPower??0
-      for(const [t,tone] of rings){
-        // Tooling rounds the shoulder into a longer gently tapering skirt.
-        const e=t<.30?Math.sin(t*Math.PI*.5)*.8:t
-        const a=x*(1-e), b=y*(1-e)
-        const ring=aulaRing(a,b,cw+(W-cw)*e,ch+(H-ch)*e,
-          mix(crownR,r,e),sx*t,sy*t)
-        const profile=aulaHull([...crown,...ring])
-        const lowY=y+ch+(H-(y+ch))*e+sy*t
-        const grad=ctx.createLinearGradient(0,b+sy*t*.15,w*.18+sx*t,Math.max(b+1,lowY))
-        grad.addColorStop(0,aulaTint(mat,tone+.055,1))
-        grad.addColorStop(.36,aulaTint(mat,tone+.016,1))
-        grad.addColorStop(.81,aulaTint(mat,tone-.028,1))
-        const foot=mat.map((v,c)=>Math.round(v*Math.max(.2,tone-.10)+led[c]*power*.12*t))
-        grad.addColorStop(1,'rgb('+foot.join(',')+')')
-        aulaPolygon(ctx,profile);ctx.fillStyle=grad;ctx.fill()
-      }
-      return {x,y,cw,ch,heel,dx:sx,dy:sy}
+    function aulaMould(g) {
+      const { p, k, row } = g,
+        mat = aulaGroup(k.code),
+        space = k.code === 'Space'
+      const W = (g.w * 100) / p.ux,
+        H = (g.h * 100) / p.uy
+      const scale = 100 / (p.uy * (1 - p.shear * p.tilt))
+      const rise = Math.max(0, g.z - g.dataZ) * scale * 0.79
+      const dx = (-p.shear * rise * p.uy) / p.ux,
+        dy = rise
+      // A small optical offset at the sides exposes the inner shoulder,
+      // as on the overhead stock photo. Switch centres stay on the grid.
+      const offset = (k.x + k.w * 0.5 - p.columns * 0.5) * 0.68 * (1 - p.r)
+      const shoulder = (space ? 10.3 : 14.75) + p.r * 0.4
+      const x = shoulder + offset,
+        w = W - 2 * shoulder
+      const y = [2.7, 2.3, 1.9, 1.7, 1.65, 1.4][row] + (g.travelY * 100) / p.uy
+      const h =
+        H -
+        [23.5, 23.1, 21.6, 20.6, 19.85, 19.95][row] +
+        (space ? 1 : 0) -
+        [3.2, 3.8, 1.3, 0, -1.7, -2][row] * p.r
+      const curve = space ? -1.35 : 2.84,
+        r = space ? 5.8 : 8.25
+      const crown = aulaFace(x, y, w, h, curve, r)
+      return { x, y, w, h, r, curve, crown, space, mat, W, H, dx, dy }
     }
 
-    // Marking locations follow the stock top print: pairs in the upper left,
-    // a separate numpad navigation mark, a two-line Tab, and blank space bar.
-    const aulaPairs = {
-      Backquote:['~','`'],Digit1:['!','1'],Digit2:['@','2'],Digit3:['#','3'],
-      Digit4:['$','4'],Digit5:['%','5'],Digit6:['^','6'],Digit7:['&','7'],
-      Digit8:['*','8'],Digit9:['(','9'],Digit0:[')','0'],Minus:['_','−'],Equal:['+','='],
-      BracketLeft:['{','['], BracketRight:['}',']'],Backslash:['|','\\'],
-      Semicolon:[':', ';'],Quote:['"',"'"],Comma:['<',','],Period:['>','.'],Slash:['?','/']
-    }
-    const aulaShort = {
-      Escape:'Esc',ControlLeft:'Ctrl',ControlRight:'Ctrl',AltLeft:'Alt',AltRight:'Alt',
-      MetaLeft:'Win',MetaRight:'Win',Fn:'Fn',CapsLock:'Caps Lock',Home:'Home',PageUp:'PgUp',
-      PageDown:'PgDn',Delete:'Delete', ScrollLock:'Scroll',NumLock:'Lock',
-      NumpadDivide:'÷',NumpadMultiply:'×',NumpadSubtract:'−',NumpadAdd:'+',
-    }
-    const aulaNav = ['Ins','End','↓','PgDn','←','','→','Home','↑','PgUp']
-    const aulaArrow = {ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓'}
-    // Stroked mould markings: scale-free, tight optical rectangles even on
-    // platforms where the system keyboard glyphs would be emoji or boxed.
-    function aulaMark(ctx, type, x, y, d) {
-      ctx.save(); ctx.translate(x,y); ctx.scale(d/12,d/12)
-      ctx.lineWidth=1.25; ctx.lineCap='square'; ctx.lineJoin='round'
-      const path = new Path2D()
-      if (type === 'shift') {
-        path.moveTo(6,.7); path.lineTo(11.45,6.35); path.lineTo(8.35,6.35)
-        path.lineTo(8.35,11.3); path.lineTo(3.65,11.3); path.lineTo(3.65,6.35)
-        path.lineTo(.55,6.35); path.closePath()
-      } else if (type === 'return') {
-        path.moveTo(10.3,1.9);path.lineTo(10.3,7.8);path.lineTo(1.5,7.8)
-        path.moveTo(5.1,4.2);path.lineTo(1.5,7.8);path.lineTo(5.1,11.4)
-      } else if (type === 'tab-L'||type === 'tab-R') {
-        if(type==='tab-L'){ctx.translate(12,0);ctx.scale(-1,1)}
-        path.moveTo(.9,6);path.lineTo(10.1,6)
-        path.moveTo(6.7,2.8);path.lineTo(10.1,6);path.lineTo(6.7,9.2)
-        path.moveTo(11.25,2.6);path.lineTo(11.25,9.4)
-      } else if (type === 'calc') {
-        path.roundRect(2.4,.75,7.2,10.5,1.3); path.moveTo(4,4.3); path.lineTo(8,4.3)
-        for (const a of [4.5,7.5]) for (const b of [6.8,9.0]) {path.moveTo(a-.25,b);path.lineTo(a+.25,b)}
-      } else {
-        const rot = {'←':Math.PI,'↑':-Math.PI/2,'↓':Math.PI/2,'→':0}[type] || 0
-        ctx.translate(6,6);ctx.rotate(rot);ctx.translate(-6,-6)
-        path.moveTo(1,6);path.lineTo(10.7,6);path.moveTo(6.7,2.4);path.lineTo(10.7,6);path.lineTo(6.7,9.6)
+    // Project the shadow with the key. A soft mask is shared by every cap
+    // of a given pitch and made once at rest, never blurred per animation
+    // frame. The F99 has only a handful of physical widths and two heights.
+    const aulaShadows = new Map()
+    function shadeAulaCap(ctx, g, m) {
+      const { k, p } = g
+      const { W, H, dx, dy } = m
+      const id = k.w + 'x' + k.h
+      let image = aulaShadows.get(id)
+      if (!image) {
+        const w = k.w * 100,
+          h = k.h * 100
+        image = document.createElement('canvas')
+        image.width = w + 80
+        image.height = h + 114
+        const s = image.getContext('2d')
+        s.translate(40, 40)
+        s.fillStyle = s.shadowColor = '#100f14'
+        s.shadowBlur = 20
+        s.shadowOffsetX = 8
+        s.shadowOffsetY = 4
+        s.moveTo(15, 4)
+        s.lineTo(w - 15, 4)
+        s.lineTo(w - 2, 36)
+        s.lineTo(w - 2, h + 31)
+        s.lineTo(3, h + 31)
+        s.lineTo(3, 36)
+        s.closePath()
+        s.fill()
+        aulaShadows.set(id, image)
       }
-      ctx.stroke(path);ctx.restore()
-    }
-    function aulaPrint(ctx,g,tile,ink,raw) {
-      const {k,p,w,h}=g, c=k.code, u=Math.min(p.ux,p.uy*(1+.25*p.r))
-      const [left,top,width,height] = tile.crown
-      const Fx=left*w,Fy=top*h,Fw=width*w,Fh=height*h
-      const x=Fx+u*.043, y=Fy+u*.046
-      const digits=g.digits||0
-      ctx.fillStyle = ctx.strokeStyle = ink
-      ctx.textBaseline='top';ctx.textAlign='left'
-      function type(t,x,y,size,weight=640,max=Fw-u*.09) {
-        ctx.font=weight+' '+size+'px Geist,Arial,sans-serif'
-        ctx.fillText(t,x,y,Math.max(2,max))
-      }
+      const sx = W / (k.w * 100)
+      const sy = (H + dy) / (k.h * 100 + 34)
+      const lift = (g.dataZ * 100) / p.uy
       ctx.save()
-      ctx.beginPath();ctx.roundRect(Fx,Fy,Fw,Fh,Math.min(.048*u,Fw/2,Fh/2));ctx.clip()
-      if (digits > 0) {
-        // Preserve the interruption-safe Ply legend/count flip.
-        const pos=digits<.5?-digits:1-digits
-        ctx.translate(0,pos*Fh)
-      }
-      if (digits>=.5) {
-        ctx.globalAlpha*=smooth(clamp((digits-.5)*2))
-        const v=amountText(raw,p.ux<52 || (raw>99999 && k.w<1.5))
-        const fs=Math.min(u*(v.length>3?.223:.277),Fh*.67)
-        ctx.textAlign='center';ctx.textBaseline='middle'
-        type(v,Fx+Fw*.5,Fy+Fh*.50,fs,650,Fw*.93)
-      } else {
-        ctx.globalAlpha*=1-smooth(clamp(digits*2))
-        if (aulaPairs[c]) {
-          const [a,b]=aulaPairs[c], fs=Math.min(u*.241,Fh*.39)
-          type(a,x,y,fs,610); type(b,x,y+fs*1.10,fs,610)
-        } else if (/^Numpad\d$/.test(c)||c==='NumpadDecimal') {
-          const number=c==='NumpadDecimal'?'.':c.at(-1), alt=c==='NumpadDecimal'?'Del':aulaNav[+number]
-          const fs=Math.min(u*.282,Fh*.42)
-          type(number,x,y,fs,650)
-          if (alt&&alt.length===1) {
-            // ↑/↓ sit alongside their numeral. ←/→ sit below the numeral
-            // and face outwards on the 4 and 6, as on the top-print set.
-            const vertical=alt==='↑' || alt==='↓'
-            const d=vertical ? fs*1.17 : fs*1.11
-            aulaMark(ctx,alt,vertical?Fx+Fw*.60:x+u*.065,vertical?Fy+Fh*.38:y+fs*.99,d)
-          } else if (alt) type(alt,x,y+fs*1.12,fs*.72,650)
-        } else if (/^Key[A-Z]$/.test(c)) {
-          type(c.slice(3),x,y,u*.313,650)
-        } else if (aulaArrow[c]) {
-          const d=u*.348
-          aulaMark(ctx,aulaArrow[c],Fx+Fw*.5-d/2,Fy+Fh*.44-d/2,d)
-        } else if (c==='LaunchApp2') {
-          const d=u*.255;aulaMark(ctx,'calc',Fx+Fw*.39-d*.5,Fy+Fh*.42-d*.5,d)
-        } else if (c==='Tab') {
-          const d=u*.218
-          aulaMark(ctx,'tab-L',x,y-u*.012,d);type('Tab',x,y+d*.79,d*.91)
-          aulaMark(ctx,'tab-R',x,y+d*1.62,d)
-        } else if (c.startsWith('Shift')) {
-          const d=u*.29, sy=Fy+Fh*.48-d/2
-          aulaMark(ctx,'shift',x,sy,d); type('Shift',x+d*1.14,sy+d*.16,u*.202)
-        } else if (c==='Enter'||c==='Backspace') {
-          const d=u*.24, yy=Fy+Fh*.45
-          aulaMark(ctx,c==='Enter'?'return':'←',x,yy-d/2,d);type(c==='Enter'?'Enter':'Backspace',x+d*1.13,yy-u*.084,u*.191,650,Fw-d-u*.12)
-        } else if (c==='NumpadEnter') {
-          const fs=u*.203
-          type('Enter',x,Fy+Fh*.46,fs);aulaMark(ctx,'return',x,Fy+Fh*.46+fs,fs*1.35)
-        } else if (c!=='Space') {
-          const txt=aulaShort[c] || (/^F\d+$/.test(c)?c:shortKey(c))
-          const fs=u*(txt.length===1?.281:txt.length>6?.180:.207)
-          type(txt,x,Fy+Fh*.43-fs*.46,fs,640)
-        }
-      }
+      ctx.globalAlpha = 0.64 * p.r
+      ctx.drawImage(
+        image,
+        dx * 0.6 - 40 * sx + lift * 0.13,
+        -40 * sy + lift * 0.115,
+        image.width * sx,
+        image.height * sy + lift * 0.36
+      )
       ctx.restore()
     }
 
-    function aulaPaintCap(ctx,g,raw,emphasis,press,fade) {
-      const {w,h,p,k,level}=g
-      if (w<1||h<1) return
-      const u=p.ux,q=clamp(level||0), tile=aulaMould(k)
-      ctx.save();ctx.transform(1,p.tilt,p.shear,1,g.a,g.b)
-      const face=aulaSleeve(ctx,g,tile)
-      const {x,y,cw,ch,heel,dx,dy}=face
-      const outline=new Path2D()
-      outline.roundRect(x,y,cw,ch,Math.min(cw/2,ch/2,.065*u))
-      ctx.drawImage(tile.cv,x,y,cw,ch)
-      // The material and the data are distinct. Backlight comes from the
-      // switch wells; usage is a recessed amber witness with a linear
-      // length and a brighter fill for heavier usage, not emissive PBT.
-      const shade=(1-Math.sqrt(q))*.235+press*.12+fade*.52
-      if(shade>.005) {
-        ctx.fillStyle='rgba(20,21,24,'+shade+')';ctx.fill(outline)
+    function aulaSkirt(ctx, g, m) {
+      const { W, H, x, y, w, h, dx, dy, mat, curve } = m
+      const right = dx + W,
+        bottom = dy + H,
+        toe = y + h,
+        end = x + w
+      const dark = mat === 2
+      const base = aulaPBT[mat]
+      const color = (shade, lift = 0) => 'rgb(' + base.map((v) => Math.round(v * shade + lift)).join(',') + ')'
+      const y0 = Math.min(y, dy),
+        b = 4.5
+      const rim = new Path2D()
+      if (dy > y) {
+        rim.moveTo(x + 4, y)
+        rim.lineTo(end - 4, y)
+        rim.quadraticCurveTo(end, y, end + 2, y + 2)
+        rim.lineTo(right - 0.9, dy - 1)
+        rim.quadraticCurveTo(right, dy, right, dy + b)
+      } else {
+        rim.moveTo(dx + b, dy)
+        rim.lineTo(right - b, dy)
+        rim.quadraticCurveTo(right, dy, right, dy + b)
       }
-      if(q>0 && u>10 && (g.digits||0)<.5) {
-        // The OEM legends stay visually dominant in the canonical map.
-        // A quiet amber inlay tracks usage while the native numeric toggle
-        // provides exact values. No decorative meter on unused switches.
-        const barW=Math.min(cw*.70,1.30*u), x0=x+(cw-barW)/2
-        const y0=y+ch-u*.041, thick=Math.max(.65,u*.021)
-        const alpha=1-smooth(clamp((g.digits||0)*2))
-        ctx.save();ctx.globalAlpha*=alpha*(1-fade*.7)
-        ctx.fillStyle=tile.mat===2?'rgba(181,151,102,.20)':'rgba(64,53,35,.20)'
-        ctx.beginPath();ctx.roundRect(x0-u*.010,y0-u*.007,barW+u*.020,thick+u*.014,thick*.68);ctx.fill()
-        const a=Math.sqrt(q), rr=Math.round(mix(181,243,a)),gg=Math.round(mix(151,217,a)),bb=Math.round(mix(102,150,a))
-        const visualW=q*barW
-        ctx.fillStyle='rgba('+rr+','+gg+','+bb+','+(.48+.52*q)+')'
-        ctx.beginPath();ctx.roundRect(x0,y0,visualW,thick,Math.min(thick*.50,visualW*.5));ctx.fill()
+      rim.lineTo(right, bottom - b)
+      rim.quadraticCurveTo(right, bottom, right - b, bottom)
+      rim.lineTo(dx + b, bottom)
+      rim.quadraticCurveTo(dx, bottom, dx, bottom - b)
+      rim.lineTo(dx, dy + b)
+      if (dy > y) {
+        rim.quadraticCurveTo(dx, dy, dx + 0.9, dy - 1)
+        rim.lineTo(x - 2, y + 2)
+        rim.quadraticCurveTo(x, y, x + 4, y)
+      } else rim.quadraticCurveTo(dx, dy, dx + b, dy)
+      rim.closePath()
+
+      // Raised activity in Relief sits beneath the physical key. Its
+      // graphite pedestal meets the switch plate along the same projection.
+      if (g.z > 0) {
+        const depth = (g.z * 100) / (g.p.uy * (1 - g.p.tilt * g.p.shear)) - dy
+        const baseX = dx - (depth * g.p.shear * g.p.uy) / g.p.ux
+        const well = new Path2D()
+        well.moveTo(dx + 5, dy + 5)
+        well.lineTo(right - 5, dy + 5)
+        well.lineTo(baseX + W - 5, dy + depth + 5)
+        well.lineTo(baseX + W - 5, bottom + depth - 2)
+        well.lineTo(baseX + 5, bottom + depth - 2)
+        well.lineTo(dx + 5, bottom - 5)
+        well.closePath()
+        ctx.fillStyle = aulaGradient(ctx, 0, bottom - 1, 0, bottom + depth, [
+          [0, '#1a1b20'],
+          [0.27, '#494b50'],
+          [0.8, '#2c2d31'],
+          [1, '#15161b'],
+        ])
+        ctx.fill(well)
+      }
+
+      if (g.p.r > 0) shadeAulaCap(ctx, g, m)
+      ctx.save()
+      ctx.lineWidth = 1.1
+      ctx.strokeStyle = 'rgba(8,9,13,.44)'
+      ctx.stroke(rim)
+      // Side planes fall away under the face; the steep opposing edge is
+      // interrupted by the neighbouring key's shadow. A short hard return at
+      // each lower corner keeps a 1u cap legible even at 40px per switch.
+      const a = clamp((x - dx) / W, 0.012, 0.36),
+        z = clamp((right - end) / W, 0.015, 0.36)
+      ctx.fillStyle = aulaGradient(ctx, dx, 0, right, 0, [
+        [0, color(0.42)],
+        [a * 0.18, color(0.67, 1)],
+        [a * 0.74, color(0.94, dark ? 9 : 1)],
+        [a, color(0.978, dark ? 16 : 2)],
+        [0.5, color(0.88)],
+        [1 - z, color(0.905, dark ? 2 : 0)],
+        [1 - z * 0.66, color(0.8)],
+        [1 - z * 0.22, color(0.565)],
+        [1, color(0.39)],
+      ])
+      ctx.fill(rim)
+      ctx.clip(rim)
+      ctx.fillStyle = aulaGradient(ctx, 0, y0, 0, bottom, [
+        [0, '#ffffff2e'],
+        [0.1, '#ffffff05'],
+        [0.42, '#ffffff00'],
+        [0.8, '#15161a0f'],
+        [1, '#11141a69'],
+      ])
+      ctx.fillRect(dx, y0, W, bottom - y0)
+
+      // Moulded front apron, rolled lower edge and light catching at the
+      // diagonal corner seams. Its height grows smoothly with camera tilt.
+      const front = new Path2D()
+      front.moveTo(dx, bottom - 1)
+      front.lineTo(x + 2, toe - 5)
+      front.quadraticCurveTo(x + w / 2, toe - 5 + curve * 2, end - 2, toe - 5)
+      front.lineTo(right, bottom - 1)
+      front.lineTo(right + 1, bottom + 1)
+      front.lineTo(dx - 1, bottom + 1)
+      front.closePath()
+      ctx.fillStyle = aulaGradient(ctx, 0, toe - 2, 0, bottom, [
+        [0, color(0.873, dark ? 5 : 1)],
+        [0.18, color(0.92, dark ? 2 : 0)],
+        [0.56, color(0.829)],
+        [0.84, color(0.71)],
+        [0.965, color(0.65)],
+        [1, color(0.485)],
+      ])
+      ctx.fill(front)
+      ctx.fillStyle = aulaGradient(ctx, dx, 0, right, 0, [
+        [0, '#11141a33'],
+        [a * 0.66, '#ffffff26'],
+        [a * 1.35, '#ffffff00'],
+        [1 - z * 1.38, '#15161c00'],
+        [1 - z * 0.45, '#13151b1d'],
+        [1, '#14151b4d'],
+      ])
+      ctx.fill(front)
+      if (g.p.r > 0) {
+        ctx.globalAlpha = g.p.r
+        ctx.fillStyle = aulaGradient(ctx, 0, toe, 0, bottom, [
+          [0, '#1b141813'],
+          [0.23, '#1311160f'],
+          [0.75, '#1e1a2724'],
+          [1, '#0c0e1c74'],
+        ])
+        ctx.fill(front)
+        ctx.globalAlpha = 1
+      }
+
+      // Only the south wall receives the reflected LED. Leave the other
+      // three edges in shadow so the RGB wells never flatten the key grid.
+      if (g.p.ledPower > 0) {
+        const led = aulaLedAt(g.k.x + g.k.w * 0.5, g.k.y + g.k.h * 0.88)
+        const power = g.p.ledPower * (dark ? 0.55 : 0.78)
+        ctx.fillStyle = aulaGradient(ctx, 0, bottom - 14, 0, bottom, [
+          [0, 'rgba(' + led + ',0)'],
+          [0.7, 'rgba(' + led + ',' + power * 0.33 + ')'],
+          [1, 'rgba(' + led + ',' + power + ')'],
+        ])
+        ctx.fillRect(dx, bottom - 14, W, 14)
+      }
+      ctx.restore()
+      return rim
+    }
+
+    function aulaCrown(ctx, m) {
+      const { x, y, w, h, mat, space, crown } = m
+      const base = aulaPBT[mat],
+        dark = mat === 2
+      const c = (v) => 'rgb(' + base.map((n) => n + v).join(',') + ')'
+      // The contact dish is cylindrical on ordinary caps and convex across
+      // the depth of the space bar, with a bright rolled lip on the front.
+      ctx.fillStyle = space
+        ? aulaGradient(ctx, x, y, x, h + y, [
+            [0, c(-9)],
+            [0.12, c(4)],
+            [0.35, c(8)],
+            [0.67, c(1)],
+            [1, c(-10)],
+          ])
+        : aulaGradient(ctx, x, y, x + w, y, [
+            [0, c(-5)],
+            [0.08, c(-1)],
+            [0.34, c(-3)],
+            [0.65, c(0)],
+            [0.9, c(7)],
+            [1, c(9)],
+          ])
+      ctx.fill(crown)
+      ctx.fillStyle = aulaGradient(ctx, 0, y, 0, y + h, [
+        [0, '#ffffff21'],
+        [0.09, '#ffffff09'],
+        [0.52, '#ffffff00'],
+        [0.93, '#17192208'],
+        [1, '#15161d11'],
+      ])
+      ctx.fill(crown)
+      ctx.lineWidth = 1.18
+      ctx.strokeStyle = aulaGradient(ctx, x, y, x + w * 0.16, y + h, [
+        [0, dark ? '#ffffff49' : '#fffffffd'],
+        [0.37, dark ? '#ffffff10' : '#ffffff42'],
+        [0.84, dark ? '#0000006e' : '#ffffff23'],
+        [1, dark ? '#000000a6' : '#ffffff77'],
+      ])
+      ctx.stroke(crown)
+    }
+
+    function aulaPaintCap(ctx, g, raw, emphasis, press, fade) {
+      const { p, k } = g
+      if (g.w < 1 || g.h < 1) return
+      const m = aulaMould(g),
+        { x, y, w, h, crown, mat, space } = m
+      const u = p.ux,
+        dark = mat === 2,
+        level = clamp(g.level || 0)
+      ctx.save()
+      ctx.transform(u / 100, (p.tilt * u) / 100, (p.shear * p.uy) / 100, p.uy / 100, g.a, g.b)
+      const shell = aulaSkirt(ctx, g, m)
+      aulaCrown(ctx, m)
+      ctx.fillStyle = metalFinish(ctx)
+      ctx.globalAlpha = 0.68
+      ctx.fill(shell)
+      ctx.globalAlpha = 1
+
+      // The heat signal lives on the lower face, separated from the RGB
+      // by the shaded foot. The inlay grows from its centre on all three
+      // plastics. Keys with no activity retain their factory finish.
+      if (level && camera.q < 1) {
+        const q = level * (1 - camera.q),
+          warmth = dark ? 0.19 : 0.54
+        ctx.fillStyle = aulaGradient(ctx, 0, y, 0, y + h + 7, [
+          [0, 'rgba(255,206,141,0)'],
+          [0.32, 'rgba(255,193,113,' + 0.09 * q + ')'],
+          [0.85, 'rgba(255,166,68,' + warmth * q + ')'],
+          [1, 'rgba(255,163,58,0)'],
+        ])
+        ctx.fill(shell)
+        const length = Math.min(w * 0.75, 126) * q
+        const yy = y + h + 6.25,
+          xx = x + (w - length) / 2
+        const inlay = new Path2D()
+        inlay.roundRect(xx, yy - 1.6, length, 3.2, 1.6)
+        ctx.lineWidth = 1.5
+        ctx.strokeStyle = 'rgba(57,30,7,' + Math.min(0.62, q * 2) + ')'
+        ctx.stroke(inlay)
+        ctx.fillStyle = aulaHeatColor(q)
+        ctx.fill(inlay)
+      }
+      if (fade > 0 || press > 0) {
+        ctx.fillStyle = 'rgba(12,15,20,' + (fade * 0.51 + press * 0.085) + ')'
+        ctx.fill(shell)
+      }
+      if (emphasis > 0.001 || press > 0.001) {
+        const f = Math.max(emphasis, press)
+        ctx.lineWidth = 3.65
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,' + f + ')' : 'rgba(24,25,30,' + f * 0.83 + ')'
+        ctx.stroke(crown)
+      }
+      if (/^(KeyF|KeyJ|Numpad5)$/.test(k.code) && u > 19) {
+        const ridge = y + h - 7
+        ctx.fillStyle = aulaGradient(ctx, 0, ridge - 2, 0, ridge + 2, [
+          [0, '#ffffff'],
+          [0.46, '#ffffffbc'],
+          [0.8, '#777979ae'],
+          [1, '#515359bd'],
+        ])
+        ctx.beginPath()
+        ctx.roundRect(x + w / 2 - 8.5, ridge - 2, 17, 4, 2)
+        ctx.fill()
+      }
+      let inlaid = 0
+      if (space && displayMix) {
+        ctx.save()
+        ctx.translate(0, y + h * 0.5 - m.H / 2)
+        ctx.scale(100 / u, 100 / p.uy)
+        inlaid = inlay(ctx, g, 245)
         ctx.restore()
       }
-      if(emphasis>.005||press>.005) {
-        const a=Math.max(emphasis,press)
-        ctx.lineWidth=clamp(u*.032,.9,2.8)
-        // Like the original Ply Mac board, focus/press is a neutral outline.
-        // The inner dark trace makes it readable on a porcelain cap.
-        ctx.strokeStyle='rgba(20,21,24,'+(a*(tile.mat===2?.18:.55))+')';ctx.stroke(outline)
-        ctx.lineWidth=clamp(u*.019,.7,1.7)
-        ctx.strokeStyle='rgba(248,248,248,'+(a*.94)+')';ctx.stroke(outline)
-      }
-      const ink = tile.mat===2?'#f7f6f0':'#181b1e'
-      const inlaid=k.code==='Space'?inlay(ctx,g,243):0
-      if(inlaid<1){
-        ctx.globalAlpha*=(1-.20*fade)*(1-inlaid)
-        aulaPrint(ctx,g,tile,ink,raw)
-      }
-      if (/^(KeyF|KeyJ|Numpad5)$/.test(k.code) && u>20) {
-        const bx=x+cw*.5-u*.065, by=y+ch*.83
-        const ridge=ctx.createLinearGradient(0,by-u*.013,0,by+u*.02)
-        ridge.addColorStop(0,'rgba(255,255,255,.82)');ridge.addColorStop(.45,'rgba(226,226,217,.76)')
-        ridge.addColorStop(1,'rgba(42,40,38,.44)')
-        ctx.fillStyle=ridge;ctx.beginPath()
-        ctx.roundRect(bx,by-u*.010,u*.13,u*.025,u*.007);ctx.fill()
+      if (inlaid < 1) {
+        ctx.globalAlpha = (1 - 0.2 * fade) * (1 - inlaid)
+        aulaPrint(ctx, g, m, dark ? '#fafaf9' : '#17191c', raw)
       }
       ctx.restore()
     }

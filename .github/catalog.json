@@ -22,8 +22,8 @@
     "name": "Ply Mac",
     "file": "Ply-Mac.html",
     "title": "Mac keyboard stats",
-    "blurb": "Inspect key travel on Mac or AULA F99 Pro in one keyboard workspace. Switch models from the native layout menu.",
-    "cue": "Select E, replay its switch, or choose AULA F99 Pro from the keyboard model menu.",
+    "blurb": "Switch between Mac and AULA F99 Pro below the keyboard and compare the same typing activity on both boards.",
+    "cue": "Choose AULA F99 Pro, select E and replay the mechanical switch. Try the dial or tilt the board in Relief.",
     "alt": "A dark Mac-style keyboard with an activity graph and ranked keys."
   },
   {

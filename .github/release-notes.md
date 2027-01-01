@@ -1,6 +1,6 @@
 ## Ply 2.0
 
-**Ply Mac** is the newest iteration of Ply and the lead design for 2.0. Ply and Ply Keyboard remain available as earlier editions. The existing Ply Mac workspace now includes the AULA F99 Pro in its native model/layout selector, sharing the same keyboard statistics and top-down Heatmap.
+**Ply Mac** is the newest iteration of Ply and the lead design for 2.0. Use the **Mac / AULA F99 Pro** switch below the keyboard to compare the same activity on both models. The F99 Pro has 99 sculpted keys, a simulated rotary dial and a mechanical hold replay. Ply and Ply Keyboard remain available as earlier editions.
 
 ## Get the templates
 

@@ -8,26 +8,45 @@
 
 Pick a key to see its count and hold time, then replay the switch travel. Compare layouts and examine typing patterns across the day. The public copy uses sample data.
 
-## Select the keyboard
+## Switch keyboards
 
-The existing **Keyboard Stats** workspace now supports the **AULA F99 Pro** alongside the original Mac and Windows / Linux models. Open the keyboard model/layout dropdown under the keyboard (initially **Mac · US QWERTY** or the local keyboard legend) and select **AULA F99 Pro**. It opens in the same **top-down Heatmap** as Mac. There is no separate AULA app, download, workspace or data store.
+In **Keyboard Stats**, use **Mac / AULA F99 Pro** just below the board. Click or tap either model, or focus the switch and use Left and Right. On a phone the second label shortens to **AULA**. Both models show the same activity, date range and count labels.
 
-[![The AULA F99 Pro overhead in the existing Ply Mac keyboard workspace](images/aula-top-down.webp)](images/aula-switching.mp4)
+[![Mac above and AULA F99 Pro below, with the same sample data and model switch](images/aula-models.webp)](images/aula-switching.mp4)
 
-[Watch model switching](images/aula-switching.mp4) · [Native model chooser](images/aula-chooser.webp) · [Expanded top-down keys](images/aula-expanded.webp) · [Encoder and keypad](images/aula-detail.webp) · [Phone layout](images/aula-mobile.webp)
+[Watch the switch](images/aula-switching.mp4) · [Full dashboard](images/aula-top-down.webp) · [Layout menu](images/aula-chooser.webp) · [Expanded keys](images/aula-expanded.webp) · [Phone layout](images/aula-mobile.webp)
 
-![Same Ply Mac workspace and sample date, original Mac on the left and selected AULA F99 Pro on the right](images/aula-models.webp)
+Mac opens on first use. Ply remembers your model on reload and keeps the original keyboard's locale, optional number pad and last view when you return. The layout menu still offers **Windows / Linux**. Choosing it changes the left button to **PC**. Finish a typing session before changing models.
 
-- The F99 Pro uses its fixed White Black Grey US ANSI layout: **99 switches plus a separate rotary encoder**. Its numeric keypad remains attached, including when expanded; on a phone swipe the enlarged instrument sideways.
-- Original Mac / PC locale, optional numpad and previous standard view are restored when switching back. Count labels and statistics are shared across the models; existing local data and downloads use their original namespace and format. The selected model is retained on reload. The board cannot change hardware models during a typing session.
-- The usual Heatmap, Relief and Shortcuts actions work on both. Heatmap remains the default physical overhead view; Relief exaggerates activity heights. Select a cap to inspect its hold replay.
-- The F99 rotary encoder and light button are local simulations. The dial turns with a wheel, drag or arrow keys, presses to mute in Office mode or cycle illustrative effects in Game mode, and switches modes with a hold or M. They do not operate physical hardware or change system volume.
-- Visual reference: [official F99 Pro gallery](https://epomaker.com/products/epomaker-x-aula-f99-pro) and [AULA hardware manual](https://www.aulastar.com/uploads/soft/20250611/1-250611111G14V.pdf#page=2) (406.76 × 139.31 × 43.28 mm enclosure). The model is photograph-derived, not factory CAD or a physically measured sample. The original Mac spring/scissor witness remains intact; the F99 cutaway is a generic mechanical illustration. No product photos are embedded.
+## Explore the AULA F99 Pro
 
-The existing `index.html` is the source of truth and still opens offline. To reproduce this integration against the original Ply 2.0 keyboard at commit `eb2bd56`, provide that file to `python3 -B .github/aula/integrate.py --base path/to/original-ply-mac.html --check`. The source layers and optional pixel/model QA live in `.github/aula/` and `.github/aula-integrated/`. The usual release includes the same six templates and the same `Ply-Mac.html` download name.
+The White Black Grey model has 99 keys in a fixed US ANSI layout. The number pad stays attached. On a narrow display, expand the keyboard and swipe sideways or use the arrow keys to reach it.
 
-With the repository's Playwright dependency, Chrome and FFmpeg (libwebp/libx264), `node .github/aula-integrated/capture.cjs` regenerates the new device gallery and switching demonstration without touching the original Mac preview/recording. To repeat the Mac canvas preservation test, run `node .github/aula-integrated/qa-mac-regression.cjs path/to/original-ply-mac.html ply-mac/index.html`. The usual repository browser suite exercises the actual integrated selector, both keyboard models and their shared data.
+- **Heatmap** opens directly overhead. Amber marks show usage even with the backlight off. Use the number button to display counts on the keys.
+- **Relief** raises active keys. Select **E** and click the switch cutaway to replay the average hold. The stem, spring and moving contact follow the same timing.
+- **Shortcuts** traces the combination through the gaps between keys. The space bar shows the combination and its usage when there is room.
 
+[![Sculpted keys, status lamp, rotary dial and number pad](images/aula-detail.webp)](images/aula-relief.webp)
+
+[See the raised board in Relief](images/aula-relief.webp)
+
+Drag the dial, scroll over it or focus it and use the arrow keys. In **Office** mode it adjusts the simulated volume and a click toggles mute. Hold the dial or press **M** to enter **Game** mode, where turning adjusts brightness and clicking changes the lighting effect. The sun button restores the last brightness after switching the lights off. All controls are local simulations. They leave the computer's volume and hardware settings alone.
+
+The [product gallery](https://epomaker.com/products/epomaker-x-aula-f99-pro) and [AULA manual](https://www.aulastar.com/uploads/soft/20250611/1-250611111G14V.pdf#page=2) informed the proportions. The model uses the documented 406.76 × 139.31 × 43.28 mm enclosure and estimates the smaller details from photographs. The switch section illustrates a generic mechanical mechanism. All key shapes, lettering and materials are drawn locally.
+
+## Reproduce the integration
+
+The standalone `index.html` opens offline. To check the generated keyboard against the original Ply Mac 2.0 file, run these commands from the repository root with Python, the repository's Playwright dependency, Chrome and FFmpeg available.
+
+```sh
+mkdir -p _build
+git show eb2bd56:ply-mac/index.html > _build/original-ply-mac.html
+python3 -B .github/aula/integrate.py --base _build/original-ply-mac.html --check
+node .github/aula-integrated/qa-mac-regression.cjs _build/original-ply-mac.html ply-mac/index.html
+node .github/check.cjs
+```
+
+The reproducible source layers live in `.github/aula/`. Run `node .github/aula-integrated/capture.cjs` to refresh the model gallery and switching video. The original Mac preview and walkthrough remain available. The release keeps the same six templates and `Ply-Mac.html` download name.
 
 Press **⌘ K** or **Ctrl K** to change workspaces. Press **I** to inspect the selected design. When porting this keyboard, preserve key widths, row offsets, the resting hit area and the press and release timing.
 

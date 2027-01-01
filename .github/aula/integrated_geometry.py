@@ -31,6 +31,13 @@ def transform(s: str)->str:
 
     # AULA's affine camera is orthographic in the default Heatmap. Original
     # macProjection, macGeometry and PC projection functions are not edited.
+    one("""    function resolution(canvas, read = true) {
+      const d = clamp(window.devicePixelRatio || 1, 1, 2)""",
+        """    function resolution(canvas, read = true) {
+      // Resolve the F99's fine top print and narrow rim at two samples per
+      // axis on ordinary displays. Bound additional pixels on large panels.
+      const density = !read && isAula() && boardWidth * boardHeight <= 1600000 ? 2 : 1
+      const d = clamp(window.devicePixelRatio || 1, density, 2)""")
     one("    function keyProjection(w, h, r, extent = +extension) {",
         source('projection')+"""    function keyProjection(w, h, r, extent = +extension) {
       if (isAula()) return aulaProjection(w,h,r)""")
@@ -41,15 +48,57 @@ def transform(s: str)->str:
         source('case')+"""    function caseSurface(ctx, p) {
       if (p.aula) return aulaCaseSurface(ctx,p)""")
     one('<div class="kd-access" role="group" aria-label="Key positions"></div>', '''<div class="kd-access" role="group" aria-label="Key positions"></div>
-            <button type="button" data-aula-dial aria-label="Demo dial: volume 60%. Arrows adjust, press toggles mute, M changes mode." style="position:absolute;display:none"></button>
-            <output data-aula-status hidden style="position:absolute;pointer-events:none;z-index:3;top:3px;right:5px;padding:4px 8px;border-radius:6px;font:11px system-ui;color:#eee;background:#242628"></output>''')
+            <button type="button" data-aula-dial hidden aria-label="Demo dial: volume 60%. Arrows adjust, press toggles mute, M changes mode."></button>''')
+    one('          <span class="kd-selection flex" hidden></span>', '''          <output data-aula-status hidden></output>
+          <span class="kd-selection flex" hidden></span>''')
     one("    const dataNow = () =>",source('dial')+"    const dataNow = () =>")
+    one("    function navigateCaps(e) {", """    function revealFocusedCap() {
+      if (!isAula() || !page.classList.contains('kd-full')) return
+      const scroller = board.parentElement
+      const g = fieldGeometry.get(boardFocus)
+      if (!g || scroller.scrollWidth <= scroller.clientWidth) return
+      // Scroll only the instrument. Leave room around the focused key so
+      // the next step is easy to see without moving the whole page.
+      const margin = g.p.ux * .8
+      const left = g.cx - g.w/2 - margin
+      const right = g.cx + g.w/2 + margin
+      if (left < scroller.scrollLeft) scroller.scrollLeft = left
+      else if (right > scroller.scrollLeft + scroller.clientWidth)
+        scroller.scrollLeft = right - scroller.clientWidth
+    }
+    function navigateCaps(e) {""")
+    one("""      setHover(keyTag(boardFocus), 'map')
+      announce(targets.get(boardFocus)?.getAttribute('aria-label'))""",
+        """      revealFocusedCap()
+      setHover(keyTag(boardFocus), 'map')
+      announce(targets.get(boardFocus)?.getAttribute('aria-label'))""")
+    one("""        boardFocus = chosen?.type === 'key' && fieldGeometry.has(chosen.id) ? chosen.id : 'KeyF'
+        setHover""", """        boardFocus = chosen?.type === 'key' && fieldGeometry.has(chosen.id) ? chosen.id : 'KeyF'
+        revealFocusedCap()
+        setHover""")
+    one("""      'scroll',
+      () => {
+        if (hoverOrigin === 'map') setHover(null)""", """      'scroll',
+      () => {
+        if (hoverOrigin === 'map' && !(isAula() && boardFocus)) setHover(null)""")
 
     # The notebook/PC numpad remains detachable; the F99 never disconnects
     # its distinct physical num cluster or changes its position as a drawer.
     one("const folded = page.classList.contains('kd-full') && page.clientWidth <= 695",
         "const folded = !isAula() && page.classList.contains('kd-full') && page.clientWidth <= 695")
     one("const swap = phaseOfExchange(time)", "const swap = isAula() ? null : phaseOfExchange(time)")
+    # Keep shortcut paths visible in the narrow gaps between sculpted keys.
+    one("""        ctx.strokeStyle = '#fcfcfc'
+        ctx.lineWidth = clamp(unit * 0.036, 1, 2.65)""",
+        """        if (keys[0].k.aula) {
+          ctx.strokeStyle = '#ffdb91'
+          ctx.lineWidth = clamp(unit * .065, 1.15, 4)
+          ctx.shadowColor = '#ffae53b3'
+          ctx.shadowBlur = unit * .15
+        } else {
+          ctx.strokeStyle = '#fcfcfc'
+          ctx.lineWidth = clamp(unit * 0.036, 1, 2.65)
+        }""")
     one("!folded && camera.extent > 0 && !extension", "!isAula() && !folded && camera.extent > 0 && !extension")
     one("if (!folded && isPad(k) && camera.extent === 0) continue",
         "if (!k.aula && !folded && isPad(k) && camera.extent === 0) continue")

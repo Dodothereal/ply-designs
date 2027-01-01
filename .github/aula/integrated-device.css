@@ -1,18 +1,241 @@
 /* AULA's integral number pad never splits. At phone size the existing
    enlarged workspace scrolls the complete physical board as one instrument.
    The original Mac/PC layout CSS remains untouched. */
-@container(max-width:695px){
-  .kd-page[data-device=aula].kd-full .kd-instrument,
-  .kd-page[data-device=aula].kd-full.kd-pad-open .kd-instrument {
-    overflow-x:auto;overflow-y:hidden;height:clamp(240px,45vh,380px);
-    min-height:240px;flex:none;overscroll-behavior-x:contain;
+@container (max-width:695px) {
+  .kd-page[data-device='aula'].kd-full .kd-instrument,
+  .kd-page[data-device='aula'].kd-full.kd-pad-open .kd-instrument {
+    overflow-x: auto;
+    overflow-y: hidden;
+    height: clamp(240px, 45vh, 380px);
+    min-height: 240px;
+    flex: none;
+    overscroll-behavior-x: contain;
   }
-  .kd-page[data-device=aula].kd-full .kd-field {
-    width:max(100%,740px);right:auto;touch-action:pan-x pan-y;
+  .kd-page[data-device='aula'].kd-full .kd-field {
+    width: max(100%, 740px);
+    right: auto;
+    touch-action: pan-x pan-y;
   }
 }
-.kd-page[data-device=aula] .kd-layout {white-space:nowrap;min-width:0}
-@container(max-width:360px) {
-  .kd-page[data-device=aula] .kd-layout{font-size:11px;gap:3px}
-  .kd-page[data-device=aula] .kd-legend canvas{width:39px}
+
+/* Keep the model visible at both ends of a switch. Use the same sliding
+   segment as the view chooser. The locale belongs with the other settings. */
+.keyboard .kd-under {
+  container: keyboard-tools / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+}
+.kd-device.segment {
+  grid-column: 1;
+  justify-self: start;
+  align-items: center;
+  background: #181818;
+  box-shadow: inset 0 0 0 1px #ffffff12;
+  gap: 2px;
+}
+.kd-device.segment button {
+  gap: 7px;
+  height: 26px;
+  padding-inline: 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.kd-device.segment button.selected::before,
+.kd-device.segment .segment-track {
+  background: #313131;
+  box-shadow:
+    inset 0 0 0 1px #ffffff0d,
+    0 1px 2px #0003;
+}
+.kd-device svg {
+  opacity: 0.9;
+}
+.kd-device button:focus-visible {
+  outline-offset: 1px;
+}
+@media (pointer: coarse) {
+  .kd-device.segment button::after {
+    content: '';
+    position: absolute;
+    inset: -6px 0;
+  }
+}
+.kd-mechanism .kd-aula-leaf {
+  transform-box: view-box;
+  transform-origin: 64.5px 70.7px;
+}
+.kd-mechanism .kd-aula-shell {
+  transition: stroke var(--fast) var(--ease);
+}
+button.kd-mechanism:hover .kd-aula-shell {
+  stroke: #fff;
+}
+.kd-field [data-aula-dial] {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+.kd-field [data-aula-dial]:focus-visible {
+  outline: 1.5px solid #222328;
+  outline-offset: 4px;
+}
+/* Reuse the legend slot for the dial readout. A floating label near the
+   knob would cover the button in short windows and the enlarged view. */
+.kd-under [data-aula-status] {
+  grid-column: 2;
+  justify-self: center;
+  font-variant-numeric: tabular-nums;
+  color: #ececec;
+  background: #242424;
+  box-shadow: inset 0 0 0 1px #ffffff0f;
+  white-space: nowrap;
+  padding: 5px 8px;
+  font-size: 12px;
+  line-height: 16px;
+  border-radius: 7px;
+  pointer-events: none;
+}
+.kd-under [data-aula-status] svg {
+  display: none;
+}
+.kd-under [data-aula-status]:not([hidden]) ~ :is(.kd-legend, .kd-selection) {
+  display: none;
+}
+.kd-under .kd-options {
+  grid-column: 3;
+  justify-self: end;
+  margin: 0;
+}
+.kd-under .kd-layout {
+  flex: none;
+  margin: 0 8px 0 0;
+  white-space: nowrap;
+}
+.kd-under .kd-legend,
+.kd-under .kd-selection {
+  position: static;
+  transform: none;
+  grid-column: 2;
+  justify-self: center;
+  max-width: 154px;
+}
+.kd-under .kd-selection:not([hidden]) + .kd-legend {
+  display: none;
+}
+@container keyboard-tools (max-width: 640px) {
+  .kd-under [data-aula-status] {
+    font-size: 0;
+    padding-inline: 5px;
+    line-height: 0;
+  }
+  .kd-under [data-aula-status]::before {
+    content: attr(data-brief);
+    font:
+      11px/16px Geist,
+      sans-serif;
+  }
+  .kd-device.segment button {
+    padding-inline: 8px;
+    gap: 5px;
+  }
+  .kd-device svg {
+    display: none;
+  }
+  .kd-under .kd-layout {
+    margin: 0;
+    padding-inline: 3px;
+    gap: 4px;
+  }
+  .kd-under .kd-options {
+    gap: 1px;
+  }
+  .kd-under .kd-legend {
+    gap: 6px;
+  }
+  .kd-under .kd-legend canvas {
+    width: 68px;
+  }
+  .kd-under .kd-selection {
+    max-width: 105px;
+  }
+}
+@container keyboard-tools (max-width: 505px) {
+  .kd-product {
+    display: none;
+  }
+  .kd-under .kd-legend canvas {
+    width: 52px;
+  }
+  .kd-under .kd-layout {
+    padding-inline: 2px;
+    gap: 1px;
+  }
+  .kd-under .kd-options {
+    gap: 0;
+  }
+  .kd-under .kd-selection {
+    max-width: 85px;
+  }
+}
+@container keyboard-tools (max-width: 390px) {
+  .kd-under [data-aula-status]:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding-inline: 3px;
+  }
+  .kd-under [data-aula-status] svg {
+    display: block;
+  }
+  .kd-under [data-aula-status]::before {
+    content: attr(data-level);
+    order: 1;
+  }
+  .kd-under [data-aula-status] span {
+    position: absolute;
+  }
+  .kd-under .kd-legend {
+    gap: 4px;
+    font-size: 10px;
+  }
+  .kd-under .kd-legend canvas {
+    width: 40px;
+  }
+  .kd-under .kd-selection {
+    max-width: 70px;
+  }
+  .kd-device.segment button {
+    font-size: 11.5px;
+    padding-inline: 6px;
+  }
+  .kd-under .kd-options .ib {
+    width: 27px;
+  }
+  .kd-under .kd-layout {
+    font-size: 11px;
+  }
+}
+@container keyboard-tools (max-width: 330px) {
+  .kd-under .kd-legend span:first-child {
+    display: none;
+  }
+  .kd-under .kd-legend canvas {
+    width: 30px;
+  }
+  .kd-under .kd-selection {
+    max-width: 54px;
+  }
+  .kd-device.segment button {
+    padding-inline: 5px;
+  }
+  .kd-under .kd-options .ib {
+    width: 25px;
+  }
 }

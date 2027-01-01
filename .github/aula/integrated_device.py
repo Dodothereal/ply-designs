@@ -1,4 +1,6 @@
 """Device model selection for the existing Ply Mac keyboard workspace."""
+
+
 from pathlib import Path
 
 
@@ -15,10 +17,10 @@ def transform(s):
     let device = 'standard'
     const isAula = () => device === 'aula'
     let standardPref = {layout, apple, extension}
-    let standardView = 'map'
+    let standardView = ['relief','chords'].includes(kbPref.standardView) ? kbPref.standardView : 'map'
     function persistKeyboardOptions() {
       if (!isAula()) standardPref = {layout, apple, extension}
-      saveData('keyboard.options', {...standardPref, numerals, device})
+      saveData('keyboard.options', {...standardPref, numerals, device, standardView})
     }
 """.rstrip())
     one("    let caps = getLayout()", """    let caps = getLayout()
@@ -35,6 +37,26 @@ def transform(s):
     end=s.index('\n    const names = {',start)
     sample=s[start:end].replace('apple ?', 'sampleApple ?').replace('const used = caps.filter(', 'const used = sampleCaps.filter(')
     s=s[:start]+sample+s[end:]
+    one("""          ${miniDrop('layout', 'US QWERTY', 'kd-layout')}""", """          <div class="kd-device segment" role="group" aria-label="Keyboard model">
+            <button type="button" data-act="device" data-value="standard" aria-pressed="false" aria-keyshortcuts="ArrowLeft Home">
+              <svg width="23" height="14" viewBox="0 0 23 14" fill="none" stroke="currentColor" aria-hidden="true">
+                <rect x="1" y="1.5" width="21" height="11" rx="2.3" stroke-width="1.25"/>
+                <path d="M4 4.5h15M4 7h15" stroke-width="1.35" stroke-dasharray="1.55 1.14"/>
+                <path d="M4 9.5h1.7m2 0h7.6m2 0H19" stroke-width="1.25"/>
+              </svg><span>Mac</span>
+            </button>
+            <button type="button" data-act="device" data-value="aula" aria-pressed="false" aria-keyshortcuts="ArrowRight End" aria-label="AULA F99 Pro">
+              <svg width="28" height="14" viewBox="0 0 28 14" fill="none" stroke="currentColor" aria-hidden="true">
+                <rect x="1" y="1.5" width="26" height="11" rx="2.3" stroke-width="1.25"/>
+                <path d="M4 4.5h2m1.6 0h4m1.5 0h4m1.5 0h2.5" stroke-width="1.25"/>
+                <path d="M4 7h15M20.9 7h3.8m-3.8 2.5h3.8" stroke-width="1.35" stroke-dasharray="1.55 1.14"/>
+                <path d="M4 9.5h2m1.5 0h7m1.5 0h2.8" stroke-width="1.25"/>
+                <circle cx="23.9" cy="4.4" r="1.05" stroke="none" fill="currentColor"/>
+              </svg><span>AULA<span class="kd-product"> F99 Pro</span></span>
+            </button>
+          </div>""")
+    one("""          <div class="kd-options flex">""", """          <div class="kd-options flex">
+           ${miniDrop('layout', 'US QWERTY', 'kd-layout')}""")
     one("      page.dataset.view = view", """      page.dataset.view = view
       page.dataset.device = device""")
     one("""      setDrop('layout', legends[layout])
@@ -46,63 +68,13 @@ def transform(s):
     one("""        'Darker to lighter · ' +
 ""","""        (isAula() ? 'Amber usage meters · ' : 'Darker to lighter · ') +
 """)
-    # Keep original controls intact, including their native icon, tooltips and
-    # dimensions. Only replace the optional keypad control on the F99.
-    one("    function changeNumerals() {", """    DRAW['aula-light'] = 'M12 2.75v2.5m0 13.5v2.5M2.75 12h2.5m13.5 0h2.5M5.45 5.45l1.77 1.77m9.56 9.56 1.77 1.77m0-13.1-1.77 1.77m-9.56 9.56-1.77 1.77M12 7.7a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6Z'
-    function updateDeviceLabel() {
-      const roomy = page.clientWidth > 1080
-      const model = apple ? 'Mac' : 'PC'
-      setDrop('layout', isAula() ? 'AULA F99 Pro' : (roomy ? model + ' · ' : '') + legends[layout])
-      $a('layout').setAttribute('aria-label', isAula() ? 'Keyboard model and layout: AULA F99 Pro, ANSI US' : 'Keyboard model and layout: ' + model + ', ' + legends[layout])
-    }
-    function updateDeviceControls() {
-      updateDeviceLabel()
-      board.setAttribute('aria-label',(isAula()?'AULA F99 Pro keyboard':'Keyboard')+' heatmap. Use arrow keys to explore and Enter to select.')
-      const b=$a('numpad')
-      if (isAula() && b.dataset.hardwareGlyph !== 'aula') {
-        b.innerHTML=icon('aula-light',18)
-        b.dataset.hardwareGlyph='aula'
-      } else if (!isAula() && b.dataset.hardwareGlyph === 'aula') {
-        b.innerHTML=icon('numpad',18)
-        delete b.dataset.hardwareGlyph
-      }
-      studio.press(b, isAula() ? !!aulaDial.light : extension)
-      helpMotion(b, isAula() ? 'Toggle simulated backlight' : extension ? 'Hide number pad' : 'Show number pad')
-    }
-    function changeDevice(next, desiredApple=standardPref.apple) {
-      // Device changes are a presentation operation, not a way of editing
-      // any data or abandoning an in-progress typing session.
-      if (session) return
-      if (next === 'standard' && !isAula()) {
-        if (apple !== desiredApple) changeLayout({apple:desiredApple})
-        return
-      }
-      if (next === device) return
-      if (isAula()) hideAulaControls()
-      else {standardPref={layout, apple, extension};standardView=view}
-      device = next
-      if (isAula()) {
-        layout='us';apple=false;extension=true;view='map'
-      } else {
-        layout=standardPref.layout;apple=desiredApple;extension=standardPref.extension;view=standardView
-      }
-      // Never interpolate two incompatible topologies. Settle the newly
-      // selected model at its real geometry, retaining the native transitions
-      // for changes of view, data, keyboard locale or optional number pad.
-      exchange=null;boardTween=null;painted.clear();fieldGeometry.clear()
-      hotParts.clear();pressEffects.clear();arcSeeds.clear();arcGoal.clear()
-      readings.clear();displayMix=0;displayWant=null
-      activePointer=null;boardFocus=null
-      camera={r:+(view==='relief'),q:+isChords(),extent:+extension}
-      caps=getLayout()
-      persistKeyboardOptions()
-      clearFocus();resetFilter()
-      $k('.kd-instrument').scrollLeft=0
-      refresh(0,'device')
-      resize()
-      announce(isAula()?'AULA F99 Pro · ANSI US · top-down heatmap':(apple?'Mac':'Windows / Linux')+' · '+legends[layout])
-    }
-    function changeNumerals() {""")
+    # Replace the original menu before adding the unified controller. The
+    # direct switch and the native layout menu share one changeDevice path.
+    start = s.index('    function layoutMenu(el) {')
+    end = s.index('    function filterMenu(el) {', start)
+    s = s[:start] + s[end:]
+    controls = (Path(__file__).parent / 'integrated-controls.js').read_text(encoding="utf-8")
+    one("    function changeNumerals() {", controls.rstrip() + "\n    function changeNumerals() {")
     # Both original save sites continue to write one backwards-compatible
     # record, without replacing the standard keyboard settings with fixed ANSI.
     if s.count("saveData('keyboard.options', { layout, apple, extension, numerals })")!=2:
@@ -111,28 +83,8 @@ def transform(s):
     one("    function changeLayout(patch) {\n      beginExchange(patch)", """    function changeLayout(patch) {
       if (isAula()) return // The F99 Pro model has a fixed physical ANSI layout.
       beginExchange(patch)""")
-    start=s.index('    function layoutMenu(el) {')
-    end=s.index('    function filterMenu(el) {',start)
-    s=s[:start]+"""    function layoutMenu(el) {
-      menu(el, [
-        'Keyboard model',
-        rowItem('', 'Mac', () => changeDevice('standard',true), {active:!isAula()&&apple, disabled:!!session}),
-        rowItem('', 'AULA F99 Pro', () => changeDevice('aula'), {active:isAula(),disabled:!!session}),
-        rowItem('', 'Windows / Linux', () => changeDevice('standard',false), {active:!isAula()&&!apple,disabled:!!session}),
-        null,
-        ...(isAula() ? [
-          'ANSI US · White Black Grey',
-          rowItem('aula-light', 'Backlight', dialLight, {active:!!aulaDial.light}),
-        ] : [
-          'Key legends',
-          ...Object.keys(legends).map(k=>rowItem('',legends[k],()=>changeLayout({layout:k}),{active:k===layout})),
-          null,
-          rowItem('numpad','Number pad',()=>changeLayout({extension:!extension}),{active:extension}),
-        ])
-      ], {width:224})
-    }
-"""+s[end:]
-    one("numpad: () => changeLayout({ extension: !extension }),","numpad: () => isAula() ? dialLight() : changeLayout({ extension: !extension }),")
+    one("numpad: () => changeLayout({ extension: !extension }),","""device: (_, value) => changeDevice(value),
+      numpad: () => isAula() ? dialLight() : changeLayout({ extension: !extension }),""")
     one("""      rowItem('numpad', extension ? 'Hide number pad' : 'Show number pad', () =>
         changeLayout({ extension: !extension })
       ),""","""      ...(session ? [] : [

@@ -6,7 +6,7 @@ The recordings and screenshots show the templates running with their bundled exa
 
 ### Integrated AULA F99 Pro model
 
-The White Black Grey F99 Pro is a programmatic reconstruction within the existing Ply Mac keyboard workspace. The [EPOMAKER × AULA product gallery](https://epomaker.com/products/epomaker-x-aula-f99-pro) and the [F99 Pro manual](https://www.aulastar.com/uploads/soft/20250611/1-250611111G14V.pdf) were visual and dimensional references. No manufacturer photographs are embedded; the new keyboard gallery and silent model-switch recording show the actual running renderer. The original keyboard editions and their other materials remain unchanged. The product name identifies an independent design study, not a manufacturer-endorsed product.
+The White Black Grey F99 Pro is an independent design study drawn in code for Ply Mac. The [EPOMAKER × AULA product gallery](https://epomaker.com/products/epomaker-x-aula-f99-pro) and the [F99 Pro manual](https://www.aulastar.com/uploads/soft/20250611/1-250611111G14V.pdf) provided visual and dimensional references. The cap lettering, enclosure, dial and switch section use original vector paths. The gallery and silent demonstration show the running template with sample data. The template contains no manufacturer photographs.
 
 ### Motion and sound
 
