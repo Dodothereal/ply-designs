@@ -25128,7 +25128,7 @@ register({
     // Dimensioned injection-moulded enclosure, projected as a closed,
     // continuously rounded cross section. Only outward-facing wall surfaces
     // are painted, preserving the silhouette at changing camera elevations.
-    function caseSurface(ctx,p) {
+    function paintAulaChassis(ctx,p) {
       const {ux:u,uy,tilt,shear,columns:C,levels:H,insetX:bx,insetY:by}=p
       const x0=-bx,y0=-by,W=C+2*bx,L=H+2*by,rad=.36
       const contour=(inset,fraction)=>{
@@ -25198,6 +25198,49 @@ register({
         gradient(x0,y0,x0+W,y0+L,[[0,'#f9f8f2'],[.41,'#eeece6'],[.75,'#e7e4dc'],[1,'#d8d5ca']]))
       round(x0+.12,y0+.12,W-.24,L-.24,rad-.07,
         gradient(x0,y0,x0+W,y0+L,[[0,'#eae8e1'],[.55,'#eeece6'],[1,'#e5e2d9']]))
+      ctx.restore()
+    }
+    // Cache one exact device-pixel chassis image only after the same
+    // projection is painted twice. While a camera is transitioning we render
+    // the real mesh directly and do not allocate another backing canvas.
+    // Key travel, needle/dial, indicators and RGB all remain live.
+    let aulaChassis=null,aulaChassisKey='',aulaLastPose=''
+    function chassisLayer(ctx,p) {
+      const t=ctx.getTransform(),w=ctx.canvas.width,h=ctx.canvas.height
+      // Bound the sole texture to 48 MB at RGBA8. On larger displays the
+      // exact original vector path is used; there is no resolution fallback.
+      // In the unlit state retain direct vectors. Repeated Canvas readbacks
+      // can switch Chromium's backing to software, where the composite
+      // texture antialiases differently. This preserves the dark silhouette.
+      if(p.ledPower===0){paintAulaChassis(ctx,p);return}
+      if(w*h>12000000){
+        aulaChassis=null;aulaChassisKey='';aulaLastPose=''
+        paintAulaChassis(ctx,p);return
+      }
+      const pose=[w,h,t.a,t.b,t.c,t.d,t.e,t.f,p.ux,p.uy,p.tilt,p.shear,
+        p.r,p.studio,...p.xy(0,0)].join(':')
+      if(aulaChassisKey!==pose){
+        if(aulaLastPose!==pose){
+          aulaLastPose=pose;paintAulaChassis(ctx,p);return
+        }
+        if(!aulaChassis)aulaChassis=document.createElement('canvas')
+        if(aulaChassis.width!==w)aulaChassis.width=w
+        if(aulaChassis.height!==h)aulaChassis.height=h
+        const c=aulaChassis.getContext('2d')
+        c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h)
+        c.setTransform(t.a,t.b,t.c,t.d,t.e,t.f)
+        paintAulaChassis(c,p);aulaChassisKey=pose
+      }
+      aulaLastPose=pose
+      ctx.save();ctx.setTransform(1,0,0,1,0,0)
+      ctx.drawImage(aulaChassis,0,0);ctx.restore()
+    }
+    function caseSurface(ctx,p) {
+      chassisLayer(ctx,p)
+      const {ux:u,uy,tilt,shear,columns:C,levels:H,insetY:by}=p
+      const [x,y]=p.xy(0,0)
+      ctx.save();ctx.transform(u,u*tilt,uy*shear,uy,x,y)
+      const round=(x,y,w,h,r,fill)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill()}
       const illumination=p.ledPower
       const plate=aulaRGBPlate()
       const glow=(path)=>{

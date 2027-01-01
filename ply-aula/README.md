@@ -33,6 +33,26 @@ The two actual renders below use the same sample date, browser size, projection 
 
 The checked-in HTML is the file to open. To regenerate it, run `python3 -B .github/aula/build.py` from the repository root. The generator takes the shell, typography, keyboard statistics, charting and native interactions from `ply-mac/index.html`, and adds the F99 Pro's dedicated geometry, finish and Studio presentation. `python3 -B .github/aula/build.py --check` detects stale generated output. Settings for this edition use a separate storage namespace.
 
+When illuminated, the enclosure mesh is cached only after the exact projection has settled, at the current canvas resolution. The unlit model and canvases above 12 million backing pixels use the original vector path; the former also avoids a repeated Chromium canvas-readback regression. Lighting, knob position, indicators and cap animation remain live. Camera transitions are still drawn as vectors.
+
 The repository’s browser regression suite includes the F99 Pro. To reproduce the screenshots and silent H.264 demo, install the repository’s Playwright dependency, Chrome and an FFmpeg build with libwebp and libx264, then run `node .github/aula/qa-capture.cjs`. Set `CHROME_BIN` or `FFMPEG` if they are not on your path; set `AULA_BASELINE` to a local V1 HTML file to reproduce the optional two-render comparison.
+
+For a controlled responsiveness comparison, run `node .github/aula/qa-benchmark.cjs path/to/v1.html ply-aula/index.html`. It alternates three 40-click browser trials per edition at a fixed clock, 1440 × 900 and DPR 1. Its event-to-second-animation-frame result is a browser responsiveness estimate, not display input-to-photon timing or physical-hardware latency.
+
+### Measured tradeoff
+
+On an Apple M2 with Chrome 159 at 1440 × 900 (DPR 1), the final V2 was compared with V1 using 120 trusted physical Map/Relief clicks per version, three interleaved trials each:
+
+| Metric | V1 | V2 |
+| --- | ---: | ---: |
+| Event → second animation frame, median | 26 ms | 30 ms |
+| Event → second animation frame, p95 | 33 ms | 37 ms |
+| Transition animation-frame interval, p95 | 18 ms | 22 ms |
+| Median script work per trial, CDP | 390.95 ms | 787.84 ms |
+| Median total task time per trial, CDP | 900.89 ms | 1401.44 ms |
+
+The richer material, chassis and switch renderer costs more CPU than V1. In a separate pre-cache run, median script work was 815.34 ms and total task time was 1452.60 ms; the cache reduces repeat geometry work, but the separate measurements do not establish an input-latency speedup.
+
+To check the cache without changing the product, compare with the preserved pre-cache standalone using `node .github/aula/qa-pixels.cjs path/to/pre-cache.html ply-aula/index.html`. At three viewport sizes and device-pixel ratios, the lit-state screenshot comparison had very small edge-antialias differences (worst average channel delta below 0.003/255); after repeated canvas readbacks, the three unlit and three expanded-unlit states matched raw RGBA exactly. The other states are not claimed to be pixel-identical.
 
 [All templates](../README.md) · [Credits](../CREDITS.md)
