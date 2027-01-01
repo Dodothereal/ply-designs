@@ -53,10 +53,12 @@ def build() -> str:
             from geometry import transform as geometry
             from finish import transform as finish
             content = finish(geometry(content))
+            from studio import transform as studio
+            content = studio(content)
             content = once(content, "name: 'Keyboard Stats',", "name: 'AULA F99 Pro',")
             content = once(content, '<div class="kd-live" data-ui="Typing session" hidden></div>', (HERE/'specimen.html').read_text(encoding='utf-8').strip()+'\n        <div class="kd-live" data-ui="Typing session" hidden></div>')
         if element == 'style' and name == 'keyboard':
-            content += '\n'+(HERE/'specimen.css').read_text(encoding='utf-8')
+            content += '\n'+(HERE/'specimen.css').read_text(encoding='utf-8') + '\n' + (HERE/'studio.css').read_text(encoding='utf-8')
         return f'<{element} data-part="{name}">{content}</{element}>'
     return BLOCK.sub(part, source)
 

@@ -29,11 +29,22 @@ def transform(s: str) -> str:
 """)
     one("let extension = !!kbPref.extension", "let extension = true // Built-in, not an optional numeric extension.")
     one("const padX = () => mainWidth() + 0.36", "const padX = () => 16.35")
-    one("          ...extraKeys,", "          ...extraKeys, 'LaunchApp2',")
+    span("    const codes = [", "    const byCode = new Map()", "")
     one("      NumLock: 'Num',", "      LaunchApp2: 'Calculator',\n      NumLock: 'Num',")
     one("if (/^(F\\d|Audio|Media|Eject)/.test(c))", "if (/^(F\\d|Audio|Media|Eject|LaunchApp2)/.test(c))")
     span("      // One unit is the centre-to-centre", "      const meta = [...a]", source('layout'))
-    one("return a.filter((k) => extension || !isPad(k))", "return a")
+    span("      const meta = [...a]", "    const pad = (n)", """      byCode.clear()
+      for (const k of a) byCode.set(k.code, k)
+      return a
+    }
+""")
+    one("    let caps = getLayout()", """    let caps = getLayout()
+    // Physical inventory is the authority for capture, imports, grouping and
+    // ranking. A key from an unrelated keyboard must not skew this specimen.
+    const codes = caps.map(k => k.code)
+    const codeSet = new Set(codes)""")
+    one("throw Error('Choose a valid Ply keyboard backup.')", "throw Error('Choose a valid Ply backup containing only physical AULA F99 Pro keys.')")
+    one("throw Error('Unknown physical key code. Use codes such as KeyA, Digit1 or Space.')", "throw Error('This key code does not exist on the AULA F99 Pro. Use its physical ANSI key codes, such as KeyA, Digit1 or Space.')")
     one("caps.filter((k) => !isPad(k) && k.code !== 'Fn' && k.code !== readingKey)", "caps.filter((k) => k.code !== 'Fn')")
     span("    function keyProjection(", "    function keyAt(", source('projection'))
     span("    function caseSurface(", "    function foldedPlan(", source('case'))
@@ -46,6 +57,8 @@ def transform(s: str) -> str:
     one("studio.press($a('numpad'), extension)","studio.press($a('numpad'), !!aulaDial.light)")
     one("helpMotion($a('numpad'), extension ? 'Hide number pad' : 'Show number pad')", "helpMotion($a('numpad'), 'Toggle simulated backlight')")
     one("ib('numpad', 'Show number pad', 'numpad'", "ib('numpad', 'Toggle simulated backlight', 'numpad'")
+    # Mechanical travel remains physical, independent of statistics height.
+    one('        const sunk =\n          press *\n            (p.edge * 0.865 + camera.r * p.uy * heat * 0.315 * (apple && k.h === 0.5 ? 0.48 : 1)) +\n          hot.outline * camera.q * p.edge * 0.62', '        const sunk = press * p.edge + hot.outline * camera.q * p.edge * .38')
     # Swapping the number pad would describe a different product. Do not retain
     # a fake geometry selector; provide a keyboard-operable control surface.
     span("    function changeLayout(patch) {", "    function changePlot(", "")
@@ -66,8 +79,13 @@ def transform(s: str) -> str:
         changeLayout({ extension: !extension })
       )""","""rowItem('numpad', 'Toggle simulated backlight', dialLight)""")
     one("        dragState?.stop?.()", """        clearTimeout(dialTimer)
+        clearTimeout(modeFlashTimer)
+        aulaDial.down = 0
+        aulaDial.flash = 0
         clearTimeout(statusTimer)
         dragDial = null
         aulaDialStatus.hidden = true
         dragState?.stop?.()""")
+    s = s.replace("if (e.getModifierState) lockLamp = e.getModifierState('CapsLock')",
+        "if (e.getModifierState) { lockLamp = e.getModifierState('CapsLock'); if (e.code === 'NumLock') aulaDial.num = e.getModifierState('NumLock') }")
     return s

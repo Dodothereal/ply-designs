@@ -21,6 +21,13 @@
       row(['ArrowUp'], y0 + 3, 4, 14)
       row(['ArrowLeft', 'ArrowDown', 'ArrowRight'], y0 + 4, 5, 13)
       numpad.forEach((keys, i) => row(keys, y0 + i, 7, 16.35))
-      for (const k of a) k.aula = true
+      for (const k of a) {
+        k.aula=true
+        // Conventional touch-typing fingers. Number pad finger ranges use
+        // its true four column geometry; zero belongs to the right thumb.
+        if(k.code==='Numpad0')k.f=5
+        else if(k.i===7)k.f=6+Math.min(3,Math.max(0,Math.round(k.x-padX())))
+        else if(k.code==='Fn'||k.i===6||k.code==='Delete'||k.code==='ScrollLock'||k.code==='LaunchApp2')k.f=9
+      }
       // Back-to-front paint order also governs hit tests for extruded caps.
       a.sort((a, b) => a.y - b.y || a.x - b.x)

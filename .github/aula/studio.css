@@ -1,0 +1,17 @@
+/* The fourth mode uses the same native animated segment, rather than a new
+   application shell. Its factory profile is independent of sample usage. */
+.aula-mode-definition{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;color:#a6a6a6;font-size:11.5px;font-weight:470;font-variant-numeric:tabular-nums;letter-spacing:-.012em}
+.aula-mode-definition[hidden]{display:none}
+.kd-page[data-view=specimen] .kd-options [data-act=numerals]{opacity:.24;cursor:default}
+.kd-page[data-view=specimen] .kd-legend{display:none}
+.kd-modes [aria-label="Studio view"] .i{stroke-width:1.55}
+@container(max-width:1300px){.kd-overview{gap:20px}.kd-modes.segment button{padding-inline:7px;gap:4px}}
+@container(max-width:1180px){.kd-modes.segment button{padding-inline:0}}
+@container(max-width:970px){.aula-size{display:none}.kd-selection:not([hidden])~.aula-mode-definition{display:none}}
+@container(max-width:690px){.kd-overview{gap:9px}.kd-modes.segment button{min-width:32px}.aula-mode-definition{display:none}}
+@container(max-width:430px){.kd-modes.segment button{width:32px;min-width:32px}.kd-modes.segment{gap:1px;padding:3px}.kd-current{gap:5px}}
+@container(max-width:350px){.kd-modes.segment button{width:28px;min-width:28px}.kd-change{display:none}.aula-mode-note{display:none}}
+@media(prefers-reduced-motion:reduce){.kd-modes.segment button{transition:none}}
+
+.aula-usage-label{font-size:11px;color:#969696}
+@container(max-width:1180px){.aula-usage-label{display:none}}

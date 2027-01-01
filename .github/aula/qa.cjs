@@ -74,10 +74,19 @@ async function aulaTest(browser, file) {
         await p.mouse.move(knob.x,knob.y); await p.mouse.wheel(0,-50)
         await p.waitForFunction(()=>document.querySelector('[data-aula-status]').textContent.includes('64%'))
         await p.mouse.down(); await p.mouse.move(knob.x+10,knob.y,{steps:5}); await p.mouse.up()
-        assert.match(await status.textContent(), /72%/)
+        assert.ok(Number((await status.textContent()).match(/(\d+)%/)?.[1])>64,'Dragging the rotary control should increase the simulated volume')
+        // Drag around the actual projected rim, crossing a quarter turn.
+        const box=await dial.boundingBox(), rx=box.width*.34, ry=box.height*.34
+        const beforeTurn=Number((await status.textContent()).match(/(\d+)%/)?.[1])
+        await p.mouse.move(knob.x+rx,knob.y); await p.mouse.down()
+        for(let i=1;i<=8;i++){const a=i*Math.PI/16;await p.mouse.move(knob.x+Math.cos(a)*rx,knob.y+Math.sin(a)*ry)}
+        await p.mouse.up();assert.ok(Number((await status.textContent()).match(/(\d+)%/)?.[1])>beforeTurn,'Rotating the rim should change volume')
         await p.mouse.move(knob.x,knob.y); await p.mouse.down(); await pause(p,800); await p.mouse.up()
         assert.match(await status.textContent(), /backlight/i)
-        await p.mouse.click(knob.x,knob.y); assert.match(await status.textContent(), /0%/)
+        await p.mouse.click(knob.x,knob.y); assert.match(await status.textContent(), /Ice.*74%/)
+        await p.mouse.click(knob.x,knob.y); assert.match(await status.textContent(), /Sunset.*74%/)
+        await p.locator('[data-act=numpad]').click();assert.match(await status.textContent(), /0%/)
+        await p.locator('[data-act=numpad]').click();assert.match(await status.textContent(), /74%/)
       }
       await mode(p,'chords'); await mode(p,'map')
       if(width===390) {

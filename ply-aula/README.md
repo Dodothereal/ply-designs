@@ -1,27 +1,38 @@
 # Ply · AULA F99 Pro
 
-An interactive study of the **White Black Grey**, US ANSI AULA F99 Pro in the same keyboard workspace as [Ply Mac](../ply-mac/). The keyboard is rendered locally with Canvas, not drawn over a photograph. The edition is independent of the manufacturer.
+An interactive reconstruction of the **White Black Grey**, US ANSI AULA F99 Pro in the same keyboard workspace as [Ply Mac](../ply-mac/). This second pass separates the actual keyboard's shape and finish from the data drawn on it. The instrument is drawn and lit locally in Canvas, not drawn over a photograph.
 
-[Standalone HTML](index.html) · [Silent screen recording](demo.mp4) · [Instrument close-up](images/instrument.webp)
+[Standalone HTML](index.html) · [Silent screen recording](demo.mp4) · [Physical Studio view](images/studio-instrument.webp)
 
-[![The White Black Grey keyboard in the Ply activity workspace](preview.webp)](images/workspace.webp)
+[![Studio projection of the F99 Pro's factory profile](images/studio.webp)](images/studio-instrument.webp)
 
 ## Try it
 
 1. Download `index.html` and open it directly in a modern browser. No server, network connection or sign-in is required. The initial statistics are fictional sample data.
-2. Select a cap or use the keyboard map’s arrow-key navigation. Inspect its count and hold time; select the same cap again to return to the whole instrument. **Relief** changes the projection and uses height to encode activity, not the physical height of an individual switch. **Shortcuts** traces the combinations.
-3. Click the encoder to mute, rotate it with a drag or wheel, or hold it to switch between volume and lighting. With the dial focused, use arrow keys to turn, Enter to press, or M to change modes. On a phone, expand the instrument and swipe it horizontally for larger targets. The dial is an interface simulation: it does not change your computer’s sound settings or configure a physical keyboard.
+2. Select a cap or use the keyboard map’s arrow-key navigation. Inspect its count and hold time; select the same cap again to return to the whole instrument. The schematic cutaway shows a generic MX-compatible spring; long keys also have schematic stabilizers.
+3. Switch between the four views with the toolbar or **1 / 2 / 3 / 4**. **Heatmap** uses an amber inlay to show relative activity independently of each key’s stock color. **Relief** adds data-driven height. **Shortcuts** traces the combinations. **Studio** shows only the physical row profile, plain original legends and material finish; other views and count preferences remain available when switching back.
+4. In the simulated Office mode, click the encoder to mute and turn it with a drag or wheel to adjust volume. Hold the dial to enter Game mode; turn to adjust light and press to cycle illustrative RGB effects. With the dial focused, use arrow keys to turn, Enter to press, or M to change modes. The separate light icon toggles simulated illumination. The encoder does not change your computer’s sound settings or configure a physical keyboard.
+5. On a phone, expand the instrument and swipe it horizontally for larger targets. A typing session counts supported physical F99 Pro key positions only while the board is in its active recording state.
 
 ## Model notes
 
-- **Layout:** 99 switches plus a separate pressable rotary encoder, not 100 switches. The six rows contain 16 / 19 / 19 / 17 / 17 / 11 keys. The function banks, narrow navigation column, arrows and number pad retain their separate positions. The manual lists a 406.76 × 139.31 × 43.28 mm enclosure; this is a visual reconstruction, not manufacturing CAD.
-- **Finish:** the top-printed White Black Grey set has porcelain alphas, grey modifiers, dark accents, an off-white case and a machined-looking encoder ring. Material and lighting are reconstructed from photographs, not measured physical samples.
-- **References:** [official EPOMAKER × AULA F99 Pro listing](https://epomaker.com/products/epomaker-x-aula-f99-pro), [White Black Grey top view](https://epomaker.com/cdn/shop/files/IMG_0643.png), [AULA F99 Pro guide, layout on p. 2](https://www.aulastar.com/uploads/soft/20250611/1-250611111G14V.pdf#page=2). No manufacturer photography is embedded or redistributed.
+- **Layout:** 99 switches plus a separate pressable rotary encoder, not 100 switches. The six rows contain 16 / 19 / 19 / 17 / 17 / 11 keys. The function banks, narrow navigation column, arrows and number pad retain their separate positions. The manual lists a 406.76 × 139.31 × 43.28 mm enclosure. The silhouette uses those documented dimensions with photo-derived sculpted profiles and case details; this is a visual reconstruction, not manufacturing CAD.
+- **Finish:** the top-printed White Black Grey set has porcelain alphas, grey modifiers, dark accents, an off-white case and a silver encoder. Separate keycap crown, heel and switch height, object-space matte microtexture, plate apertures, local RGB illumination and the case's upper and lower housing are drawn programmatically.
+- **Input:** the model's real inventory governs keyboard recording and imports. Unsupported physical codes from other boards are not shown as phantom switches. Imports of unrelated keys are rejected with an explanation. The rotary control, lighting modes and MX cutaway are illustrative rather than device firmware or exact supplied switch claims.
+- **References:** [official EPOMAKER × AULA F99 Pro listing](https://epomaker.com/products/epomaker-x-aula-f99-pro), [White Black Grey top view](https://epomaker.com/cdn/shop/files/IMG_0643.png), [AULA F99 Pro guide, layout on p. 2 and knob operation on p. 6](https://www.aulastar.com/uploads/soft/20250611/1-250611111G14V.pdf#page=2). No manufacturer photography is embedded or redistributed. Colors, exact optical finish and component shape have not been physically measured.
+
+## See the iteration
+
+The two actual renders below use the same sample date, browser size, projection and expanded layout. V1 is left; V2 is right.
+
+![Expanded Heatmap render from V1 and V2 side-by-side](images/comparison.webp)
+
+[Heatmap workspace](images/workspace.webp) · [Relief and hold inspection](images/relief.webp) · [Encoder and keypad](images/detail.webp) · [Phone layout](images/mobile.webp)
 
 ## Development
 
-The checked-in HTML is the file to open. To regenerate it, run `python3 -B .github/aula/build.py` from the repository root. The generator takes the shell, typography, keyboard statistics, charting and native interactions from `ply-mac/index.html`, and adds the F99 Pro's dedicated geometry and finish. `python3 -B .github/aula/build.py --check` detects stale generated output. Settings for this edition use a separate storage namespace.
+The checked-in HTML is the file to open. To regenerate it, run `python3 -B .github/aula/build.py` from the repository root. The generator takes the shell, typography, keyboard statistics, charting and native interactions from `ply-mac/index.html`, and adds the F99 Pro's dedicated geometry, finish and Studio presentation. `python3 -B .github/aula/build.py --check` detects stale generated output. Settings for this edition use a separate storage namespace.
 
-To reproduce the screenshots and silent H.264 demo, install the repository’s Playwright dependency, Chrome and an FFmpeg build with libwebp and libx264, then run `node .github/aula/qa-capture.cjs`. Set `CHROME_BIN` or `FFMPEG` if they are not on your path.
+The repository’s browser regression suite includes the F99 Pro. To reproduce the screenshots and silent H.264 demo, install the repository’s Playwright dependency, Chrome and an FFmpeg build with libwebp and libx264, then run `node .github/aula/qa-capture.cjs`. Set `CHROME_BIN` or `FFMPEG` if they are not on your path; set `AULA_BASELINE` to a local V1 HTML file to reproduce the optional two-render comparison.
 
 [All templates](../README.md) · [Credits](../CREDITS.md)

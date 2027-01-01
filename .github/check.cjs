@@ -408,6 +408,8 @@ async function main() {
     if (item.folder === 'ply-aula') {
       const { aulaTest } = require('./aula/qa.cjs')
       await withBrowsers(1, (browser) => aulaTest(browser, file))
+      const { aulaDeepTest } = require('./aula/qa-deep.cjs')
+      await withBrowsers(1, (browser) => aulaDeepTest(browser, file))
     }
     if (item.kit) {
       await withBrowsers(2, (a, b) => callTest(a, b, pathToFileURL(file).href, false))

@@ -1,6 +1,6 @@
 ## Ply 2.0
 
-**Ply AULA F99 Pro** brings a 99-key mechanical layout and rotary encoder to Ply Mac’s interactive keyboard workspace. Ply Mac and the earlier editions remain available unchanged.
+**Ply AULA F99 Pro** brings a 99-key mechanical layout, simulated dual-mode rotary encoder and independently lit physical Studio view to Ply Mac’s interactive keyboard workspace. Heatmap and Relief retain separate activity encodings. Ply Mac and the earlier editions remain available unchanged.
 
 ## Get the templates
 
