@@ -309,9 +309,10 @@ async function viewTest(b, item) {
       await p.locator('#inspector [data-act=download]').waitFor()
       await p.keyboard.press('Escape')
       await click(p, '#bar [data-shell=search]')
-      await p.locator('.searchbar input').fill('Photos')
+      const destination = item.folder === 'ply-aula' ? 'Notes' : 'Photos'
+      await p.locator('.searchbar input').fill(destination)
       await p.locator('.searchbar input').press('Enter')
-      await p.locator('.workspace.photos').waitFor()
+      await p.locator('.workspace.' + destination.toLowerCase()).waitFor()
     } else if (item.folder === 'spris') {
       await click(p, '.feature .action-line [data-do=details]')
       await p.locator('.detail').waitFor()
@@ -404,6 +405,10 @@ async function main() {
     if (folder)
       assert.equal(digest, sha(fs.readFileSync(path.join(root, item.folder, 'index.html'))))
     await withBrowsers(1, (b) => viewTest(b, item))
+    if (item.folder === 'ply-aula') {
+      const { aulaTest } = require('./aula/qa.cjs')
+      await withBrowsers(1, (browser) => aulaTest(browser, file))
+    }
     if (item.kit) {
       await withBrowsers(2, (a, b) => callTest(a, b, pathToFileURL(file).href, false))
       if (folder) {
@@ -414,7 +419,7 @@ async function main() {
     }
     assert.deepEqual(concerns, [])
   }
-  console.log('All six browser checks passed')
+  console.log(`All ${catalog.length} template browser checks passed`)
 }
 main().catch((e) => {
   console.error(

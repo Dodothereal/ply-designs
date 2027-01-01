@@ -1,0 +1,8 @@
+/* A quiet specimen caption; the instrument, not the surrounding chrome,
+   carries the material palette. All positioning follows Ply's fluid columns. */
+.aula-nameplate,.aula-identity,.aula-finish{display:flex;align-items:center}
+.aula-nameplate{flex:0 0 auto;justify-content:space-between;gap:12px;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:11px;line-height:1.3;letter-spacing:.015em;color:var(--hint)}
+.aula-identity{gap:9px;min-width:0}.aula-identity b{font-size:12px;font-weight:580;color:var(--text);letter-spacing:-.02em}.aula-identity i{width:3px;height:12px;border-radius:4px;background:#d3d0c8}
+.aula-finish{gap:7px;white-space:nowrap}.aula-finish i{width:19px;height:7px;background:linear-gradient(to right,#edeae2 0 33.3%,#97948c 33.3% 66.6%,#47484a 66.6%);border-radius:1.5px;box-shadow:0 0 0 1px #ffffff15}
+.kd-page.kd-counting .aula-nameplate{display:none}
+@media (max-width:695px){.aula-nameplate{margin:8px 0 0;padding-top:7px;font-size:10px}.aula-identity b{font-size:11px}.aula-identity{gap:6px}.aula-finish{gap:5px}.kd-page.kd-full .kd-instrument,.kd-page.kd-full.kd-pad-open .kd-instrument{overflow-x:auto;overflow-y:hidden;height:clamp(240px,45vh,380px);min-height:240px;flex:none;overscroll-behavior-x:contain}.kd-page.kd-full .kd-field{width:max(100%,740px);right:auto;touch-action:pan-x pan-y}}

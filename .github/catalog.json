@@ -27,6 +27,15 @@
     "alt": "A dark Mac-style keyboard with an activity graph and ranked keys."
   },
   {
+    "folder": "ply-aula",
+    "name": "Ply AULA F99 Pro",
+    "file": "Ply-AULA-F99-Pro.html",
+    "title": "Mechanical keyboard study",
+    "blurb": "Inspect the White Black Grey F99 Pro: 99 sculpted keys, a rotary encoder and a compact 96% ANSI footprint. The board and the graphs share one live model.",
+    "cue": "Pick a key, turn the dial and switch to Relief.",
+    "alt": "An ivory, grey and graphite AULA F99 Pro mechanical keyboard rendered in the Ply keyboard dashboard."
+  },
+  {
     "folder": "spris",
     "name": "Spris",
     "file": "Spris.html",

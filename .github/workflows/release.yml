@@ -10,6 +10,7 @@ on:
       - 'CREDITS.md'
       - '.github/catalog.json'
       - '.github/check.cjs'
+      - '.github/aula/**'
       - '.github/package*.json'
       - '.github/release.py'
       - '.github/release-notes.md'
@@ -38,6 +39,8 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
+      - name: Verify the AULA edition matches its source and current Ply Mac shell
+        run: python3 -B .github/aula/build.py --check
       - name: Package every root template and both call app kits
         run: python3 -B .github/release.py dist
       - name: Check offline use and two-way calls in Chrome

@@ -2,6 +2,10 @@
 
 The recordings and screenshots show the templates running with their bundled examples. The credits below apply to the examples and to their appearances in the recordings. Keep the relevant notices when reusing these materials. If you are building a product, bring your own portraits, footage and project data.
 
+## Ply AULA F99 Pro
+
+The F99 Pro edition adapts the keyboard workspace, interface, fonts and sample statistics from Ply Mac. Its keycap moulds, chassis, rotary encoder and lighting are drawn programmatically. The screenshots and silent demonstration are captures of that model, not product photographs. The [EPOMAKER × AULA product gallery](https://epomaker.com/products/epomaker-x-aula-f99-pro) (White Black Grey) and the [AULA F99 Pro manual](https://www.aulastar.com/uploads/soft/20250611/1-250611111G14V.pdf) were visual and dimensional references. AULA and EPOMAKER are used for identification; this is an independent study and not a manufacturer-endorsed product.
+
 ## Ply, Ply Keyboard and Ply Mac
 
 ### Motion and sound
