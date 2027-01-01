@@ -4,7 +4,7 @@ Every template lives in its own **top-level folder**. The working `index.html` i
 
 **Copy the design directly.** Match the original layout, spacing, typography, SVG paths, timing, easing and responsive behavior as closely as possible. Interpret only the parts for which no design exists.
 
-[Open the library](https://ply-designs.dodothereal.chatgpt.site/) · [Download all six HTML files](https://github.com/Dodothereal/ply-designs/releases/latest/download/Ply-Designs.zip) · [Latest release](https://github.com/Dodothereal/ply-designs/releases/latest)
+[Open the library](https://ply-designs.dodothereal.chatgpt.site/) · [Download all seven HTML files](https://github.com/Dodothereal/ply-designs/releases/latest/download/Ply-Designs.zip) · [Latest release](https://github.com/Dodothereal/ply-designs/releases/latest)
 
 [![Ply switching from a terrain chart to a heatmap, daily bars and a flow diagram.](ply/motion.webp)](https://ply-designs.dodothereal.chatgpt.site/?watch=ply)
 
@@ -16,7 +16,8 @@ Download one HTML file and open it in a browser. No build step or account is req
 | --- | --- | --- | --- |
 | [**Ply**](ply/) | Workspaces, controls and animated SVGs | [Open](https://ply-designs.dodothereal.chatgpt.site/ply/) · [Watch MP4](https://cdn.jsdelivr.net/gh/Dodothereal/ply-designs@main/ply/demo.mp4) | [HTML](https://github.com/Dodothereal/ply-designs/releases/latest/download/Ply.html) |
 | [**Ply Keyboard**](ply-keyboard/) | Key counts, holds and shortcut combinations | [Open](https://ply-designs.dodothereal.chatgpt.site/ply-keyboard/) · [Watch MP4](https://cdn.jsdelivr.net/gh/Dodothereal/ply-designs@main/ply-keyboard/demo.mp4) | [HTML](https://github.com/Dodothereal/ply-designs/releases/latest/download/Ply-Keyboard.html) |
-| [**Ply Mac**](ply-mac/) (Ply 2.0, newest) | Switch between Mac and AULA F99 Pro, then replay a keypress | [Open](https://ply-designs.dodothereal.chatgpt.site/ply-mac/) · [Watch MP4](https://cdn.jsdelivr.net/gh/Dodothereal/ply-designs@main/ply-mac/demo.mp4) · [Watch the switch](ply-mac/images/aula-switching.mp4) | [HTML](https://github.com/Dodothereal/ply-designs/releases/latest/download/Ply-Mac.html) |
+| [**Ply Mac**](ply-mac/) | Switch between Mac and AULA F99 Pro, then replay a keypress | [Open](https://ply-designs.dodothereal.chatgpt.site/ply-mac/) · [Watch MP4](https://cdn.jsdelivr.net/gh/Dodothereal/ply-designs@main/ply-mac/demo.mp4) · [Watch the switch](ply-mac/images/aula-switching.mp4) | [HTML](https://github.com/Dodothereal/ply-designs/releases/latest/download/Ply-Mac.html) |
+| [**Ply Trackpad**](ply-trackpad/) | Map clicks and swipe paths, then replay a session | [Open](https://ply-designs.dodothereal.chatgpt.site/ply-trackpad/) · [Watch MP4](https://cdn.jsdelivr.net/gh/Dodothereal/ply-designs@main/ply-trackpad/demo.mp4) | [HTML](https://github.com/Dodothereal/ply-designs/releases/latest/download/Ply-Trackpad.html) |
 | [**Spris**](spris/) | Streaming, playback and downloads | [Open](https://ply-designs.dodothereal.chatgpt.site/spris/) · [Watch MP4](https://cdn.jsdelivr.net/gh/Dodothereal/ply-designs@main/spris/demo.mp4) | [HTML](https://github.com/Dodothereal/ply-designs/releases/latest/download/Spris.html) |
 | [**Tandem**](tandem/) | Two cameras and two screens with a floating dock | [Open](https://ply-designs.dodothereal.chatgpt.site/tandem/) · [Watch MP4](https://cdn.jsdelivr.net/gh/Dodothereal/ply-designs@main/tandem/demo.mp4) | [HTML](https://github.com/Dodothereal/ply-designs/releases/latest/download/Tandem.html) · [App kit](https://github.com/Dodothereal/ply-designs/releases/latest/download/Tandem-app.zip) |
 | [**Tandem Ply**](tandem-ply/) | Side controls and a draggable screen divider | [Open](https://ply-designs.dodothereal.chatgpt.site/tandem-ply/) · [Watch MP4](https://cdn.jsdelivr.net/gh/Dodothereal/ply-designs@main/tandem-ply/demo.mp4) | [HTML](https://github.com/Dodothereal/ply-designs/releases/latest/download/Tandem-Ply.html) · [App kit](https://github.com/Dodothereal/ply-designs/releases/latest/download/Tandem-Ply-app.zip) |
@@ -40,6 +41,8 @@ Verify the result against the original during transitions and at rest.
 
 Select any screenshot to watch that template in use.
 
+[![Ply Trackpad showing clicks, swipe trails, the activity timeline and the direction chart.](ply-trackpad/preview.webp)](https://ply-designs.dodothereal.chatgpt.site/?watch=ply-trackpad)
+
 | [Ply](ply/) | [Spris](spris/) |
 | --- | --- |
 | [![A terrain chart of sample token usage with model and cache breakdowns.](ply/preview.webp)](https://ply-designs.dodothereal.chatgpt.site/?watch=ply) | [![Spris showing Charge above a row of film covers.](spris/preview.webp)](https://ply-designs.dodothereal.chatgpt.site/?watch=spris) |
@@ -54,7 +57,7 @@ Select any screenshot to watch that template in use.
 
 ## Running the apps
 
-**Ply** opens with sample data in all three editions. Keep personal usage logs and keyboard recordings out of public templates.
+**Ply** opens with sample data in all four editions. Both Ply Mac and Ply Trackpad include Keyboard Stats and Trackpad Stats. Browser sessions capture gestures on the illustrated pad. To map physical touches, use the [optional Mac recorder](ply-trackpad/#record-physical-positions-on-a-mac). Keep personal usage logs and recordings out of public templates.
 
 **Spris** includes a compact copy of *Charge* for offline playback in the download. Other films stream from their public hosts. Scenes stay hidden until you select them.
 

@@ -145,6 +145,9 @@
                   active: extension,
                 }),
               ]),
+          ...(studio.canOpen('trackpad') && !session
+            ? [null, rowItem('trackpad', 'Trackpad Stats', () => workspace('trackpad'))]
+            : []),
         ],
         { width: 224 }
       )

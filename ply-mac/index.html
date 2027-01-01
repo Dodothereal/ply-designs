@@ -273,7 +273,7 @@ with others.
 
 The OFL allows the licensed fonts to be used, studied, modified and
 redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded, 
+fonts, including any derivative works, can be bundled, embedded,
 redistributed and/or sold with any software provided that any reserved
 names are not used by derivative works. The fonts and derivatives,
 however, cannot be released under any other type of license. The
@@ -6493,6 +6493,946 @@ button.kd-mechanism:hover .kd-aula-shell {
   }
   .kd-under .kd-options .ib {
     width: 25px;
+  }
+}
+</style>
+<style data-part="trackpad">
+.trackpad {
+  --tp-pad: clamp(22px, 3vw, 64px);
+  --tp-side: clamp(19px, 2vw, 39px);
+  --tp-top: clamp(18px, 3.15vh, 39px);
+  background: #111;
+  container-type: inline-size;
+}
+.trackpad .app-bar .tp-period {
+  gap: 0;
+}
+.trackpad .app-bar .tp-date {
+  font-size: 13px;
+  font-weight: 480;
+  padding: 0 6px;
+}
+.trackpad .app-bar .tp-date .i-down {
+  display: none;
+}
+.trackpad .app-bar .tp-period .ib {
+  color: #a8a8a8;
+  margin: 0 -1px;
+}
+.trackpad .app-bar .tools .shelf .segment {
+  margin-left: 6px;
+}
+.trackpad .app-bar .tools .shelf .segment button {
+  font-size: 12px;
+  min-width: 38px;
+  padding-inline: 9px;
+}
+.trackpad .app-bar .tp-run {
+  margin-left: auto;
+}
+.trackpad .app-bar .tp-begin,
+.trackpad .app-bar .tp-session-actions {
+  gap: 5px;
+  flex: none;
+}
+.trackpad .app-bar .tp-begin {
+  gap: 0;
+  background: #efefef;
+  border-radius: 8px;
+}
+.trackpad .app-bar .tp-begin button {
+  color: #181818;
+  box-shadow: none;
+}
+.trackpad .app-bar .tp-begin .btn {
+  padding: 0 11px 0 13px;
+  gap: 7px;
+  font-weight: 555;
+  border-radius: 8px 0 0 8px;
+}
+.trackpad .app-bar .tp-begin .ib {
+  width: 29px;
+  border-radius: 0 8px 8px 0;
+}
+.trackpad .app-bar .tp-begin .ib:before {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 15px;
+  background: #0002;
+  content: '';
+}
+.trackpad .app-bar .tp-begin button:hover,
+.trackpad .app-bar .tp-begin .ib[aria-expanded='true'] {
+  background: #dadada;
+  color: #141414;
+}
+.trackpad.tp-running .app-bar .shelf,
+.trackpad.tp-running .app-bar .shelf-btn {
+  display: none;
+}
+.trackpad .app-bar .tp-begin .btn.solid {
+  margin-left: 0;
+}
+.tp-timer {
+  font: 14px var(--mono);
+  padding: 0 8px;
+  letter-spacing: -0.04em;
+}
+.tp-counting .tp-timer {
+  color: white;
+}
+.trackpad.tp-running .context-btn:disabled {
+  opacity: 1;
+  color: var(--soft);
+}
+.trackpad.tp-running .context-btn:disabled .i-down {
+  display: none;
+}
+.tp-readouts {
+  font-variant-numeric: tabular-nums;
+}
+.tp-number {
+  flex-basis: clamp(206px, 16.6vw, 290px);
+}
+.tp-read {
+  min-width: 67px;
+}
+.tp-is-session .tp-number {
+  flex-basis: clamp(128px, 10.5vw, 190px);
+}
+.tp-is-session .tp-readouts {
+  gap: 27px;
+}
+
+.trackpad .tp-page {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(314px, 28%, 500px);
+  grid-template-rows: clamp(396px, min(68.2%, 100% - 216px), 925px) minmax(216px, 1fr);
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: auto;
+}
+.trackpad .tp-main,
+.tp-ranks,
+.tp-trend,
+.tp-lens {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.trackpad .tp-main {
+  padding: var(--tp-top) var(--tp-pad) clamp(12px, 2vh, 28px);
+  isolation: isolate;
+}
+.tp-overview {
+  display: flex;
+  gap: clamp(19px, 2.6vw, 53px);
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+  flex: none;
+  min-height: 62px;
+}
+.tp-number {
+  min-width: 0;
+  flex-shrink: 0;
+}
+.tp-label {
+  height: 24px;
+  gap: 6px;
+}
+.tp-drop {
+  gap: 6px;
+  height: 29px;
+  padding: 0 5px;
+  margin-left: -5px;
+  font-weight: 510;
+  font-size: 13.5px;
+  min-width: 0;
+}
+.tp-drop:disabled {
+  opacity: 1;
+}
+.tp-drop:disabled .i {
+  display: none;
+}
+.tp-drop .i {
+  color: var(--soft);
+}
+.tp-drop > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tp-label .tp-drop {
+  height: 24px;
+  color: #c8c8c8;
+  font-size: 14px;
+  font-weight: 460;
+}
+.tp-current {
+  display: flex;
+  align-items: baseline;
+  gap: 13px;
+  min-height: 1.15em;
+  margin-top: 4px;
+}
+.tp-total {
+  overflow: clip;
+  display: inline-flex;
+  color: #f5f5f5;
+  font-size: clamp(34px, 3.1vw, 54px);
+  font-weight: 540;
+  letter-spacing: -0.057em;
+  line-height: 1.1;
+  height: 1.1em;
+  white-space: nowrap;
+}
+.tp-total > span {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+.tp-total i {
+  display: block;
+  font-weight: inherit;
+  font-style: normal;
+  line-height: 1.1em;
+}
+.tp-total .tp-was {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.tp-change {
+  font-size: clamp(12px, 1.12vw, 17px);
+  letter-spacing: -0.02em;
+  color: #a6a6a6;
+}
+.tp-readouts {
+  display: flex;
+  gap: clamp(22px, 2.7vw, 56px);
+  margin-top: 0;
+  flex: none;
+}
+.tp-read {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  line-height: 1.34;
+}
+.tp-read span {
+  font-size: 13px;
+  color: #a5a5a5;
+}
+.tp-read strong {
+  font-size: clamp(17px, 1.44vw, 24px);
+  font-weight: 490;
+  letter-spacing: -0.03em;
+  color: #ddd;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  max-width: 10em;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.tp-modes.segment {
+  flex: none;
+  gap: 2px;
+  margin-left: auto;
+  padding: 4px;
+  box-shadow: inset 0 0 0 1px #ffffff12;
+  background: #181818;
+  border-radius: 11px;
+}
+.tp-modes.segment button {
+  height: 31px;
+  padding-inline: 11px;
+  font-size: 12.5px;
+  gap: 7px;
+  border-radius: 8px;
+}
+.tp-modes.segment button.selected:before,
+.tp-modes.segment .segment-track {
+  background: #313131;
+  box-shadow:
+    inset 0 0 0 1px #ffffff0d,
+    0 1px 2px #0003;
+}
+.tp-modes.segment .segment-track {
+  border-radius: 8px;
+}
+/* The instrument stays orthographic at every size. Only the glass receives
+   contacts. Independent overlay and base layers keep hover work bounded. */
+.trackpad .tp-page {
+  grid-template-areas: 'pad zones' 'plot lens';
+  grid-template-rows: clamp(436px, min(68.2%, 100% - 216px), 965px) minmax(216px, 1fr);
+}
+.tp-main {
+  grid-area: pad;
+}
+.tp-label {
+  font-size: 14px;
+  color: #c8c8c8;
+  font-weight: 460;
+}
+.tp-instrument {
+  flex: 1 1 0;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  min-width: 0;
+  container-type: size;
+  position: relative;
+  margin: clamp(12px, 2.45vh, 30px) 0 clamp(12px, 2.1vh, 26px);
+}
+.tp-pad {
+  width: min(100%, 139.25cqh);
+  aspect-ratio: 1600 / 1149;
+  position: relative;
+  border-radius: 5.8% / 8.08%;
+  background: #202020;
+  box-shadow:
+    0 1px 0 #848484,
+    0 2px 0 #363636,
+    0 3px 1.5px #000b,
+    0 5px 8px #0006,
+    0 12px 23px -6px #0006,
+    0 28px 64px -26px #0008;
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
+  outline-offset: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+.tp-pad:focus-visible {
+  outline: 1px solid #fff9;
+}
+.tp-file-target {
+  position: absolute;
+  inset: 3%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  border: 1.5px dashed #dedede;
+  border-radius: 4.5% / 6.25%;
+  background: #101010c9;
+  backdrop-filter: blur(7px);
+  font-size: 15px;
+  font-weight: 525;
+  pointer-events: none;
+  z-index: 4;
+}
+.tp-counting .tp-pad {
+  touch-action: none;
+  cursor: crosshair;
+}
+.tp-pad canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tp-idle,
+.tp-playing,
+.tp-reading,
+.tp-bubble {
+  position: absolute;
+  font-size: 12.5px;
+  letter-spacing: -0.01em;
+  pointer-events: none;
+  color: #d3d3d3;
+  white-space: nowrap;
+}
+.tp-idle {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #b7b7b7;
+  font-size: 14px;
+}
+.tp-reading,
+.tp-playing,
+.tp-bubble {
+  background: #272727f2;
+  box-shadow: var(--floating);
+  border: 1px solid #ffffff14;
+  border-radius: 8px;
+  padding: 6px 10px;
+  gap: 9px;
+  z-index: 3;
+  align-items: center;
+  display: flex;
+  font-variant-numeric: tabular-nums;
+}
+.tp-reading b,
+.tp-bubble b {
+  font-weight: 570;
+  color: var(--ink);
+}
+.tp-reading span,
+.tp-bubble span {
+  color: #bcbcbc;
+}
+.tp-playing {
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.tp-under {
+  min-height: 32px;
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  container: pad-tools / inline-size;
+}
+.tp-device {
+  color: #c5c5c5;
+  font-size: 13px;
+  min-width: 0;
+  height: 31px;
+  gap: 7px;
+  padding: 0 5px;
+  margin-left: -5px;
+  justify-self: start;
+}
+.tp-device .i-down {
+  color: var(--soft);
+}
+.tp-chip {
+  height: 26px;
+  border-radius: 7px;
+  padding: 0 7px;
+  background: #282828;
+  justify-self: start;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 12px;
+}
+.tp-chip span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tp-chip .i {
+  flex: none;
+}
+.tp-scale {
+  gap: 9px;
+  color: var(--soft);
+  font-size: 11.75px;
+  font-variant-numeric: tabular-nums;
+}
+.tp-scale canvas {
+  width: 104px;
+  height: 9px;
+}
+.tp-options,
+.tp-picks {
+  gap: 3px;
+  justify-self: end;
+  flex: none;
+}
+.tp-options .ib,
+.tp-picks .ib,
+.tp-head .ib {
+  color: #a6a6a6;
+}
+.tp-options .ib[aria-pressed='true'],
+.tp-picks .ib[aria-pressed='true'] {
+  background: #ffffff13;
+  color: #eee;
+}
+.tp-options .ib:hover,
+.tp-head .ib:hover {
+  color: #fff;
+}
+.tp-full.tp-page > .tp-main {
+  min-height: 355px;
+}
+.trackpad .tp-page.tp-full {
+  display: flex;
+  flex-direction: column;
+}
+.trackpad .tp-page.tp-full > :not(.tp-main) {
+  display: none;
+}
+.tp-page.tp-full .tp-main {
+  flex: 1;
+}
+/* Keep the activity baseline aligned with the direction instrument. */
+.tp-ranks,
+.tp-lens {
+  border-left: 1px solid var(--line);
+  background: #151515;
+}
+.tp-trend,
+.tp-lens {
+  position: relative;
+}
+.tp-trend:before,
+.tp-lens:before {
+  content: '';
+  border-top: 1px solid var(--line);
+  position: absolute;
+  inset: 0 var(--tp-pad) auto;
+}
+.tp-lens:before {
+  inset-inline: var(--tp-side);
+}
+.tp-head {
+  gap: 9px;
+  flex: none;
+  min-height: 33px;
+}
+.tp-head .tp-drop,
+.tp-head h2 {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  font-weight: 555;
+  line-height: 31px;
+  color: #ececec;
+  height: 31px;
+  gap: 8px;
+  margin-block: 0;
+  white-space: nowrap;
+}
+.tp-ranks {
+  grid-area: zones;
+  --align: minmax(119px, 1fr) minmax(24px, 0.48fr) 59px 47px;
+  --space: clamp(5px, 0.6vw, 14px);
+}
+.tp-ranks .tp-head {
+  padding: 0 var(--tp-side);
+  margin: calc(var(--tp-top) - 2px) 0 13px;
+}
+.tp-columns,
+.tp-line {
+  display: grid;
+  align-items: center;
+  grid-template-columns: var(--align);
+  gap: var(--space);
+}
+.tp-columns {
+  color: var(--soft);
+  font-weight: 500;
+  font-size: 12px;
+  padding: 0 var(--tp-side) 9px;
+  text-align: right;
+}
+.tp-columns span:first-child {
+  grid-column: span 2;
+  text-align: left;
+}
+.tp-rows {
+  display: grid;
+  grid-template-rows: repeat(9, minmax(36px, 1fr));
+  flex: 1;
+  min-height: 0;
+  padding: 0 calc(var(--tp-side) - 9px) clamp(10px, 1.9vh, 23px);
+  scrollbar-gutter: auto;
+}
+.tp-line {
+  width: 100%;
+  padding: 0 9px;
+  border-radius: 8px;
+  color: #ddd;
+  font-size: 13px;
+  text-align: right;
+  font-weight: 475;
+  transition: background var(--fast) var(--ease);
+}
+.tp-line:not(:disabled):hover {
+  background: #ffffff0c;
+}
+.tp-line[aria-pressed='true'] {
+  background: #ffffff15;
+}
+.tp-line:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.tp-place {
+  color: #d6d6d6;
+  gap: 9px;
+  font-weight: 475;
+  font-size: 12.5px;
+  letter-spacing: -0.017em;
+}
+.tp-place span {
+  text-align: left;
+  line-height: 1.18;
+  white-space: normal;
+}
+.tp-place svg {
+  flex: none;
+}
+.tp-line > i {
+  height: 4px;
+  background: #ffffff0a;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.tp-line > i i {
+  display: block;
+  background: #ebebeb;
+  opacity: calc(0.44 + var(--share) * 0.56);
+  border-radius: inherit;
+  height: 100%;
+  transform: scaleX(var(--share));
+  transform-origin: left center;
+  transition: transform var(--mid) var(--ease);
+}
+.tp-line > :last-child {
+  color: var(--soft);
+  font-size: 12px;
+}
+.tp-trend {
+  grid-area: plot;
+  padding: clamp(14px, 2vh, 28px) var(--tp-pad) clamp(17px, 2.4vh, 30px);
+  gap: 14px;
+}
+.tp-plot {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+}
+.tp-plot canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.tp-peak,
+.tp-lens-count {
+  color: #aaa;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.tp-peak:not(:empty) {
+  margin-right: 7px;
+}
+.tp-lens {
+  grid-area: lens;
+  padding: clamp(14px, 2vh, 28px) var(--tp-side) 16px;
+}
+.tp-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7%;
+  flex: 1;
+  min-height: 0;
+}
+.tp-compass {
+  height: 100%;
+  width: 51%;
+  max-height: 220px;
+  overflow: visible;
+}
+.tp-summary > div {
+  flex: 1;
+  min-width: 95px;
+  display: grid;
+  gap: clamp(5px, 1.05vh, 15px);
+}
+.tp-stat {
+  color: #afafaf;
+  gap: 6px;
+  justify-content: space-between;
+  font-size: 12.5px;
+}
+.tp-stat strong {
+  font-weight: 515;
+  color: #eee;
+  font-size: 14px;
+}
+.tp-announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.tp-guide {
+  display: grid;
+  gap: 13px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.tp-guide p {
+  margin: 0;
+}
+.tp-guide code {
+  font: 13px var(--mono);
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+@container pad-tools (max-width: 480px) {
+  .tp-device span {
+    display: none;
+  }
+  .tp-scale {
+    font-size: 11px;
+    gap: 5px;
+  }
+  .tp-scale canvas {
+    width: 75px;
+  }
+  .tp-options {
+    gap: 0;
+  }
+  .tp-chip {
+    font-size: 11.5px;
+  }
+}
+@container pad-tools (max-width: 330px) {
+  .tp-scale canvas {
+    width: 46px;
+  }
+  .tp-options .ib {
+    width: 26px;
+  }
+}
+@container (max-width: 1260px) {
+  .tp-overview {
+    gap: 23px;
+  }
+  .tp-readouts {
+    gap: 20px;
+  }
+  .tp-modes.segment button {
+    padding-inline: 9px;
+    gap: 5px;
+  }
+  .tp-read strong {
+    font-size: 18px;
+  }
+  .tp-ranks {
+    --align: minmax(125px, 1fr) minmax(18px, 0.36fr) 54px 43px;
+    --space: 5px;
+  }
+}
+@container (max-width: 1160px) {
+  .tp-modes.segment button {
+    width: 37px;
+  }
+  .tp-modes.segment button span {
+    display: none;
+  }
+  .tp-readouts {
+    gap: 13px;
+  }
+  .tp-summary {
+    gap: 4%;
+  }
+  .tp-line {
+    font-size: 12px;
+  }
+}
+@container (max-width: 1030px) {
+  .tp-overview {
+    gap: 15px;
+  }
+  .tp-number {
+    flex-basis: 167px;
+  }
+  .tp-total {
+    font-size: 34px;
+  }
+  .tp-current {
+    gap: 9px;
+  }
+  .tp-read {
+    min-width: 56px;
+  }
+  .tp-read span {
+    font-size: 12px;
+  }
+  .tp-peak {
+    display: none;
+  }
+  .tp-trend .tp-head {
+    gap: 5px;
+  }
+  .tp-main,
+  .tp-trend {
+    --tp-pad: 23px;
+  }
+}
+@container (max-width: 890px) {
+  .trackpad .tp-page:not(.tp-full) {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: max-content 236px 460px;
+    grid-template-areas: 'pad pad' 'plot plot' 'zones lens';
+  }
+  .tp-instrument {
+    height: clamp(191px, 63cqw, 394px);
+    flex: none;
+  }
+  .tp-full .tp-instrument {
+    height: auto;
+    flex: 1;
+  }
+  .tp-lens,
+  .tp-ranks {
+    border-top: 1px solid var(--line);
+  }
+  .tp-lens:before {
+    display: none;
+  }
+  .tp-ranks {
+    border-left: none;
+  }
+  .tp-ranks .tp-head,
+  .tp-lens {
+    --tp-top: 18px;
+  }
+  .tp-summary {
+    flex-direction: column;
+    justify-content: center;
+  }
+  .tp-compass {
+    width: 73%;
+  }
+  .tp-summary > div {
+    width: 80%;
+    max-width: 234px;
+    flex: none;
+    gap: 9px;
+  }
+}
+@container (max-width: 655px) {
+  .trackpad .tp-page:not(.tp-full) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: max-content 219px 466px 238px;
+    grid-template-areas: 'pad' 'plot' 'zones' 'lens';
+  }
+  .tp-readouts {
+    display: none;
+  }
+  .tp-instrument {
+    height: calc((100cqw - 36px) * 0.718125);
+    margin: 12px 0;
+  }
+  .tp-main,
+  .tp-trend,
+  .tp-lens,
+  .tp-ranks {
+    --tp-pad: 18px;
+    --tp-side: 18px;
+  }
+  .tp-lens {
+    border-left: none;
+  }
+  .tp-summary {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 7%;
+  }
+  .tp-compass {
+    width: 51%;
+  }
+  .tp-summary > div {
+    width: auto;
+    flex: 1;
+  }
+  .tp-page .tp-main {
+    padding-top: 13px;
+    padding-bottom: 10px;
+  }
+  .tp-trend {
+    gap: 9px;
+  }
+  .tp-label {
+    font-size: 13px;
+  }
+  .tp-total {
+    font-size: 30px;
+  }
+  .tp-number {
+    flex: 1 1 auto;
+  }
+  .tp-current {
+    gap: 7px;
+    margin-top: 1px;
+  }
+  .tp-modes.segment button {
+    width: 33px;
+  }
+  .tp-head .tp-drop {
+    gap: 4px;
+  }
+  .tp-ranks .tp-head {
+    margin-bottom: 7px;
+  }
+  .tp-picks {
+    gap: 0;
+  }
+  .tp-reading,
+  .tp-bubble {
+    font-size: 11.5px;
+    gap: 6px;
+  }
+}
+@container (max-width: 360px) {
+  .tp-main,
+  .tp-trend,
+  .tp-lens,
+  .tp-ranks {
+    --tp-pad: 13px;
+    --tp-side: 13px;
+  }
+  .tp-modes.segment button {
+    width: 30px;
+  }
+  .tp-total {
+    font-size: 27px;
+  }
+  .tp-change {
+    font-size: 11px;
+  }
+}
+@media (max-width: 1260px) {
+  .trackpad .tp-period .ib {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .trackpad .app-bar .tp-date {
+    font-size: 12.5px;
+    max-width: 155px;
+  }
+  .trackpad .tp-timer {
+    font-size: 12px;
+    padding-inline: 2px;
+  }
+}
+@media (max-width: 580px) {
+  .trackpad .app-bar .tp-date {
+    max-width: clamp(44px, 100vw - 325px, 155px);
+  }
+}
+@media (max-width: 360px) {
+  .trackpad .app-bar .tp-date {
+    padding-inline: 1px;
+  }
+  .trackpad .app-bar .tp-begin .ib {
+    width: 24px;
   }
 }
 </style>
@@ -22425,6 +23365,24 @@ function glyphPath(key, t) {
     return `M${x} ${y}l${k * heel} ${k * (2.8 - 1.8 * a)}l${k * endX} ${-k * (6.1 - 5.9 * a)}`
   }
   switch (key) {
+    case 'trackpad': {
+      const q = pulse(0, 0.88)
+      return (
+        box(2, 4.7, 20, 14.6, 3.2) + arc(9.1 + 4.9 * q, 13.3 - 3.8 * q, 1.65) + 'M12.5 8.6q2.2-1.6 4.1-.6'
+      )
+    }
+    case 'padclick':
+      return (
+        arc(12, 12, 2.5 - p * 1.1) +
+        arc(12, 12, 6.1 + p * 1.2) +
+        'M12 1.6v1.5M12 20.9v1.5M1.6 12h1.5m17.8 0h1.5'
+      )
+    case 'padswipe':
+      return (
+        arc(4.5, 17.5, 2.15) +
+        'M6.7 17.5C14 17.5 8 6.5 19.8 6.5M15.9 2.8l4.3 3.7-4.3 3.8' +
+        line(5, 12 - p * 3, 5, 10.4 - p * 3)
+      )
     case 'keystats': {
       const s = pulse(0, 0.75),
         e = 2.85 + 2.62 * s
@@ -23747,6 +24705,9 @@ const glyphNames = [
   'filemap',
   'stratum',
   'tokens',
+  'trackpad',
+  'padclick',
+  'padswipe',
   'keystats',
   'keymap',
   'keyrelief',
@@ -24782,6 +25743,7 @@ const initialPins = [
   'metro',
   'notes',
   'keyboard',
+  'trackpad',
 ]
 let pinIds = loadData('pins', initialPins)
 const pinnedApps = () => pinIds.map(id => apps.find(a => a.id === id)).filter(Boolean)
@@ -24839,7 +25801,11 @@ function placeIndicator(smoothly = true) {
   if (!active) return
   const slots = innerWidth < 350 ? 4 : 5
   const favourites = buttons.filter(b => b.dataset.pinned === 'true').slice(0, slots)
-  if (!favourites.includes(active)) favourites.splice(slots - 1, 1, active)
+  if (['keyboard', 'trackpad'].includes(current.id)) {
+    const pair = buttons.filter(b => ['keyboard', 'trackpad'].includes(b.dataset.app) &&
+      (b === active || b.dataset.pinned === 'true'))
+    favourites.splice(0, slots, ...favourites.filter(b => !pair.includes(b)).slice(0, slots - pair.length), ...pair)
+  } else if (!favourites.includes(active)) favourites.splice(slots - 1, 1, active)
   buttons.forEach(btn => {
     btn.classList.toggle('mobile-slot', favourites.includes(btn))
     if (btn === active) btn.setAttribute('aria-current', 'page')
@@ -41378,6 +42344,9 @@ register({
                   active: extension,
                 }),
               ]),
+          ...(studio.canOpen('trackpad') && !session
+            ? [null, rowItem('trackpad', 'Trackpad Stats', () => workspace('trackpad'))]
+            : []),
         ],
         { width: 224 }
       )
@@ -42890,6 +43859,2142 @@ register({
           rememberRun,
           showHistory,
         ],
+      },
+    }
+  },
+})
+</script>
+<script data-part="trackpad">
+'use strict'
+register({
+  id: 'trackpad',
+  name: 'Trackpad Stats',
+  icon: 'trackpad',
+  studio: true,
+  tags: 'trackpad Magic Trackpad Mac macOS touch gestures pad clicks taps swipe scroll heatmap pointer zones direction',
+  init(host) {
+    const find = sel => $(sel, host)
+    const action = id => byAct(host, id)
+    const ranges = [
+      ['1', 'Today'],
+      ['7', '7D'],
+      ['30', '30D'],
+      ['all', 'All'],
+    ]
+    const views = [
+      ['map', 'Heatmap', 'keymap'],
+      ['clicks', 'Clicks', 'padclick'],
+      ['swipes', 'Swipes', 'padswipe'],
+    ]
+    const graphs = [
+      ['time', 'Activity', 'daily'],
+      ['hour', 'By hour', 'clock'],
+      ['week', 'By weekday', 'matrix'],
+    ]
+    const drop = (act, label, cl = '') =>
+      `<button class="hit tp-drop ${cl}" data-act="${act}" aria-haspopup="menu"><span>${label}</span>${icon('down', 14, 2)}</button>`
+    const prefs = loadData('trackpad.view', {})
+    let active = false,
+      expanded = false,
+      grid = !!prefs.grid,
+      showMarks = prefs.marks !== false
+    let showContours = prefs.contours !== false,
+      byPosition = false
+    let source = 'sample',
+      mode = 'map',
+      chart = 'time',
+      span = '7',
+      end = currentDay(),
+      customStart = end
+    let facts,
+      heat,
+      grain,
+      zone = null,
+      previewZone = null,
+      brush = null,
+      probe = null,
+      replay = null
+    let session = null,
+      contact = null,
+      pulse = null,
+      seriesDrag = null,
+      chartIndex = null
+    let animation = 0,
+      tick = 0,
+      wheelTimer = 0
+    const sources = { saved: [], imported: [], session: [] }
+    const names = {
+      sample: 'Sample data',
+      saved: 'My gestures',
+      imported: 'Imported data',
+      session: 'This session',
+    }
+    const tools = studio.tools(
+      seg(ranges, span, 'span') +
+        sep +
+        ib('transfers', 'Export trackpad stats', 'export') +
+        ib('upload', 'Open trackpad data', 'import'),
+      `<div class="tp-run flex" data-ui="Trackpad session">
+        <div class="tp-session-actions flex" hidden>
+          ${btn('pause', 'Pause', 'pause')}
+          ${btn('square', 'End', 'finish', 'solid', 'aria-label="End session"')}
+        </div>
+        <div class="tp-begin flex">
+          ${btn('play', 'Start session', 'start', 'solid', `aria-label="Start session" ${describe('Record gestures on this surface only')}`)}
+          ${ib('down', 'Session options', 'options', 'solid', 14, 'aria-haspopup="menu"')}
+        </div>
+      </div>`,
+      `<div class="tp-period flex">
+        ${drop('period', '', 'tp-date')}${ib('left', 'Previous period', 'prev', 'sm', 16)}${ib('right', 'Next period', 'next', 'sm', 16)}
+      </div><span class="tp-timer num" hidden></span>`
+    )
+    set(
+      host,
+      tools +
+        `
+      <div class="tp-page scroll slim grow">
+        <section class="tp-main" data-ui="Trackpad map">
+          <div class="tp-overview">
+            <div class="tp-number">
+              <div class="tp-label flex"></div>
+              <div class="tp-current"><strong class="tp-total num">0</strong><span class="tp-change num"></span></div>
+            </div>
+            <div class="tp-readouts">
+              <div class="tp-read"><span></span><strong></strong></div>
+              <div class="tp-read"><span></span><strong></strong></div>
+            </div>
+            <div class="tp-modes segment" role="group" aria-label="Trackpad visualization">
+              ${views.map(([key, label, glyph], i) => `<button data-act="view" data-value="${key}" aria-pressed="${!i}" class="${i ? '' : 'selected'}" ${tip(label, String(i + 1))}>${icon(glyph, 18)}<span>${label}</span></button>`).join('')}
+            </div>
+          </div>
+          <div class="tp-instrument">
+            <div class="tp-pad" role="group" tabindex="0" aria-label="Magic Trackpad heatmap. Use arrow keys to explore and Enter to select a zone.">
+              <canvas class="tp-glass" aria-hidden="true"></canvas>
+              <canvas class="tp-transition" aria-hidden="true" hidden></canvas>
+              <canvas class="tp-overlay" aria-hidden="true"></canvas>
+              <div class="tp-idle" hidden></div>
+              <div class="tp-file-target" hidden>${icon('upload', 26)}Drop a trackpad recording</div>
+            </div>
+            <div class="tp-reading" hidden></div>
+            <div class="tp-playing num" hidden></div>
+          </div>
+          <div class="tp-under flex">
+            <button type="button" class="hit tp-device" data-act="device" aria-haspopup="menu" aria-label="Trackpad display options">${icon('trackpad', 19)}<span>Magic Trackpad</span>${icon('down', 14)}</button>
+            <button type="button" class="hit tp-chip" data-act="clear-zone" aria-label="Clear selected zone" hidden><span></span>${icon('close', 13)}</button>
+            <div class="tp-scale flex" ${describe('Gestures within a 5 mm radius')}><span>0</span><canvas width="208" height="16" aria-hidden="true"></canvas><span></span></div>
+            <div class="tp-options flex">
+              ${ib('play', 'Replay gestures', 'replay', 'sm', 16, 'aria-pressed="false"')}
+              ${ib('grid', 'Show zones', 'grid', 'sm', 17, `aria-pressed="${grid}"`)}
+              ${ib('expand', 'Expand trackpad', 'expand', 'sm', 17, 'aria-pressed="false"')}
+            </div>
+          </div>
+        </section>
+        <section class="tp-ranks" data-ui="Zone ranking">
+          <div class="tp-head flex">
+            ${drop('sort', 'Top zones')}<span class="grow"></span>${ib('info', 'How zones are counted', 'explain', 'sm', 17)}
+          </div>
+          <div class="tp-columns"><span>Zone</span><span class="tp-kind"></span><span>Share</span></div>
+          <div class="tp-rows scroll slim"></div>
+        </section>
+        <section class="tp-trend" data-ui="Activity timeline">
+          <div class="tp-head flex">
+            ${drop('graph-menu', 'Activity')}
+            <button class="hit tp-chip" data-act="clear-time" aria-label="Clear time filter" hidden><span></span>${icon('close', 13)}</button>
+            <span class="grow"></span><span class="tp-peak num"></span>
+            <div class="tp-picks flex" role="group" aria-label="Chart type">
+              ${graphs.map(([key, label, glyph], i) => ib(glyph, label, 'graph', 'sm', 17, `data-value="${key}" aria-pressed="${!i}"`)).join('')}
+            </div>
+          </div>
+          <div class="tp-plot">
+            <canvas tabindex="0" role="group" aria-label="Activity. Use arrow keys to inspect and Enter to filter."></canvas>
+            <div class="tp-bubble num" hidden></div>
+          </div>
+        </section>
+        <section class="tp-lens" data-ui="Gesture breakdown">
+          <div class="tp-head flex"><h2>Swipe direction</h2><span class="grow"></span><span class="tp-lens-count num"></span></div>
+          <div class="tp-summary"></div>
+        </section>
+      </div>
+      <input type="file" accept=".json,application/json" hidden aria-label="Open trackpad JSON">
+      <div class="tp-announce" role="status" aria-live="polite"></div>`
+    )
+    const page = find('.tp-page'),
+      instrument = find('.tp-instrument'),
+      pad = find('.tp-pad')
+    const surface = find('.tp-glass'),
+      overlay = find('.tp-overlay'),
+      reading = find('.tp-reading')
+    const plot = find('.tp-plot canvas'),
+      bubble = find('.tp-bubble'),
+      ranking = find('.tp-rows')
+    const announce = msg => {
+      find('.tp-announce').textContent = msg
+    }
+    const recording = () => !!session && !session.paused
+    function namedButton(id, glyph, name) {
+      const button = action(id)
+      button.setAttribute('aria-label', name)
+      button.dataset.tip = name
+      set(button, icon(glyph, 17))
+    }
+
+    // Coordinates are normalized to the glass, with the origin at top left.
+    // A gesture belongs to the zone where it began. Its *whole path* can
+    // warm the map, but the timeline and the ranking count it just once.
+    const WIDTH = 160,
+      HEIGHT = 114.9
+    const zones = [
+      'Top left',
+      'Top center',
+      'Top right',
+      'Middle left',
+      'Center',
+      'Middle right',
+      'Bottom left',
+      'Bottom center',
+      'Bottom right',
+    ]
+    const directions = ['Up', 'Up right', 'Right', 'Down right', 'Down', 'Down left', 'Left', 'Up left']
+    const swiped = e => e.k === 'swipe' || e.k === 'scroll'
+    const zoneOf = ([x, y]) => Math.min(2, Math.floor(y * 3)) * 3 + Math.min(2, Math.floor(x * 3))
+    const distance = (a, b) => Math.hypot((a[0] - b[0]) * WIDTH, (a[1] - b[1]) * HEIGHT)
+    function bearing(e) {
+      const [x, y] = e.p[0],
+        end = e.p.at(-1)
+      return (Math.round((Math.atan2((end[0] - x) * WIDTH, (y - end[1]) * HEIGHT) * 4) / Math.PI) + 8) % 8
+    }
+    function randomStream(seed) {
+      return () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+        return seed / 4294967296
+      }
+    }
+    const sampleDays = new Map()
+    function sampleDay(date) {
+      if (sampleDays.has(date)) return sampleDays.get(date)
+      const day = new Date(date)
+      const random = randomStream(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / dayMs)
+      const normal = () => (random() + random() + random() + random() - 2) * 1.72
+      const crop = n => +clamp(n, 0.018, 0.982).toFixed(4)
+      // Independent daily shifts in reach, handedness and work hours keep
+      // changes of range visible without ever sampling the user's input.
+      const shift = normal() * 0.028,
+        hourOffset = normal() * 0.55
+      const count = Math.round((510 + 465 * random()) * ([0, 6].includes(day.getDay()) ? 0.5 : 1))
+      const sessions = [9.4, 10.7, 11.6, 14.2, 15.6, 16, 18.5, 21.3]
+      const rows = []
+      for (let i = 0; i < count; i++) {
+        const hour = clamp(
+          sessions[Math.floor(random() * sessions.length)] + hourOffset + normal() * 0.78,
+          0,
+          23.99
+        )
+        const t = +new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, 0, Math.floor(hour * 3600))
+        const hand = random(),
+          swipe = random() < (hour < 13 ? 0.38 : 0.47)
+        if (!swipe) {
+          const right = random() < 0.123
+          const [cx, cy, rx, ry] = right
+            ? [0.76, 0.764, 0.057, 0.059]
+            : hand < 0.38
+              ? [0.344, 0.69, 0.075, 0.068]
+              : hand < 0.72
+                ? [0.524, 0.55, 0.082, 0.084]
+                : hand < 0.89
+                  ? [0.244, 0.758, 0.051, 0.059]
+                  : [0.48, 0.46, 0.205, 0.192]
+          const v = normal()
+          rows.push({
+            t,
+            k: right ? 'secondary' : 'click',
+            d: Math.round(68 + random() * 117),
+            p: [[crop(cx + shift + normal() * rx - v * 0.032), crop(cy + v * ry)]],
+          })
+          continue
+        }
+        const vertical = hand < 0.68,
+          sign = random() < 0.56 ? -1 : 1
+        const reach = 0.08 + random() * 0.331
+        const dx = vertical ? normal() * 0.041 + 0.048 : reach
+        const dy = vertical ? -reach * 1.24 : normal() * 0.045
+        const ox = clamp(
+          (vertical ? 0.64 : 0.395) + shift + normal() * (vertical ? 0.071 : 0.1),
+          0.07 + Math.abs(dx) / 2,
+          0.93 - Math.abs(dx) / 2
+        )
+        const oy = clamp(
+          (vertical ? 0.403 : 0.34) + normal() * 0.092,
+          0.07 + Math.abs(dy) / 2,
+          0.93 - Math.abs(dy) / 2
+        )
+        const curve = (0.038 + random() * 0.102) * (random() < 0.72 ? -1 : 1)
+        const p = []
+        for (let j = 0; j <= 10; j++) {
+          const u = (j / 10 - 0.5) * sign
+          const bend = curve * (1 - 4 * u * u)
+          p.push([crop(ox + dx * u + dy * bend), crop(oy + dy * u - dx * bend)])
+        }
+        rows.push({ t, k: 'swipe', d: Math.round(115 + reach * 385 + random() * 166), p })
+      }
+      rows.sort((a, b) => a.t - b.t)
+      sampleDays.set(date, rows)
+      return rows
+    }
+    const firstDay = t => dayAt(t, 0)
+    const daysBetween = (a, b) => Math.round((b - a) / dayMs)
+    const countFmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format
+    const percent = (n, total) => (total ? +((100 * n) / total).toFixed(1) + '%' : '0%')
+    const short = n => (n >= 1000 ? +(n / 1000).toFixed(1) + 'k' : String(n))
+    const periodText = (a, b) =>
+      a === b
+        ? fmtDate(a, { month: 'short', day: 'numeric', year: 'numeric' })
+        : fmtDate(a, {
+            month: 'short',
+            day: 'numeric',
+            year: new Date(a).getFullYear() === new Date(b).getFullYear() ? undefined : 'numeric',
+          }) +
+          ' – ' +
+          fmtDate(b, { month: 'short', day: 'numeric', year: 'numeric' })
+    function bounds() {
+      if (source === 'sample') return [dayAt(currentDay(), -59), currentDay()]
+      const a = sources[source]
+      if (!a?.length) return [currentDay(), currentDay()]
+      return [firstDay(a[0].t), firstDay(a.at(-1).t)]
+    }
+    function entries(a, b) {
+      if (source !== 'sample') {
+        const end = dayAt(b, 1)
+        return sources[source].filter(e => e.t >= a && e.t < end)
+      }
+      const rows = []
+      for (let d = Math.max(bounds()[0], a); d <= b; d = dayAt(d, 1)) rows.push(...sampleDay(d))
+      return rows
+    }
+    function inMode(event) {
+      if (mode === 'map') return true
+      return swiped(event) === (mode === 'swipes')
+    }
+    function summarize(events) {
+      const n = Array(9).fill(0),
+        angles = Array(8).fill(0)
+      let swipes = 0,
+        right = 0
+      for (const e of events) {
+        n[zoneOf(e.p[0])]++
+        if (swiped(e)) {
+          swipes++
+          angles[bearing(e)]++
+        } else if (e.k === 'secondary') right++
+      }
+      return { events, n, angles, total: events.length, swipes, clicks: events.length - swipes, right }
+    }
+    function timeSeries(a, b, events) {
+      const days = daysBetween(a, b) + 1
+      const hourly = chart === 'hour',
+        matrix = chart === 'week'
+      const scale = days <= 7 ? 24 : days <= 31 ? 4 : 1
+      const bins = Array(hourly ? 24 : matrix ? 168 : days * scale).fill(0)
+      const index = e => {
+        const time = new Date(e.t),
+          hour = time.getHours()
+        if (hourly) return hour
+        if (matrix) return ((time.getDay() + 6) % 7) * 24 + hour
+        return daysBetween(a, firstDay(e.t)) * scale + Math.floor((hour * scale) / 24)
+      }
+      const label = i => {
+        const h = Math.floor(((i % scale) * 24) / scale)
+        if (matrix)
+          return (
+            ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][Math.floor(i / 24)] +
+            ' · ' +
+            pad2(i % 24) +
+            ':00'
+          )
+        if (hourly) return pad2(i) + ':00'
+        return fmtDate(dayAt(a, Math.floor(i / scale))) + (scale > 1 ? ' · ' + pad2(h) + ':00' : '')
+      }
+      for (const e of events) bins[index(e)]++
+      const max = Math.max(...bins)
+      return { bins, index, label, matrix, hourly, days, max, peak: bins.indexOf(max) }
+    }
+    function snapshot() {
+      const [lo, hi] = bounds()
+      end = clamp(end, lo, hi)
+      if (span === 'all') end = hi
+      const start = span === 'all' ? lo : span === 'custom' ? customStart : dayAt(end, 1 - +span)
+      const inPeriod = entries(start, end).filter(inMode)
+      const inZone = e => zone == null || zone === zoneOf(e.p[0])
+      const series = timeSeries(start, end, inPeriod.filter(inZone))
+      const activeRows = brush
+        ? inPeriod.filter(e => {
+            const i = series.index(e)
+            return i >= brush[0] && i <= brush[1]
+          })
+        : inPeriod
+      const map = summarize(activeRows)
+      const detail = zone == null ? map : summarize(activeRows.filter(inZone))
+      const prev = dayAt(start, -series.days)
+      const previous =
+        !brush && prev >= lo && !session
+          ? entries(prev, dayAt(start, -1)).filter(e => inMode(e) && inZone(e)).length
+          : 0
+      return { lo, hi, start, end, map, detail, series, previous }
+    }
+    // A sensor cell represents about 1.43 mm in both directions. Count a
+    // stroke once per cell, even if it doubles back or reports 120 samples/s.
+    const cols = 112,
+      rows = 80,
+      radius = 3.5
+    const luma = q => 31 + 53 * Math.pow(Math.pow(clamp(q), 0.53), 1.31)
+    function contactField(events) {
+      const counts = new Uint32Array(cols * rows),
+        seen = new Uint32Array(counts.length)
+      let peak = 0,
+        id = 0
+      function stamp(x, y) {
+        const yMax = Math.min(rows - 1, Math.floor(y + radius))
+        for (let j = Math.max(0, Math.ceil(y - radius)); j <= yMax; j++) {
+          const half = Math.sqrt(Math.max(0, radius * radius - (j - y) ** 2))
+          const xMax = Math.min(cols - 1, Math.floor(x + half))
+          for (let i = Math.max(0, Math.ceil(x - half)); i <= xMax; i++) {
+            const k = j * cols + i
+            if (seen[k] === id) continue
+            seen[k] = id
+            peak = Math.max(peak, ++counts[k])
+          }
+        }
+      }
+      for (const e of events) {
+        id++
+        let x = e.p[0][0] * (cols - 1),
+          y = e.p[0][1] * (rows - 1)
+        stamp(x, y)
+        for (let i = 1; i < e.p.length; i++) {
+          const u = e.p[i][0] * (cols - 1),
+            v = e.p[i][1] * (rows - 1)
+          const steps = Math.ceil(Math.hypot(u - x, v - y) / 1.3)
+          for (let n = 1; n <= steps; n++) stamp(mix(x, u, n / steps), mix(y, v, n / steps))
+          x = u
+          y = v
+        }
+      }
+      const field = Float32Array.from(counts, n => (peak ? n / peak : 0))
+      const temp = new Float32Array(counts.length)
+      // Separable binomial blur on the display channel only. Probes and the
+      // legend use unsmoothed counts, including along the four edges.
+      for (let pass = 0; pass < 3; pass++) {
+        for (let j = 0; j < rows; j++)
+          for (let i = 0; i < cols; i++) {
+            const k = j * cols + i
+            temp[k] =
+              (6 * field[k] +
+                4 * (field[k - (i ? 1 : 0)] + field[k + (i < cols - 1 ? 1 : 0)]) +
+                field[k - Math.min(i, 2)] +
+                field[k + Math.min(cols - i - 1, 2)]) /
+              16
+          }
+        for (let j = 0; j < rows; j++)
+          for (let i = 0; i < cols; i++) {
+            const k = j * cols + i
+            field[k] =
+              (6 * temp[k] +
+                4 * (temp[k - (j ? cols : 0)] + temp[k + (j < rows - 1 ? cols : 0)]) +
+                temp[k - Math.min(j, 2) * cols] +
+                temp[k + Math.min(rows - j - 1, 2) * cols]) /
+              16
+          }
+      }
+      return { counts, peak, field }
+    }
+    function rounded(ctx, x, y, w, h, r) {
+      ctx.beginPath()
+      ctx.roundRect(x, y, w, h, Math.max(0, r))
+    }
+    function dot(ctx, x, y, r) {
+      ctx.beginPath()
+      ctx.arc(x, y, r, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    function legendPaint() {
+      const ctx = find('.tp-scale canvas').getContext('2d')
+      for (let i = 0; i < 13; i++) {
+        const v = Math.round(luma(i / 12))
+        ctx.fillStyle = `rgb(${v},${v},${v})`
+        rounded(ctx, i * 16, 0, 12.5, 16, 3.3)
+        ctx.fill()
+      }
+    }
+    function layer(w, h) {
+      const canvas = document.createElement('canvas')
+      canvas.width = w
+      canvas.height = h
+      return canvas
+    }
+    function gradient(g, stops) {
+      for (const [pos, color] of stops) g.addColorStop(pos, color)
+      return g
+    }
+    const inset = 0.008,
+      corner = 0.058
+    function glass(ctx, w, h) {
+      const b = w * inset
+      rounded(ctx, b, b, w - b * 2, h - b * 2, w * (corner - inset))
+    }
+    // Light catches the polished rim, then breaks at the rubber gasket.
+    // The glass and the position overlay share the same inset and curvature.
+    function housing(ctx, w, h) {
+      const bevel = (b, fill, lip = 0) => {
+        rounded(ctx, b * w, b * w, w * (1 - 2 * b), h - w * (2 * b + lip), w * (corner - b))
+        ctx.fillStyle = fill
+        ctx.fill()
+      }
+      const vertical = stops => gradient(ctx.createLinearGradient(0, 0, 0, h), stops)
+      const across = stops => gradient(ctx.createLinearGradient(0, 0, w, h * 0.38), stops)
+      bevel(
+        0,
+        vertical([
+          [0, '#e1e1e1'],
+          [0.04, '#747575'],
+          [0.6, '#535354'],
+          [0.95, '#797979'],
+          [1, '#292929'],
+        ])
+      )
+      bevel(
+        0.0011,
+        across([
+          [0, '#999a9a'],
+          [0.06, '#eaeaea'],
+          [0.17, '#898a8a'],
+          [0.46, '#c7c7c7'],
+          [0.75, '#707070'],
+          [0.94, '#c4c5c6'],
+          [1, '#626363'],
+        ]),
+        0.0016
+      )
+      bevel(
+        0.0029,
+        vertical([
+          [0, '#393939'],
+          [0.035, '#696969'],
+          [0.63, '#484848'],
+          [0.98, '#3c3c3c'],
+          [1, '#929292'],
+        ]),
+        0.0011
+      )
+      bevel(0.0046, '#0b0b0c')
+      bevel(
+        0.0062,
+        across([
+          [0, '#b4b4b4'],
+          [0.045, '#6b6b6b'],
+          [0.23, '#4d4d4d'],
+          [0.46, '#343434'],
+          [0.68, '#454545'],
+          [0.88, '#303030'],
+          [1, '#6a6a6a'],
+        ])
+      )
+      glass(ctx, w, h)
+      ctx.clip()
+    }
+    // Marching squares. Resolve saddle cells at the mean so opposing
+    // fingers form separate islands until their concentrations actually meet.
+    function contours(ctx, field, w, h) {
+      const dx = w / (cols - 1),
+        dy = h / (rows - 1),
+        path = new Path2D()
+      for (const level of [0.046, 0.105, 0.194, 0.31, 0.45, 0.61, 0.78, 0.92]) {
+        for (let j = 0; j < rows - 1; j++)
+          for (let i = 0; i < cols - 1; i++) {
+            const k = j * cols + i,
+              a = field[k],
+              b = field[k + 1],
+              c = field[k + cols + 1],
+              d = field[k + cols]
+            if (level <= Math.min(a, b, c, d) || level > Math.max(a, b, c, d)) continue
+            const points = []
+            if (a < level !== b < level) points.push([i + (level - a) / (b - a), j])
+            if (b < level !== c < level) points.push([i + 1, j + (level - b) / (c - b)])
+            if (c < level !== d < level) points.push([i + (level - d) / (c - d), j + 1])
+            if (a < level !== d < level) points.push([i, j + (level - a) / (d - a)])
+            if (points.length === 4 && (a + b + c + d) / 4 >= level !== a >= level)
+              points.push(points.shift())
+            for (let n = 0; n < points.length; n += 2) {
+              path.moveTo(points[n][0] * dx, points[n][1] * dy)
+              path.lineTo(points[n + 1][0] * dx, points[n + 1][1] * dy)
+            }
+          }
+      }
+      ctx.lineWidth = Math.max(0.56, w * 0.00135)
+      ctx.strokeStyle = 'rgba(255,255,255,.22)'
+      ctx.lineCap = 'round'
+      ctx.stroke(path)
+    }
+    function finishGlass(ctx, w, h) {
+      ctx.fillStyle = gradient(ctx.createLinearGradient(0, 0, w * 0.48, h), [
+        [0, '#ffffff0e'],
+        [0.28, '#ffffff05'],
+        [0.59, '#ffffff00'],
+        [1, '#00000012'],
+      ])
+      ctx.fillRect(0, 0, w, h)
+      if (!grain) {
+        grain = layer(192, 192)
+        const g = grain.getContext('2d'),
+          pixels = g.createImageData(192, 192)
+        const random = randomStream(219)
+        for (let k = 0; k < pixels.data.length; k += 4) {
+          pixels.data[k] = pixels.data[k + 1] = pixels.data[k + 2] = random() < 0.5 ? 0 : 255
+          pixels.data[k + 3] = random() * 6
+        }
+        g.putImageData(pixels, 0, 0)
+      }
+      ctx.save()
+      ctx.resetTransform()
+      ctx.fillStyle = ctx.createPattern(grain, 'repeat')
+      ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height)
+      ctx.restore()
+      glass(ctx, w, h)
+      ctx.strokeStyle = '#10101050'
+      ctx.lineWidth = w * 0.003
+      ctx.stroke()
+      glass(ctx, w, h)
+      ctx.strokeStyle = '#ffffff10'
+      ctx.lineWidth = w * 0.0015
+      ctx.stroke()
+    }
+    function strokePath(ctx, points, w, h, progress = 1) {
+      const last = (points.length - 1) * progress,
+        whole = Math.floor(last)
+      let [x, y] = points[0]
+      ctx.beginPath()
+      ctx.moveTo(x * w, y * h)
+      for (let i = 1; i <= whole; i++) {
+        ;[x, y] = points[i]
+        ctx.lineTo(x * w, y * h)
+      }
+      if (last > whole && whole + 1 < points.length) {
+        x = mix(x, points[whole + 1][0], last - whole)
+        y = mix(y, points[whole + 1][1], last - whole)
+        ctx.lineTo(x * w, y * h)
+      }
+      ctx.stroke()
+      return [x * w, y * h]
+    }
+    // A small set of spatially separated, unmodified strokes is easier to
+    // read than thousands of overlapping arrows. Sampling affects ink only.
+    function sampleTrails(paths, limit) {
+      if (paths.length <= limit) return paths
+      const result = []
+      const gap = limit < 12 ? 22 : 12
+      const step = Math.max(1, Math.floor(paths.length / 240))
+      for (let i = paths.length - 1; i >= 0 && result.length < limit; i -= step) {
+        const e = paths[i],
+          first = e.p[0],
+          last = e.p.at(-1)
+        if (distance(first, last) < 14) continue
+        if (
+          result.every(
+            other =>
+              distance(first, other.p[0]) > gap &&
+              distance(last, other.p.at(-1)) > gap &&
+              distance(first, other.p.at(-1)) > gap * 0.55 &&
+              distance(last, other.p[0]) > gap * 0.55
+          )
+        )
+          result.push(e)
+      }
+      return result
+    }
+    function drawSensors(ctx, field, w, h) {
+      const dx = w / (cols - 1),
+        dy = h / (rows - 1)
+      for (let j = 1; j < rows; j++)
+        for (let i = 1; i < cols; i++) {
+          const value = field[j * cols + i]
+          if (value < 0.025) continue
+          const glow = clamp(value * 1.12)
+          ctx.fillStyle = `rgba(255,255,255,${0.03 + glow * 0.84})`
+          dot(ctx, i * dx, j * dy, dx * (0.105 + 0.218 * glow))
+        }
+    }
+    function traceInk(ctx, events, w, h) {
+      const clicks = events.filter(e => !swiped(e)),
+        paths = events.filter(swiped)
+      const detailed = mode === 'swipes',
+        individual = paths.length < 8
+      const lines = sampleTrails(paths, detailed ? 34 : 7)
+      ctx.lineCap = ctx.lineJoin = 'round'
+      for (const [i, e] of lines.entries()) {
+        const start = e.p[0],
+          end = e.p.at(-1)
+        const strong = individual || i < (detailed ? 9 : 4)
+        const alpha = individual ? 0.93 : strong ? (detailed ? 0.87 : 0.65) : detailed ? 0.36 : 0.29
+        const g = ctx.createLinearGradient(start[0] * w, start[1] * h, end[0] * w, end[1] * h)
+        const thickness = Math.max(0.65, w * (individual ? 0.0036 : strong ? 0.0026 : 0.0019))
+        if (individual) {
+          ctx.lineWidth = thickness * 2.7
+          ctx.strokeStyle = '#121212a8'
+          strokePath(ctx, e.p, w, h)
+        }
+        ctx.lineWidth = thickness
+        ctx.strokeStyle = gradient(g, [
+          [0, '#ffffff3b'],
+          [0.7, '#ffffffd6'],
+          [1, '#ffffff'],
+        ])
+        ctx.globalAlpha = alpha
+        const [x, y] = strokePath(ctx, e.p, w, h)
+        ctx.fillStyle = ctx.strokeStyle = '#fff'
+        let j = e.p.length - 2
+        while (j > 0 && distance(e.p[j], end) < 3) j--
+        const angle = Math.atan2(y - e.p[j][1] * h, x - e.p[j][0] * w)
+        const len = Math.max(3, w * (individual ? 0.017 : strong ? 0.011 : 0.008))
+        ctx.beginPath()
+        for (const s of [-1, 1]) {
+          ctx.moveTo(x, y)
+          ctx.lineTo(x - len * Math.cos(angle + s * 0.6), y - len * Math.sin(angle + s * 0.6))
+        }
+        if (individual) {
+          ctx.strokeStyle = '#121212d0'
+          ctx.lineWidth = thickness * 2.5
+          ctx.stroke()
+          ctx.lineWidth = thickness
+          ctx.strokeStyle = '#fff'
+        }
+        ctx.stroke()
+        if (strong) {
+          const r = Math.max(1.5, w * (individual ? 0.0058 : 0.0038))
+          if (individual) {
+            ctx.fillStyle = '#151515cc'
+            dot(ctx, start[0] * w, start[1] * h, r * 1.6)
+            ctx.fillStyle = '#fff'
+          }
+          dot(ctx, start[0] * w, start[1] * h, r)
+        }
+      }
+      ctx.globalAlpha = 1
+      const count = Math.min(clicks.length, mode === 'map' ? 146 : 1250)
+      for (let i = 0; i < count; i++) {
+        const e = clicks[Math.floor((clicks.length * (i + 1)) / count) - 1]
+        const [x, y] = e.p[0]
+        const r = w * (count < 35 ? 0.0056 : count < 185 ? 0.00265 : 0.00193)
+        if (count < 35) {
+          ctx.fillStyle = '#121212c0'
+          dot(ctx, x * w, y * h, e.k === 'secondary' ? r * 2.4 : r * 1.65)
+        }
+        ctx.fillStyle = `rgba(255,255,255,${count < 35 ? 0.95 : 0.31 + (i % 7) * 0.069})`
+        if (e.k === 'secondary') {
+          ctx.strokeStyle = ctx.fillStyle
+          ctx.lineWidth = Math.max(0.7, r * 0.65)
+          ctx.beginPath()
+          ctx.arc(x * w, y * h, r * 1.47, 0, Math.PI * 2)
+          ctx.stroke()
+        } else dot(ctx, x * w, y * h, r)
+      }
+    }
+    function paintPad(ctx, w, h, heat, events) {
+      ctx.save()
+      housing(ctx, w, h)
+      const ramp = layer(cols, rows),
+        r = ramp.getContext('2d')
+      const pixels = r.createImageData(cols, rows)
+      for (let i = 0; i < heat.field.length; i++) {
+        pixels.data[4 * i] = pixels.data[4 * i + 1] = pixels.data[4 * i + 2] = luma(heat.field[i])
+        pixels.data[4 * i + 3] = 255
+      }
+      r.putImageData(pixels, 0, 0)
+      const b = inset * w,
+        x = w - 2 * b,
+        y = h - 2 * b
+      ctx.save()
+      ctx.translate(b, b)
+      const dx = x / (cols - 1),
+        dy = y / (rows - 1)
+      ctx.drawImage(ramp, -dx / 2, -dy / 2, x + dx, y + dy)
+      drawSensors(ctx, heat.field, x, y)
+      if (showContours) contours(ctx, heat.field, x, y)
+      if (showMarks) traceInk(ctx, events, x, y)
+      ctx.restore()
+      finishGlass(ctx, w, h)
+      ctx.restore()
+    }
+    function sizeCanvas(canvas) {
+      const w = canvas.clientWidth,
+        h = canvas.clientHeight
+      if (!w || !h) return
+      const width = w * 2,
+        height = h * 2
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width
+        canvas.height = height
+      }
+      const ctx = canvas.getContext('2d')
+      ctx.setTransform(width / w, 0, 0, height / h, 0, 0)
+      ctx.clearRect(0, 0, w, h)
+      return [ctx, w, h]
+    }
+    // Keep the bevel still while the density and marks dissolve. Release
+    // the extra pixel buffer when the transition finishes or we leave.
+    const transition = find('.tp-transition')
+    let fade
+    function stopTransition() {
+      if (!fade) return
+      fade.cancel()
+      fade = null
+      transition.hidden = true
+      transition.width = transition.height = 0
+    }
+    function drawSurface(animate = false) {
+      const dissolve = animate && !still && !session && surface.clientWidth && surface.animate
+      if (dissolve) {
+        if (fade) {
+          const ctx = surface.getContext('2d')
+          ctx.save()
+          ctx.resetTransform()
+          ctx.globalAlpha = Number(getComputedStyle(transition).opacity)
+          ctx.drawImage(transition, 0, 0)
+          ctx.restore()
+          fade.cancel()
+        }
+        transition.width = surface.width
+        transition.height = surface.height
+        transition.getContext('2d').drawImage(surface, 0, 0)
+        transition.hidden = false
+        fade = transition.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: 280 * pace,
+          easing: ease,
+          fill: 'forwards',
+        })
+        fade.onfinish = e => {
+          if (e.target === fade) stopTransition()
+        }
+      } else stopTransition()
+      const dims = sizeCanvas(surface)
+      if (!dims || !heat) return
+      paintPad(...dims, heat, facts.map.events)
+      drawOverlay()
+    }
+    function position(event) {
+      const rect = pad.getBoundingClientRect(),
+        b = rect.width * inset
+      return [
+        clamp((event.clientX - rect.x - b) / (rect.width - 2 * b)),
+        clamp((event.clientY - rect.y - b) / (rect.height - 2 * b)),
+      ]
+    }
+    function focusZone(ctx, w, h, z) {
+      const x = ((z % 3) * w) / 3,
+        y = (Math.floor(z / 3) * h) / 3
+      ctx.fillStyle = '#09090996'
+      ctx.beginPath()
+      ctx.rect(0, 0, w, h)
+      ctx.rect(x, y, w / 3, h / 3)
+      ctx.fill('evenodd')
+      ctx.lineWidth = 1
+      ctx.strokeStyle = '#ffffff6b'
+      ctx.strokeRect(x + 0.5, y + 0.5, w / 3 - 1, h / 3 - 1)
+      ctx.strokeStyle = '#f0f0f0'
+      ctx.lineWidth = 1.65
+      for (let i = 0; i < 4; i++) {
+        const a = i % 2 ? -1 : 1,
+          b = i < 2 ? 1 : -1
+        const u = x + (a < 0 ? w / 3 - 1 : 1),
+          v = y + (b < 0 ? h / 3 - 1 : 1)
+        ctx.beginPath()
+        ctx.moveTo(u + 10 * a, v)
+        ctx.lineTo(u, v)
+        ctx.lineTo(u, v + 10 * b)
+        ctx.stroke()
+      }
+    }
+    function drawOverlay() {
+      const dims = sizeCanvas(overlay)
+      if (!dims) return
+      const [ctx, width, height] = dims
+      const b = width * inset,
+        w = width - 2 * b,
+        h = height - 2 * b
+      ctx.save()
+      glass(ctx, width, height)
+      ctx.translate(b, b)
+      if (grid || zone != null || previewZone != null) {
+        ctx.setLineDash([2, 4])
+        ctx.strokeStyle = '#ffffff69'
+        ctx.lineWidth = 1
+        ctx.beginPath()
+        for (const n of [1 / 3, 2 / 3]) {
+          ctx.moveTo(w * n, 0)
+          ctx.lineTo(w * n, h)
+          ctx.moveTo(0, h * n)
+          ctx.lineTo(w, h * n)
+        }
+        ctx.stroke()
+        ctx.setLineDash([])
+      }
+      if (zone != null || previewZone != null) focusZone(ctx, w, h, previewZone ?? zone)
+      if (probe && !replay && !recording()) {
+        const x = probe[0] * w,
+          y = probe[1] * h
+        const r = (5 * w) / WIDTH
+        ctx.lineWidth = 1
+        ctx.strokeStyle = '#fff5'
+        ctx.beginPath()
+        ctx.moveTo(x, 0)
+        ctx.lineTo(x, y - r)
+        ctx.moveTo(x, y + r)
+        ctx.lineTo(x, h)
+        ctx.moveTo(0, y)
+        ctx.lineTo(x - r, y)
+        ctx.moveTo(x + r, y)
+        ctx.lineTo(w, y)
+        ctx.stroke()
+        ctx.beginPath()
+        ctx.arc(x, y, r, 0, Math.PI * 2)
+        ctx.strokeStyle = '#fff'
+        ctx.stroke()
+        ctx.fillStyle = '#fff'
+        dot(ctx, x, y, 1.8)
+      }
+      if (contact || replay || pulse) {
+        const p = contact?.points ?? replay?.row.p ?? pulse.p
+        const amount = replay?.progress ?? 1
+        ctx.save()
+        ctx.lineCap = ctx.lineJoin = 'round'
+        ctx.globalAlpha = pulse && !contact && !replay ? 1 - pulse.age : 1
+        ctx.strokeStyle = ctx.fillStyle = '#fff'
+        ctx.lineWidth = Math.max(1.7, w * 0.004)
+        const [x, y] = strokePath(ctx, p, w, h, amount)
+        dot(ctx, x, y, 3)
+        const r = Math.max(w * 0.019, 6)
+        const spread = contact ? 0 : replay ? amount : pulse.age
+        ctx.beginPath()
+        ctx.arc(x, y, r * (1 + spread * 1.65), 0, Math.PI * 2)
+        ctx.fillStyle = '#ffffff22'
+        ctx.fill()
+        ctx.lineWidth = 1.1
+        ctx.strokeStyle = '#fffd'
+        ctx.stroke()
+        ctx.restore()
+      }
+      ctx.restore()
+    }
+    function inspectPad(point) {
+      probe = point
+      if (point && !recording() && !replay) {
+        const [x, y] = point
+        const n = heat.counts[Math.round(x * (cols - 1)) + Math.round(y * (rows - 1)) * cols]
+        const region = zoneOf(point)
+        const value = `${countFmt(n)} ${n === 1 ? 'gesture' : 'gestures'}`
+        set(reading, `<b>${zones[region]}</b><span>${value} within 5 mm</span>`)
+        reading.hidden = false
+        const x0 = pad.offsetLeft + x * pad.offsetWidth,
+          y0 = pad.offsetTop + y * pad.offsetHeight
+        reading.style.left =
+          clamp(x0 - reading.offsetWidth / 2, 0, instrument.clientWidth - reading.offsetWidth) + 'px'
+        reading.style.top = (y0 < reading.offsetHeight + 24 ? y0 + 18 : y0 - reading.offsetHeight - 18) + 'px'
+        if (document.activeElement === pad) announce(zones[region] + ', ' + value + ' within 5 millimeters')
+      } else reading.hidden = true
+      drawOverlay()
+    }
+    function selectZone(id) {
+      if (session) return
+      zone = zone === id ? null : id
+      previewZone = null
+      refresh(true, true)
+      announce((zone == null ? 'All zones' : zones[zone]) + ', ' + countFmt(facts.detail.total) + ' gestures')
+    }
+    function padKey(e) {
+      if (session || e.altKey || e.ctrlKey || e.metaKey) return
+      const z = probe ? zoneOf(probe) : (zone ?? 4)
+      let x = z % 3,
+        y = Math.floor(z / 3)
+      switch (e.key) {
+        case 'ArrowLeft':
+          x--
+          break
+        case 'ArrowRight':
+          x++
+          break
+        case 'ArrowUp':
+          y--
+          break
+        case 'ArrowDown':
+          y++
+          break
+        case 'Home':
+          x = y = 0
+          break
+        case 'End':
+          x = y = 2
+          break
+        case 'Enter':
+        case ' ':
+          e.preventDefault()
+          selectZone(z)
+          return
+        default:
+          return
+      }
+      e.preventDefault()
+      pad.matches(':focus-visible') && stopReplay()
+      inspectPad([(clamp(x, 0, 2) + 0.5) / 3, (clamp(y, 0, 2) + 0.5) / 3])
+    }
+    function stopReplay() {
+      if (!replay) return
+      cancelAnimationFrame(replay.frame)
+      replay = null
+      find('.tp-playing').hidden = true
+      namedButton('replay', 'play', 'Replay gestures')
+      studio.press(action('replay'), false)
+      drawOverlay()
+    }
+    function playGestures() {
+      if (replay) return stopReplay()
+      const events = facts.detail.events
+      if (session || !events.length) return
+      inspectPad(null)
+      const recent = events.slice(-12)
+      let index = 0,
+        start = performance.now()
+      replay = { row: recent[0], progress: 0 }
+      namedButton('replay', 'square', 'Stop replay')
+      studio.press(action('replay'), true)
+      const label = find('.tp-playing')
+      label.hidden = false
+      function draw(t) {
+        if (!replay || !active) return
+        const e = replay.row
+        const elapsed = (t - start) / (pace || 1)
+        const travel = clamp(e.d * 1.5, 245, 810)
+        replay.progress = still ? 1 : smooth(clamp(elapsed / travel))
+        label.textContent = `${index + 1} / ${recent.length} · ${swiped(e) ? 'Swipe ' + directions[bearing(e)].toLowerCase() : e.k === 'secondary' ? 'Secondary click' : 'Click'}`
+        drawOverlay()
+        if (elapsed > travel + 225) {
+          if (++index >= recent.length) return stopReplay()
+          replay.row = recent[index]
+          start = t
+        }
+        replay.frame = requestAnimationFrame(draw)
+      }
+      draw(start)
+    }
+    function toggleExpanded() {
+      expanded = !expanded
+      page.classList.toggle('tp-full', expanded)
+      namedButton(
+        'expand',
+        expanded ? 'shrink' : 'expand',
+        expanded ? 'Collapse trackpad' : 'Expand trackpad'
+      )
+      studio.press(action('expand'), expanded)
+      if (expanded) page.scrollTop = 0
+      resize()
+    }
+    function zoneGlyph(z) {
+      return `<svg width="32" height="24" viewBox="0 0 32 24" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="22" rx="4" fill="#222" stroke="#525252"/>
+        ${zones.map((_, i) => `<rect x="${4 + (i % 3) * 8.4}" y="${4 + Math.floor(i / 3) * 5.7}" width="7" height="4.65" rx="1.25" fill="${i === z ? '#e5e5e5' : '#3b3b3b'}"/>`).join('')}
+      </svg>`
+    }
+    const zoneButtons = zones.map((name, i) => {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'tp-line'
+      button.dataset.keyed = i
+      set(
+        button,
+        `<span class="tp-place flex">${zoneGlyph(i)}<span>${name}</span></span><i><i></i></i><span class="num"></span><span class="num"></span>`
+      )
+      const preview = z => {
+        if (session) return
+        previewZone = z
+        drawOverlay()
+      }
+      button.onclick = () => selectZone(i)
+      button.onpointerenter = e => {
+        if (e.pointerType === 'mouse') preview(i)
+      }
+      button.onpointerleave = () => preview(null)
+      button.onfocus = () => {
+        if (button.matches(':focus-visible')) preview(i)
+      }
+      button.onblur = () => preview(null)
+      return button
+    })
+    function rankZones(animate) {
+      const { n, total } = facts.map
+      const peak = Math.max(1, ...n)
+      const order = zones.map((_, i) => i)
+      if (!byPosition) order.sort((a, b) => n[b] - n[a])
+      $('span', action('sort')).textContent = byPosition ? 'By position' : 'Top zones'
+      const old = animate ? positionMap(ranking) : null
+      const focused = document.activeElement
+      for (const [pos, z] of order.entries()) {
+        const button = zoneButtons[z]
+        const amount = n[z]
+        button.disabled = !!session
+        const share = percent(amount, total)
+        button.setAttribute('aria-label', `${zones[z]}, ${countFmt(amount)}, ${share}`)
+        studio.press(button, zone === z)
+        button.style.setProperty('--share', amount / peak)
+        button.children[2].textContent = countFmt(amount)
+        button.lastChild.textContent = share
+        if (ranking.children[pos] !== button) ranking.insertBefore(button, ranking.children[pos] || null)
+      }
+      if (zoneButtons.includes(focused) && focused !== document.activeElement)
+        focused.focus({ preventScroll: true })
+      if (old) reorder(ranking, old, 340)
+    }
+
+    // Compass sectors are centered on their measured direction. Radial
+    // area, rather than radius, encodes the share of swipes in each octant.
+    function compass(angles) {
+      const peak = Math.max(1, ...angles),
+        center = 80
+      const polar = (i, r) => [
+        center + Math.sin((i * Math.PI) / 4) * r,
+        center - Math.cos((i * Math.PI) / 4) * r,
+      ]
+      const path = (i, r) =>
+        polar(i, r)
+          .map(v => v.toFixed(2))
+          .join(' ')
+      const rings = [19, 33, 47, 61].map(
+        r => `<circle cx="80" cy="80" r="${r}" fill="none" stroke="#373737" stroke-width=".8"/>`
+      )
+      const ticks = Array.from(
+        { length: 80 },
+        (_, i) =>
+          `<path d="M${path(i / 10, 58)}L${path(i / 10, i % 10 ? 60 : 64)}" stroke="${i % 10 ? '#555' : '#bcbcbc'}" stroke-width="${i % 10 ? 0.75 : 1.3}"/>`
+      )
+      const sectors = angles.map((n, i) => {
+        const r = Math.sqrt(((54 ** 2 - 10 ** 2) * n) / peak + 10 ** 2)
+        return `<g><path d="M${path(i, 9)}L${path(i, 55)}" stroke="#383838" stroke-dasharray="2 3"/>
+          ${
+            n
+              ? `<path d="M${path(i - 0.422, 9)}L${path(i - 0.422, r)}A${r} ${r} 0 0 1 ${path(i + 0.422, r)}L${path(i + 0.422, 9)}A9 9 0 0 0 ${path(i - 0.422, 9)}Z"
+          fill="rgb(${Array(3)
+            .fill(Math.round(80 + 143 * Math.sqrt(n / peak)))
+            .join(
+              ','
+            )})" stroke="#fdfdfd77" stroke-width=".75" stroke-linejoin="round"><title>${directions[i]} · ${countFmt(n)}</title></path>`
+              : ''
+          }</g>`
+      })
+      const arrows = [0, 2, 4, 6].map(
+        i =>
+          `<path d="M80 2v10m-3.5-6.5L80 2l3.5 3.5" transform="rotate(${i * 45} 80 80)" stroke="#adadad" stroke-width="1.35" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+      )
+      return `<svg class="tp-compass" viewBox="0 0 160 160" role="img" aria-label="${angles.map((n, i) => directions[i] + ' ' + n).join(', ')}">
+        ${rings.join('')}${ticks.join('')}${sectors.join('')}${arrows.join('')}
+        <circle cx="80" cy="80" r="3" fill="#dedede"/><circle cx="80" cy="80" r="6.5" fill="none" stroke="#696969"/>
+      </svg>`
+    }
+    function clickSplit(d) {
+      const shares = [d.clicks - d.right, d.right]
+      const groups = shares.map((n, i) => {
+        const fill = Math.round(44 + 150 * (n / (d.clicks || 1)))
+        return `<rect x="${i * 64 + 13}" y="35" rx="6" width="62" height="90" fill="rgb(${fill},${fill},${fill})"/>
+          <g transform="translate(${i * 64 + 44},80)" stroke="${fill > 130 ? '#222' : '#ccc'}" fill="none" stroke-width="1.6">
+          <circle r="8"/><circle r="3"/>${i ? '<circle r="12" opacity=".65"/>' : ''}</g>`
+      })
+      return `<svg class="tp-compass" viewBox="0 0 152 160" aria-hidden="true"><rect x="8" y="30" width="136" height="100" rx="11" fill="#191919" stroke="#797979"/>${groups.join('')}</svg>`
+    }
+    function updateBreakdown(animate) {
+      const d = facts.detail,
+        a = d.angles
+      const split = mode === 'clicks' || (mode === 'map' && d.clicks && !d.swipes)
+      const total = split ? d.clicks : d.swipes
+      const rows = split
+        ? [
+            ['Primary', d.clicks - d.right],
+            ['Secondary', d.right],
+          ]
+        : [
+            ['Up', a[0]],
+            ['Down', a[4]],
+            ['Left', a[6]],
+            ['Right', a[2]],
+            ['Diagonal', a[1] + a[3] + a[5] + a[7]],
+          ]
+      find('.tp-lens h2').textContent = split ? 'Click types' : 'Swipe direction'
+      find('.tp-lens-count').textContent =
+        countFmt(total) + (split ? (total === 1 ? ' click' : ' clicks') : total === 1 ? ' swipe' : ' swipes')
+      const summary = find('.tp-summary')
+      set(
+        summary,
+        `${split ? clickSplit(d) : compass(a)}
+        <div>${rows.map(([name, n]) => `<div class="tp-stat flex" ${describe(countFmt(n) + ' ' + (split ? 'clicks' : 'swipes'))}><span>${name}</span><strong class="num">${percent(n, total)}</strong></div>`).join('')}</div>`
+      )
+      if (animate)
+        move(
+          $('.tp-compass', summary),
+          [
+            { opacity: 0.4, scale: 0.94 },
+            { opacity: 1, scale: 1 },
+          ],
+          330,
+          ease
+        )
+    }
+
+    // The full period stays in view while brushing. Only the map, totals
+    // and columns inside the selected window use the filtered rows.
+    let plotBox
+    function drawActivity(animate = false) {
+      const dims = sizeCanvas(plot)
+      if (!dims) return
+      const [ctx, w, h] = dims
+      const { bins, matrix, hourly, days, max } = facts.series
+      const x0 = matrix ? 28 : 0,
+        right = matrix ? 1 : 38
+      const width = Math.max(1, w - x0 - right),
+        height = Math.max(1, h - 28),
+        y0 = 5
+      const dx = width / (matrix ? 24 : bins.length),
+        dy = height / 7
+      plotBox = { x0, y0, dx, dy }
+      const high = Math.max(1, max)
+      ctx.font = '11.5px Geist, system-ui, sans-serif'
+      ctx.textBaseline = 'middle'
+      ctx.textAlign = 'left'
+      if (!matrix) {
+        const increment = 10 ** Math.floor(Math.log10(high))
+        const unit = [1, 2, 2.5, 4, 5, 6, 8, 10].find(v => v * increment >= high)
+        const ceiling = Math.round(unit * increment)
+        const divisions = [4, 5, 3, 2, 1].find(n => ceiling % n === 0)
+        for (let j = 0; j <= divisions; j++) {
+          const y = Math.round(y0 + height * (1 - j / divisions)) + 0.5
+          ctx.strokeStyle = j ? '#272727' : '#373737'
+          ctx.lineWidth = 1
+          ctx.beginPath()
+          ctx.moveTo(0, y)
+          ctx.lineTo(width, y)
+          ctx.stroke()
+          ctx.textAlign = 'right'
+          ctx.fillStyle = '#aaa'
+          ctx.fillText(short((ceiling * j) / divisions), w - 1, y + 1)
+        }
+        for (let i = 0; i < bins.length; i++) {
+          if (!bins[i]) continue
+          const v = bins[i],
+            bar = Math.max(1, (v / ceiling) * height)
+          const gap = Math.min(7, dx * 0.29),
+            bw = Math.max(0.65, dx - gap)
+          const on = !brush || (i >= brush[0] && i <= brush[1])
+          const level = Math.round((on ? 76 : 34) + Math.sqrt(v / high) * (on ? 151 : 39))
+          ctx.fillStyle = chartIndex === i ? '#fff' : `rgb(${level},${level},${level})`
+          rounded(ctx, dx * i + gap / 2, y0 + height - bar, bw, bar, Math.min(bw * 0.22, bar / 2, 2))
+          ctx.fill()
+        }
+      } else {
+        for (let i = 0; i < bins.length; i++) {
+          const v = bins[i],
+            on = !brush || (i >= brush[0] && i <= brush[1])
+          const level = Math.round(33 + Math.sqrt(v / high) * (on ? 205 : 42))
+          ctx.fillStyle = chartIndex === i ? '#fff' : `rgb(${level},${level},${level})`
+          rounded(
+            ctx,
+            x0 + (i % 24) * dx + 1,
+            y0 + Math.floor(i / 24) * dy + 1,
+            dx - 2,
+            dy - 2,
+            Math.min(3, dx * 0.18)
+          )
+          ctx.fill()
+        }
+        ctx.fillStyle = '#a5a5a5'
+        for (let i = 0; i < 7; i += 2)
+          ctx.fillText(['Mon', '', 'Wed', '', 'Fri', '', 'Sun'][i], 0, y0 + dy * (i + 0.5))
+      }
+      const hours = matrix || hourly || days === 1
+      const total = hours ? 24 : days
+      const step = hours ? (width > 540 ? 3 : 6) : Math.ceil(total / Math.max(1, Math.floor(width / 60)))
+      ctx.fillStyle = '#aaa'
+      ctx.textAlign = 'center'
+      for (let i = 0; i < total; i += step) {
+        const x = x0 + (width * (i + 0.5)) / total
+        if (i && width + x0 - x < 16) break
+        const label = hours ? pad2(i) + ':00' : fmtDate(dayAt(facts.start, i))
+        ctx.fillText(label, clamp(x, x0 + 17, x0 + width - 17), h - 6)
+      }
+      if (!matrix && (seriesDrag || brush)) {
+        const [start, stop] = seriesDrag
+          ? [Math.min(seriesDrag.from, seriesDrag.to), Math.max(seriesDrag.from, seriesDrag.to)]
+          : brush
+        ctx.fillStyle = '#ffffff10'
+        ctx.fillRect(dx * start, y0, (stop - start + 1) * dx, height)
+        ctx.fillStyle = '#ffffff73'
+        for (const i of [start, stop + 1]) ctx.fillRect(Math.floor(dx * i), y0, 1, height)
+      }
+      if (animate) move(plot, [{ opacity: 0.42 }, { opacity: 1 }], 260, ease)
+    }
+    function plotAt(e) {
+      const { x0, y0, dx, dy } = plotBox,
+        r = plot.getBoundingClientRect()
+      const x = Math.floor((e.clientX - r.left - x0) / dx)
+      const y = Math.floor((e.clientY - r.top - y0) / dy)
+      return facts.series.matrix
+        ? clamp(y, 0, 6) * 24 + clamp(x, 0, 23)
+        : clamp(x, 0, facts.series.bins.length - 1)
+    }
+    function plotFocus(i) {
+      if (!plotBox) return
+      chartIndex = i
+      bubble.hidden = i == null
+      if (i != null) {
+        const { x0, y0, dx, dy } = plotBox,
+          { bins, label, matrix } = facts.series
+        const x = x0 + ((matrix ? i % 24 : i) + 0.5) * dx
+        const y = matrix ? y0 + Math.floor(i / 24) * dy : y0
+        set(bubble, `<span>${esc(label(i))}</span><b>${countFmt(bins[i])}</b>`)
+        bubble.style.left = clamp(x - bubble.offsetWidth / 2, 0, plot.clientWidth - bubble.offsetWidth) + 'px'
+        bubble.style.top = y - bubble.offsetHeight - 3 + 'px'
+        if (plot.matches(':focus-visible')) announce(label(i) + ', ' + countFmt(bins[i]))
+      }
+      drawActivity()
+    }
+    function selectTime(i, j = i) {
+      if (session) return
+      const a = Math.min(i, j),
+        b = Math.max(i, j)
+      brush = brush && brush[0] === a && brush[1] === b ? null : [a, b]
+      refresh(true)
+    }
+    plot.onpointerdown = e => {
+      if (e.button || !e.isPrimary || session || !plotBox) return
+      const i = plotAt(e)
+      plot.setPointerCapture(e.pointerId)
+      seriesDrag = { from: i, to: i, id: e.pointerId }
+      plotFocus(i)
+    }
+    plot.onpointermove = e => {
+      if (!plotBox || !e.isPrimary) return
+      const i = plotAt(e)
+      if (seriesDrag) seriesDrag.to = i
+      if (i !== chartIndex) plotFocus(i)
+    }
+    plot.onpointerup = e => {
+      if (seriesDrag?.id !== e.pointerId) return
+      const { from } = seriesDrag
+      seriesDrag = null
+      selectTime(from, plotAt(e))
+    }
+    plot.onpointercancel = () => {
+      seriesDrag = null
+      plotFocus(null)
+    }
+    plot.onpointerleave = () => {
+      if (!seriesDrag) plotFocus(null)
+    }
+    plot.onblur = () => plotFocus(null)
+    plot.onkeydown = e => {
+      if (e.ctrlKey || e.metaKey || session) return
+      const { matrix, bins, peak } = facts.series
+      const current = chartIndex ?? peak
+      const jump = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: matrix ? -24 : -1, ArrowDown: matrix ? 24 : 1 }
+      if (jump[e.key]) plotFocus(clamp(current + jump[e.key], 0, bins.length - 1))
+      else if (e.key === 'Home' || e.key === 'End') plotFocus(e.key === 'Home' ? 0 : bins.length - 1)
+      else if (e.key === 'Enter' || e.key === ' ') selectTime(current)
+      else return
+      e.preventDefault()
+    }
+    // Browser input lives strictly on this instrument. A wheel burst is a
+    // relative path from the pointer. Absolute trackpad contacts enter only
+    // through an explicit, local file import from the Mac recorder.
+    const format = 'ply-trackpad/1',
+      savedKey = 'trackpad.gestures'
+    const picker = find('input[type=file]')
+    let importedOrigin = 'surface'
+    function parseData(value) {
+      const bad = () => {
+        throw Error('Choose a valid Ply trackpad JSON file.')
+      }
+      if (
+        !value ||
+        value.format !== format ||
+        !Array.isArray(value.events) ||
+        !value.events.length ||
+        value.events.length > 65000 ||
+        !['mac', 'surface', 'sample'].includes(value.origin)
+      )
+        bad()
+      let points = 0,
+        travel = 0
+      const events = value.events
+        .map(row => {
+          if (
+            !row ||
+            !['click', 'secondary', 'swipe', 'scroll'].includes(row.k) ||
+            !Number.isSafeInteger(row.t) ||
+            row.t < 0 ||
+            row.t > 4102444800000 ||
+            !Number.isFinite(row.d) ||
+            row.d < 0 ||
+            row.d > dayMs ||
+            !Array.isArray(row.p) ||
+            (swiped(row) ? row.p.length < 2 : row.p.length !== 1) ||
+            row.p.length > 96 ||
+            (points += row.p.length) > 800000
+          )
+            bad()
+          const p = row.p.map(pair => {
+            if (
+              !Array.isArray(pair) ||
+              pair.length !== 2 ||
+              !pair.every(n => Number.isFinite(n) && n >= 0 && n <= 1)
+            )
+              bad()
+            return pair
+          })
+          for (let i = 1; i < p.length; i++) travel += distance(p[i - 1], p[i])
+          if (travel > 4000000) bad()
+          return { k: row.k, t: row.t, d: row.d, p }
+        })
+        .sort((a, b) => a.t - b.t)
+      if (daysBetween(events[0].t, events.at(-1).t) > 365) bad()
+      return events
+    }
+    function savedGestures() {
+      const local = loadData(savedKey, null)
+      if (!local || local.origin !== 'surface') return []
+      try {
+        const cutoff = dayAt(currentDay(), -364)
+        return parseData(local).filter(e => e.t >= cutoff).slice(-2000)
+      } catch {
+        return []
+      }
+    }
+    // Both editions share one browser origin. A cleared history must not
+    // return when a second, already-open tab records its next gesture.
+    sources.saved = savedGestures()
+    window.addEventListener('storage', e => {
+      if (e.key !== null && e.key !== STORE + savedKey) return
+      sources.saved = savedGestures()
+      if (!sources.saved.length) {
+        sources.session = []
+        if (session) {
+          contact = null
+          session.previous = 'sample'
+          if (recording()) togglePause()
+          else refresh()
+        } else if (source === 'saved' || source === 'session') useSource('sample')
+      } else if (source === 'saved' && active) refresh()
+    })
+    function sourceMenu(button) {
+      if (session) return
+      menu(
+        button,
+        [
+          ...['sample', 'saved', 'session', 'imported']
+            .filter(k => k === 'sample' || sources[k]?.length)
+            .map(k =>
+              rowItem(
+                k === 'sample' ? 'layers' : k === 'imported' ? 'upload' : 'trackpad',
+                names[k],
+                () => useSource(k),
+                { active: source === k }
+              )
+            ),
+          null,
+          rowItem('upload', 'Open trackpad data', openData),
+          rowItem('trackpad', 'Record on a Mac', macRecorder),
+          ...(sources.saved.length
+            ? [null, rowItem('trash', 'Clear my gestures', clearSaved, { danger: true })]
+            : []),
+        ],
+        { width: 218 }
+      )
+    }
+    function useSource(k) {
+      if (session) return
+      zone = brush = null
+      source = k
+      mode = 'map'
+      chart = 'time'
+      updateSource()
+      setRange(k === 'sample' ? '7' : 'all')
+    }
+    function clearSaved() {
+      confirmAction(
+        'Clear my gestures?',
+        'This removes browser sessions from this device. Sample data and exported files stay available.',
+        'Clear',
+        () => {
+          sources.saved = []
+          sources.session = []
+          saveData(savedKey, null)
+          if (source === 'saved' || source === 'session') useSource('sample')
+          toast('Saved gestures cleared')
+        },
+        true
+      )
+    }
+    function sessionMenu(button) {
+      menu(
+        button,
+        [
+          rowItem('play', 'Record on this surface', startSession),
+          rowItem('trackpad', 'Record on a Mac', macRecorder),
+          rowItem('upload', 'Open trackpad data', openData),
+          null,
+          rowItem('info', 'Reading the map', explain),
+        ],
+        { width: 232 }
+      )
+    }
+    function macRecorder() {
+      dialog({
+        title: 'Record on a Mac',
+        body: `<div class="tp-guide"><p>Use the optional Mac recorder for physical finger positions. It reads trackpad contacts only in its own recording window.</p>
+          <p>Save the Swift file, then run it in Terminal from the download folder. This requires the Xcode Command Line Tools.</p>
+          <code>swift TrackpadRecorder.swift</code>
+          <p>Start a session, try clicks and swipes, then save the JSON file. Drop it on the pad or choose <b>Open trackpad data</b>.</p></div>`,
+        accept: 'Save Swift file',
+        submit: () => saveBlob(recorderSource(), 'TrackpadRecorder.swift', 'text/plain'),
+      })
+    }
+    function recorderSource() {
+      return "// Ply Trackpad Recorder. Run with \"swift TrackpadRecorder.swift\" on a Mac.\n// Only the capture view receives indirect touches. No global input monitor,\n// accessibility permission, network access or automatic writes are used.\nimport AppKit\nimport UniformTypeIdentifiers\n\nstruct Gesture: Codable {\n    let k: String\n    let t: Int64\n    let d: Int\n    let p: [[Double]]\n}\n\nstruct Recording: Codable {\n    let format: String\n    let origin: String\n    let events: [Gesture]\n    init(_ events: [Gesture]) {\n        self.format = \"ply-trackpad/1\"\n        self.origin = \"mac\"\n        self.events = events\n    }\n}\n\n// AppKit reports physical positions with a lower-left origin. Both the\n// drawing and JSON use the top-left origin of the browser's glass surface.\nstruct Contact {\n    let x, y: Double\n    init(_ x: Double, _ y: Double) {\n        self.x = min(1, max(0, x))\n        self.y = min(1, max(0, 1 - y))\n    }\n    var pair: [Double] { [x, y].map { ($0 * 100000).rounded() / 100000 } }\n    func distance(_ other: Contact) -> Double {\n        hypot(160 * (x - other.x), 114.9 * (y - other.y))\n    }\n}\n\nstruct TouchSequence {\n    private(set) var path = [Contact]()\n    private var fingers = 0\n    private var start: TimeInterval = 0\n    private var startDate: Int64 = 0\n    private var didClick = false\n    private var lifted: (Contact, TimeInterval)?\n    private var center: Contact?\n    var running = false {\n        didSet { if !running { reset() } }\n    }\n    mutating func reset() {\n        path.removeAll(keepingCapacity: true)\n        fingers = 0\n        center = nil\n        didClick = false\n        lifted = nil\n    }\n    // Changing contact count must never invent a swipe. Take the centroid\n    // of the largest simultaneous group and ignore its trailing finger.\n    mutating func sample(_ touches: [CGPoint], at now: TimeInterval, date: Int64) -> Gesture? {\n        guard running else { return nil }\n        if touches.isEmpty {\n            let clickPoint = center\n            let gesture = finish(at: now)\n            if let point = clickPoint, !didClick, gesture == nil { lifted = (point, now) } else { lifted = nil }\n            center = nil\n            fingers = 0\n            path.removeAll(keepingCapacity: true)\n            didClick = false\n            return gesture\n        }\n        let count = Double(touches.count)\n        let point = Contact(\n            touches.reduce(0) { $0 + $1.x } / count,\n            touches.reduce(0) { $0 + $1.y } / count)\n        lifted = nil\n        guard touches.count >= fingers else { return nil }\n        center = point\n        if touches.count > fingers {\n            fingers = touches.count\n            start = now\n            startDate = date\n            path = [point]\n        } else if let last = path.last, last.distance(point) >= 0.22 {\n            if path.count == 384 { path = stride(from: 0, to: path.count, by: 2).map { path[$0] } }\n            path.append(point)\n        }\n        return nil\n    }\n    mutating func click(secondary: Bool, at now: TimeInterval, date: Int64) -> Gesture? {\n        guard running else { return nil }\n        // Tap-to-click may arrive immediately after the final touch ended.\n        // Never substitute a mouse cursor location for physical coordinates.\n        var position = center\n        if let (point, time) = lifted, now >= time, now - time \u003c= 0.15 { position = point }\n        lifted = nil\n        guard let point = position else { return nil }\n        didClick = center != nil\n        return Gesture(k: secondary ? \"secondary\" : \"click\", t: date, d: 0, p: [point.pair])\n    }\n    private func finish(at now: TimeInterval) -> Gesture? {\n        guard !didClick, let first = path.first,\n            path.contains(where: { first.distance($0) >= 3 })\n        else { return nil }\n        let n = min(48, path.count)\n        let points = (0..\u003cn).map { i in path[Int((Double(i * (path.count - 1)) / Double(n - 1)).rounded())].pair\n        }\n        return Gesture(\n            k: \"swipe\", t: startDate, d: Int(min(86_400_000, max(0, (now - start) * 1000))), p: points)\n    }\n}\n\nfinal class Glass: NSView {\n    var sequence = TouchSequence()\n    var events = [Gesture]()\n    var changed: () -> Void = {}\n    override var isFlipped: Bool { true }\n    override var acceptsFirstResponder: Bool { true }\n    override init(frame: NSRect) {\n        super.init(frame: frame)\n        allowedTouchTypes = [.indirect]\n        wantsRestingTouches = false\n    }\n    required init?(coder: NSCoder) { fatalError() }\n\n    private func store(_ gesture: Gesture?) {\n        if let item = gesture, events.count \u003c 10000 {\n            events.append(item)\n            if events.count == 10000 { sequence.running = false }\n            changed()\n        }\n        needsDisplay = true\n    }\n    private var now: Int64 { Int64(Date().timeIntervalSince1970 * 1000) }\n    private func track(_ event: NSEvent) {\n        guard sequence.running, window?.isKeyWindow == true else { return }\n        let contacts = event.touches(matching: .touching, in: self)\n            .filter { $0.type == .indirect && !$0.isResting }.map(\\.normalizedPosition)\n        let result = sequence.sample(contacts, at: event.timestamp, date: now)\n        store(result)\n    }\n    override func touchesBegan(with event: NSEvent) { track(event) }\n    override func touchesMoved(with event: NSEvent) { track(event) }\n    override func touchesEnded(with event: NSEvent) { track(event) }\n    override func touchesCancelled(with event: NSEvent) {\n        sequence.reset()\n        needsDisplay = true\n    }\n    override func mouseDown(with event: NSEvent) {\n        guard window?.isKeyWindow == true else { return }\n        let result = sequence.click(\n            secondary: event.modifierFlags.contains(.control), at: event.timestamp, date: now)\n        store(result)\n    }\n    override func rightMouseDown(with event: NSEvent) {\n        guard window?.isKeyWindow == true else { return }\n        let result = sequence.click(secondary: true, at: event.timestamp, date: now)\n        store(result)\n    }\n    override func scrollWheel(with event: NSEvent) { /* Touch samples own the geometry. */  }\n\n    override func draw(_ dirty: NSRect) {\n        let frame = bounds.insetBy(dx: 2, dy: 2)\n        let surface = NSBezierPath(roundedRect: frame, xRadius: 28, yRadius: 28)\n        NSGradient(starting: .init(white: 0.8, alpha: 1), ending: .init(white: 0.39, alpha: 1))?.draw(\n            in: surface, angle: 80)\n        NSColor(white: 0.35, alpha: 1).setStroke()\n        surface.lineWidth = 1\n        surface.stroke()\n        NSGraphicsContext.saveGraphicsState()\n        let inner = frame.insetBy(dx: 2.8, dy: 2.8)\n        let glass = NSBezierPath(roundedRect: inner, xRadius: 25.2, yRadius: 25.2)\n        NSGradient(starting: .init(white: 0.16, alpha: 1), ending: .init(white: 0.11, alpha: 1))?.draw(\n            in: glass, angle: 62)\n        NSColor(white: 0.065, alpha: 1).setStroke()\n        glass.lineWidth = 1.9\n        glass.stroke()\n        glass.addClip()\n        func drawPath(_ points: [[Double]], opacity: Double, secondary: Bool, arrow: Bool) {\n            guard let first = points.first else { return }\n            func loc(_ pair: [Double]) -> CGPoint {\n                CGPoint(x: inner.minX + pair[0] * inner.width, y: inner.minY + pair[1] * inner.height)\n            }\n            let start = loc(first)\n            NSColor(white: 1, alpha: opacity).set()\n            let mark = NSBezierPath(ovalIn: NSRect(x: start.x - 3, y: start.y - 3, width: 6, height: 6))\n            if secondary { mark.stroke() } else { mark.fill() }\n            let line = NSBezierPath()\n            line.lineWidth = 1.5\n            line.lineCapStyle = .round\n            line.lineJoinStyle = .round\n            line.move(to: start)\n            for pair in points.dropFirst() { line.line(to: loc(pair)) }\n            if arrow, let last = points.last {\n                let end = loc(last)\n                if let before = points.lazy.reversed().map(loc).first(where: {\n                    hypot(end.x - $0.x, end.y - $0.y) > 5\n                }) {\n                    let a = atan2(end.y - before.y, end.x - before.x)\n                    for offset in [-0.57, 0.57] {\n                        line.move(to: end)\n                        line.line(to: CGPoint(x: end.x - 7 * cos(a + offset), y: end.y - 7 * sin(a + offset)))\n                    }\n                }\n            }\n            line.stroke()\n        }\n        let recent = events.suffix(350)\n        for (i, item) in recent.enumerated() {\n            let opacity = max(0.18, 0.9 - Double(recent.count - i - 1) * 0.035)\n            drawPath(item.p, opacity: opacity, secondary: item.k == \"secondary\", arrow: item.k == \"swipe\")\n        }\n        drawPath(sequence.path.map(\\.pair), opacity: 1, secondary: false, arrow: false)\n        if events.isEmpty && sequence.path.isEmpty {\n            let text =\n                (sequence.running ? \"Click or swipe on your trackpad\" : \"Start a session to record\") as NSString\n            let style: [NSAttributedString.Key: Any] = [\n                .font: NSFont.systemFont(ofSize: 15, weight: .medium),\n                .foregroundColor: NSColor.secondaryLabelColor,\n            ]\n            let size = text.size(withAttributes: style)\n            text.draw(\n                at: CGPoint(x: frame.midX - size.width / 2, y: frame.midY - size.height / 2),\n                withAttributes: style)\n        }\n        NSGraphicsContext.restoreGraphicsState()\n    }\n}\n\nfinal class Recorder: NSObject, NSApplicationDelegate, NSWindowDelegate {\n    private var window: NSWindow!\n    private let glass = Glass(frame: NSRect(x: 24, y: 82, width: 560, height: 402))\n    private let button = NSButton(title: \"Start session\", target: nil, action: nil)\n    private let save = NSButton(title: \"Save JSON\u2026\", target: nil, action: nil)\n    private let status = NSTextField(labelWithString: \"\")\n    private var savedCount = 0\n    private func label(_ text: String, y: CGFloat) -> NSTextField {\n        let field = NSTextField(labelWithString: text)\n        field.frame = NSRect(x: 27, y: y, width: 554, height: 20)\n        field.font = .systemFont(ofSize: 13)\n        field.textColor = .secondaryLabelColor\n        return field\n    }\n    func applicationDidFinishLaunching(_ note: Notification) {\n        let menu = NSMenu()\n        let appItem = NSMenuItem()\n        let submenu = NSMenu()\n        submenu.addItem(\n            withTitle: \"Quit Ply Trackpad Recorder\", action: #selector(NSApplication.terminate(_:)),\n            keyEquivalent: \"q\")\n        appItem.submenu = submenu\n        menu.addItem(appItem)\n        NSApp.mainMenu = menu\n        window = NSWindow(\n            contentRect: NSRect(x: 0, y: 0, width: 608, height: 562),\n            styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)\n        window.title = \"Ply Trackpad Recorder\"\n        window.appearance = NSAppearance(named: .darkAqua)\n        window.backgroundColor = NSColor(white: 0.072, alpha: 1)\n        window.isReleasedWhenClosed = false\n        window.delegate = self\n        let view = window.contentView!\n        view.wantsLayer = true\n        view.layer?.backgroundColor = window.backgroundColor.cgColor\n        view.addSubview(glass)\n        status.frame = NSRect(x: 27, y: 512, width: 270, height: 22)\n        status.font = .monospacedDigitSystemFont(ofSize: 15, weight: .medium)\n        view.addSubview(status)\n        for (i, b) in [button, save].enumerated() {\n            b.frame = NSRect(x: 311 + i * 143, y: 503, width: 132, height: 38)\n            b.bezelStyle = .rounded\n            b.target = self\n            b.action = i == 0 ? #selector(toggle) : #selector(exportData)\n            view.addSubview(b)\n        }\n        view.addSubview(\n            label(\"Keep the pointer over the pad. Recording pauses when this window loses focus.\", y: 45))\n        view.addSubview(label(\"In Trackpad Stats, choose Open trackpad data to load the saved JSON.\", y: 24))\n        glass.changed = { [weak self] in self?.update() }\n        update()\n        window.center()\n        window.makeKeyAndOrderFront(nil)\n        NSApp.activate(ignoringOtherApps: true)\n    }\n    private func update() {\n        let n = glass.events.count\n        let swipes = glass.events.lazy.filter { $0.k == \"swipe\" }.count\n        let clicks = n - swipes\n        status.stringValue =\n            \"\\(clicks) \\(clicks == 1 ? \"click\" : \"clicks\")     \\(swipes) \\(swipes == 1 ? \"swipe\" : \"swipes\")\"\n        button.title = glass.sequence.running ? \"Pause\" : n == 0 ? \"Start session\" : \"Resume\"\n        button.isEnabled = n \u003c 10000\n        save.isEnabled = n > 0\n        glass.needsDisplay = true\n    }\n    @objc private func toggle() {\n        glass.sequence.running.toggle()\n        window.makeFirstResponder(glass)\n        update()\n    }\n    func windowDidResignKey(_ note: Notification) {\n        glass.sequence.running = false\n        update()\n    }\n    @objc private func exportData() {\n        glass.sequence.running = false\n        update()\n        let panel = NSSavePanel()\n        panel.allowedContentTypes = [.json]\n        panel.nameFieldStringValue = \"Ply-Trackpad.json\"\n        guard panel.runModal() == .OK, let url = panel.url else { return }\n        do {\n            try JSONEncoder().encode(Recording(glass.events)).write(to: url, options: .atomic)\n            savedCount = glass.events.count\n        } catch { NSApp.presentError(error) }\n    }\n    private func mayClose() -> Bool {\n        guard savedCount != glass.events.count else { return true }\n        let alert = NSAlert()\n        alert.messageText = \"Discard unsaved gestures?\"\n        alert.informativeText = \"Your recording only exists in this window until you save it.\"\n        alert.addButton(withTitle: \"Keep session\")\n        alert.addButton(withTitle: \"Discard\")\n        return alert.runModal() == .alertSecondButtonReturn\n    }\n    func windowShouldClose(_ sender: NSWindow) -> Bool { mayClose() }\n    func windowWillClose(_ note: Notification) { savedCount = glass.events.count }\n    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }\n    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {\n        mayClose() ? .terminateNow : .terminateCancel\n    }\n}\n\n@MainActor\nfunc runRecorder() {\n    let app = NSApplication.shared\n    let delegate = Recorder()\n    app.setActivationPolicy(.regular)\n    app.delegate = delegate\n    withExtendedLifetime(delegate) { app.run() }\n}\n\nif CommandLine.arguments.contains(\"--self-test\") {\n    var s = TouchSequence()\n    let stamp: Int64 = 1_798_790_500_000\n    let left = CGPoint(x: 0.25, y: 0.72)\n    let right = CGPoint(x: 0.75, y: 0.72)\n    precondition(s.sample([left], at: 1, date: stamp) == nil && s.path.isEmpty)\n    s.running = true\n    precondition(s.click(secondary: false, at: 1.1, date: stamp) == nil)\n    _ = s.sample([left], at: 2, date: stamp)\n    let click = s.click(secondary: false, at: 2.1, date: stamp)!\n    precondition(click.p == [[0.25, 0.28]])\n    precondition(s.sample([], at: 2.2, date: stamp) == nil)\n    _ = s.sample([right], at: 3, date: stamp)\n    _ = s.sample([], at: 3.1, date: stamp)\n    let secondary = s.click(secondary: true, at: 3.15, date: stamp + 1000)!\n    precondition(secondary.p == [[0.75, 0.28]])\n    _ = s.sample([left], at: 4, date: stamp)\n    _ = s.sample([left, right], at: 4.1, date: stamp + 2000)\n    _ = s.sample([CGPoint(x: 0.25, y: 0.3), CGPoint(x: 0.75, y: 0.3)], at: 4.25, date: stamp)\n    _ = s.sample([right], at: 4.41, date: stamp)\n    let swipe = s.sample([], at: 4.46, date: stamp)!\n    precondition(swipe.k == \"swipe\" && swipe.p == [[0.5, 0.28], [0.5, 0.7]])\n    _ = s.sample([left], at: 5, date: stamp)\n    s.running = false\n    precondition(s.path.isEmpty)\n    print(String(decoding: try JSONEncoder().encode(Recording([click, secondary, swipe])), as: UTF8.self))\n} else {\n    MainActor.assumeIsolated { runRecorder() }\n}\n"
+    }
+    function openData() {
+      if (session) return
+      picker.value = ''
+      picker.click()
+    }
+    let readToken = 0
+    const dropTarget = find('.tp-file-target')
+    function forgetDrop() {
+      dropTarget.hidden = true
+      readToken++
+    }
+    picker.onchange = () => readRecording(picker.files[0])
+    host.ondragover = e => {
+      if (!e.dataTransfer.types.includes('Files')) return
+      e.preventDefault()
+      e.dataTransfer.dropEffect = session ? 'none' : 'copy'
+      dropTarget.hidden = !!session
+    }
+    host.ondragleave = e => {
+      if (!host.contains(e.relatedTarget)) dropTarget.hidden = true
+    }
+    host.ondrop = e => {
+      if (!e.dataTransfer.types.includes('Files')) return
+      e.preventDefault()
+      dropTarget.hidden = true
+      if (session) return
+      if (e.dataTransfer.files.length !== 1) return toast('Open one trackpad recording at a time.')
+      readRecording(e.dataTransfer.files[0])
+    }
+    async function readRecording(file) {
+      if (!file || session) return
+      const request = ++readToken
+      try {
+        if (file.size > 32000000) throw Error()
+        const text = await file.text()
+        if (!active || session || request !== readToken) return
+        const data = JSON.parse(text)
+        const imported = parseData(data)
+        sources.imported = imported
+        importedOrigin = data.origin
+        names.imported = importedOrigin === 'mac' ? 'Mac recording' : 'Imported data'
+        useSource('imported')
+        toast(`Opened ${countFmt(imported.length)} ${imported.length === 1 ? 'gesture' : 'gestures'}`)
+      } catch {
+        if (request === readToken)
+          toast('Could not open this file. Choose a valid Ply trackpad JSON recording.')
+      } finally {
+        if (request === readToken) picker.value = ''
+      }
+    }
+    function exportMenu(button) {
+      const selected = facts.detail.events
+      const basename = 'Ply-Trackpad-' + dateKey(facts.end)
+      const origin = source === 'imported' ? importedOrigin : source === 'sample' ? 'sample' : 'surface'
+      menu(
+        button,
+        [
+          `${countFmt(selected.length)} gestures in view`,
+          rowItem('photo', 'Heatmap image', () => {
+            const c = layer(2400, 1724)
+            paintPad(c.getContext('2d'), 2400, 1724, contactField(selected), selected)
+            c.toBlob(file => file && saveBlob(file, basename + '.png'))
+          }),
+          rowItem(
+            'jsonview',
+            'Gesture data · JSON',
+            () => {
+              saveBlob(
+                JSON.stringify({ format, origin, events: selected }),
+                basename + '.json',
+                'application/json'
+              )
+            },
+            { disabled: !selected.length }
+          ),
+          rowItem(
+            'files',
+            'Gesture list · CSV',
+            () => {
+              const csv = ['time,kind,duration_ms,start_x,start_y,end_x,end_y,zone,direction,origin']
+              for (const e of selected)
+                csv.push(
+                  [
+                    new Date(e.t).toISOString(),
+                    e.k,
+                    e.d,
+                    ...e.p[0],
+                    ...e.p.at(-1),
+                    zones[zoneOf(e.p[0])],
+                    swiped(e) ? directions[bearing(e)] : '',
+                    origin,
+                  ].join(',')
+                )
+              saveBlob(csv.join('\r\n'), basename + '.csv', 'text/csv;charset=utf-8')
+            },
+            { disabled: !selected.length }
+          ),
+        ],
+        { width: 224 }
+      )
+    }
+    function timer() {
+      if (!session) return
+      const seconds = Math.floor(
+        (session.elapsed + (recording() ? performance.now() - session.since : 0)) / 1000
+      )
+      find('.tp-timer').textContent = pad2(Math.floor(seconds / 60)) + ':' + pad2(seconds % 60)
+    }
+    function sessionControls() {
+      host.classList.toggle('tp-running', !!session)
+      host.classList.toggle('tp-counting', recording())
+      find('.tp-period').hidden = find('.tp-begin').hidden = !!session
+      find('.tp-session-actions').hidden = find('.tp-timer').hidden = !session
+      const name = recording() ? 'Pause' : 'Resume'
+      action('pause').setAttribute('aria-label', name + ' session')
+      set(action('pause'), icon(recording() ? 'pause' : 'play', 16) + `<span>${name}</span>`)
+      clearInterval(tick)
+      if (recording()) tick = setInterval(timer, 250)
+      timer()
+      updateSource()
+      refresh()
+    }
+    function startSession() {
+      if (session || !active) return
+      forgetDrop()
+      stopReplay()
+      session = { since: performance.now(), elapsed: 0, paused: false, previous: source }
+      sources.session = []
+      mode = 'map'
+      chart = 'time'
+      source = 'session'
+      span = 'all'
+      zone = brush = null
+      page.scrollTop = 0
+      sessionControls()
+      toast(
+        'Click, drag or scroll on the pad. Only gestures here are saved on this device.',
+        null,
+        null,
+        4500
+      )
+    }
+    function togglePause() {
+      if (!session) return
+      if (recording()) {
+        finishWheel()
+        if (!session) return
+        contact = null
+        session.elapsed += performance.now() - session.since
+      } else session.since = performance.now()
+      session.paused = !session.paused
+      sessionControls()
+    }
+    function endSession() {
+      if (!session) return
+      finishWheel()
+      // Committing a wheel gesture may already have reached the session cap.
+      if (!session) return
+      contact = null
+      const n = sources.session.length,
+        prev = session.previous
+      session = null
+      if (!n) source = prev === 'session' ? (sources.saved.length ? 'saved' : 'sample') : prev
+      sessionControls()
+      useSource(source)
+      toast(n ? `${countFmt(n)} ${n === 1 ? 'gesture' : 'gestures'} · Session ended` : 'No gestures recorded')
+    }
+    function suspend() {
+      if (recording()) togglePause()
+      stopReplay()
+      inspectPad(null)
+    }
+    function onVisibility() {
+      if (document.hidden) suspend()
+    }
+    function feedback(p) {
+      cancelAnimationFrame(animation)
+      pulse = null
+      if (still) return
+      const t0 = performance.now()
+      pulse = { p, age: 0 }
+      function step(now) {
+        if (!pulse || !active) return
+        pulse.age = clamp((now - t0) / (365 * (pace || 1)))
+        if (pulse.age === 1) pulse = null
+        drawOverlay()
+        if (pulse) animation = requestAnimationFrame(step)
+      }
+      animation = requestAnimationFrame(step)
+    }
+    // Preserve the curve and the exact endpoints, bounding long strokes and
+    // stored precision. A small motion threshold distinguishes a tap from a drag.
+    function addGesture(c) {
+      if (!recording()) return
+      const moved = c.points.some(point => distance(c.points[0], point) >= 1.65)
+      if (c.kind === 'scroll' && !moved) {
+        updateHeader(false)
+        drawOverlay()
+        return
+      }
+      const k = moved ? (c.kind === 'scroll' ? 'scroll' : 'swipe') : c.kind
+      const n = moved ? Math.min(c.points.length, 48) : 1
+      const p = Array.from({ length: n }, (_, i) =>
+        c.points[n === 1 ? 0 : Math.round((i * (c.points.length - 1)) / (n - 1))].map(v => +v.toFixed(5))
+      )
+      const row = { t: c.time, k, p, d: Math.round(clamp(performance.now() - c.start, 0, dayMs)) }
+      sources.session.push(row)
+      sources.saved.push(row)
+      const cutoff = dayAt(currentDay(), -364)
+      while (sources.saved.length > 2000 || sources.saved[0]?.t < cutoff) sources.saved.shift()
+      saveData(savedKey, { format, origin: 'surface', events: sources.saved })
+      refresh()
+      feedback(p)
+      if (sources.session.length >= 10000) endSession()
+    }
+    function pointerDown(e) {
+      if (!e.isPrimary || (e.button !== 0 && e.button !== 2)) return
+      if (!recording()) return
+      finishWheel()
+      if (!recording()) return
+      e.preventDefault()
+      pad.setPointerCapture(e.pointerId)
+      contact = {
+        id: e.pointerId,
+        kind: e.button === 2 ? 'secondary' : 'click',
+        points: [position(e)],
+        start: performance.now(),
+        time: Date.now(),
+      }
+      find('.tp-idle').hidden = true
+      drawOverlay()
+    }
+    function extend(point) {
+      const p = contact.points
+      if (distance(p.at(-1), point) < 0.25) return
+      if (p.length >= 384) contact.points = p.filter((_, i) => !(i % 2))
+      contact.points.push(point)
+    }
+    function pointerUp(e) {
+      if (!contact || contact.id !== e.pointerId || !recording()) return
+      extend(position(e))
+      const ended = contact
+      contact = null
+      addGesture(ended)
+    }
+    function finishWheel() {
+      clearTimeout(wheelTimer)
+      if (contact?.kind !== 'scroll') return
+      const ended = contact
+      contact = null
+      addGesture(ended)
+    }
+    function wheel(e) {
+      if (!recording() || e.ctrlKey || e.metaKey || (contact && contact.kind !== 'scroll')) return
+      e.preventDefault()
+      if (!contact) {
+        contact = { kind: 'scroll', points: [position(e)], start: performance.now(), time: Date.now() }
+        find('.tp-idle').hidden = true
+      }
+      const [x, y] = contact.points.at(-1)
+      const k = [1, 16, pad.offsetHeight][e.deltaMode] || 1
+      extend([clamp(x - (e.deltaX * k) / pad.offsetWidth), clamp(y - (e.deltaY * k) / pad.offsetHeight)])
+      drawOverlay()
+      clearTimeout(wheelTimer)
+      wheelTimer = setTimeout(finishWheel, 165)
+    }
+    pad.onpointerdown = pointerDown
+    pad.onpointerup = pointerUp
+    pad.onlostpointercapture = pad.onpointercancel = e => {
+      if (contact?.id === e.pointerId) {
+        contact = null
+        updateHeader(false)
+        drawOverlay()
+      }
+    }
+    pad.onpointermove = e => {
+      if (!e.isPrimary) return
+      if (contact?.id === e.pointerId) {
+        extend(position(e))
+        drawOverlay()
+      } else if (e.pointerType !== 'touch' && !session && !replay) inspectPad(position(e))
+    }
+    pad.addEventListener('wheel', wheel, { passive: false })
+    pad.oncontextmenu = e => {
+      if (session) e.preventDefault()
+    }
+    pad.onpointerleave = pad.onblur = () => inspectPad(null)
+    pad.onkeydown = padKey
+    pad.onclick = e => {
+      if (session || !e.detail) return
+      if (replay) return stopReplay()
+      selectZone(zoneOf(position(e)))
+    }
+
+    function updateSource() {
+      if (!active) return
+      studio.context(session ? (recording() ? 'Recording' : 'Paused') : names[source], sourceMenu)
+      find('.context-btn').disabled = !!session
+      if (facts) updateDates()
+    }
+    function refresh(animate = false, keepSurface = false) {
+      if (!active) return
+      stopReplay()
+      previewZone = probe = null
+      reading.hidden = bubble.hidden = true
+      chartIndex = null
+      facts = snapshot()
+      if (!keepSurface) heat = contactField(facts.map.events)
+      updateHeader(animate)
+      rankZones(animate)
+      updateBreakdown(animate)
+      if (keepSurface) drawOverlay()
+      else drawSurface(animate)
+      drawActivity(animate)
+    }
+    function updateDates() {
+      const caption = periodText(facts.start, end)
+      const shortLabel = span === 'custom' ? 'Dates' : ranges.find(item => item[0] === span)[1]
+      const label = $('span', action('period')),
+        context = find('.context-btn span')
+      const days = fmtDate(facts.start) + (facts.start === end ? '' : ' – ' + fmtDate(end))
+      for (const text of [caption, days, shortLabel]) {
+        label.textContent = text
+        if (
+          label.scrollWidth <= label.clientWidth &&
+          (!context || context.scrollWidth <= context.clientWidth)
+        )
+          break
+      }
+      action('period').setAttribute('aria-label', caption)
+      action('prev').disabled = span === 'all' || facts.start <= facts.lo
+      action('next').disabled = span === 'all' || end >= facts.hi
+      studio.select(host, 'span', span)
+    }
+    function updateHeader(animate) {
+      updateDates()
+      const d = facts.detail,
+        total = d.total,
+        prev = facts.previous
+      const title = mode === 'map' ? 'Gestures' : mode === 'clicks' ? 'Clicks' : 'Swipes'
+      find('.tp-label').textContent = title
+      find('.tp-kind').textContent = title
+      const number = find('.tp-total'),
+        text = countFmt(total)
+      if (number.textContent !== text && animate)
+        move(
+          number,
+          [
+            { translate: '0 .2em', opacity: 0.28 },
+            { translate: '0 0', opacity: 1 },
+          ],
+          235
+        )
+      number.textContent = text
+      const diff = prev ? Math.round(((total - prev) / prev) * 1000) / 10 : 0
+      const change = find('.tp-change')
+      change.textContent = prev ? (diff > 0 ? '+' : '') + diff + '%' : ''
+      change.dataset.tip = prev ? `${countFmt(prev)} in the previous period` : ''
+      const labels =
+        mode === 'map'
+          ? [
+              ['Clicks', d.clicks],
+              ['Swipes', d.swipes],
+            ]
+          : mode === 'clicks'
+            ? [
+                ['Primary', d.clicks - d.right],
+                ['Secondary', d.right],
+              ]
+            : [
+                ['Up + down', d.angles[0] + d.angles[4]],
+                ['Left + right', d.angles[2] + d.angles[6]],
+              ]
+      $$('.tp-read', host).forEach((el, i) => {
+        $('span', el).textContent = labels[i][0]
+        $('strong', el).textContent = countFmt(labels[i][1])
+      })
+      studio.select(host, 'view', mode)
+      find('.tp-scale span:last-child').textContent = short(heat.peak)
+      find('.tp-device').hidden = zone != null
+      action('clear-zone').hidden = zone == null
+      if (zone != null) $('span', action('clear-zone')).textContent = zones[zone]
+      action('replay').disabled = !total || !!session
+      const idle = find('.tp-idle')
+      idle.hidden = !!contact || (!!facts.map.total && !session?.paused)
+      idle.textContent = session?.paused
+        ? 'Session paused'
+        : session
+          ? 'Click or swipe here'
+          : mode === 'clicks'
+            ? 'No clicks in this range'
+            : mode === 'swipes'
+              ? 'No swipes in this range'
+              : 'No gestures in this range'
+      studio.press(action('grid'), grid)
+      action('grid').dataset.tip = grid ? 'Hide zones' : 'Show zones'
+      action('grid').setAttribute('aria-label', action('grid').dataset.tip)
+      studio.select(host, 'graph', chart)
+      $('span', action('graph-menu')).textContent = graphs.find(item => item[0] === chart)[1]
+      action('clear-time').hidden = !brush
+      if (brush) {
+        const { label } = facts.series
+        $('span', action('clear-time')).textContent =
+          label(brush[0]) + (brush[0] === brush[1] ? '' : ' – ' + label(brush[1]))
+      }
+      find('.tp-peak').textContent =
+        !brush && facts.series.max ? 'Peak · ' + facts.series.label(facts.series.peak) : ''
+    }
+    function setRange(value, to = bounds()[1]) {
+      if (session) return
+      brush = null
+      span = value
+      end = to
+      refresh(true)
+    }
+    function shiftDate(dir) {
+      if (session || action(dir > 0 ? 'next' : 'prev').disabled) return
+      const n = facts.series.days
+      const target = clamp(dayAt(end, n * dir), dayAt(facts.lo, n - 1), facts.hi)
+      if (span === 'custom') customStart = dayAt(target, 1 - n)
+      setRange(span, target)
+    }
+    function datesDialog() {
+      const input = (label, key, value) =>
+        `<label>${label}<input class="field" type="date" name="${key}" min="${dateKey(facts.lo)}" max="${dateKey(facts.hi)}" value="${dateKey(value)}" required></label>`
+      dialog({
+        title: 'Date range',
+        accept: 'Apply',
+        body: `<div class="fields">${input('From', 'start', Math.max(facts.start, facts.lo))}${input('To', 'end', end)}<div class="error" role="alert"></div></div>`,
+        submit(data, el) {
+          const a = parseDay(data.start),
+            b = parseDay(data.end)
+          if (!(a <= b && a >= facts.lo && b <= facts.hi)) {
+            $('.error', el).textContent = 'Choose a start date on or before the end date.'
+            return false
+          }
+          customStart = a
+          setRange('custom', b)
+        },
+      })
+    }
+    function view(value) {
+      if (mode === value) return
+      mode = value
+      refresh(true)
+    }
+    function graph(value) {
+      const keepSurface = !brush
+      chart = value
+      brush = null
+      refresh(true, keepSurface)
+    }
+    function toggleLayer(key) {
+      if (key === 'grid') grid = !grid
+      if (key === 'marks') showMarks = !showMarks
+      if (key === 'contours') showContours = !showContours
+      saveData('trackpad.view', { grid, marks: showMarks, contours: showContours })
+      updateHeader(false)
+      drawSurface(key !== 'grid')
+    }
+    function deviceMenu(button) {
+      menu(
+        button,
+        [
+          'Magic Trackpad',
+          rowItem('padclick', 'Gesture marks', () => toggleLayer('marks'), { active: showMarks }),
+          rowItem('ridge', 'Density contours', () => toggleLayer('contours'), { active: showContours }),
+          rowItem('grid', 'Zone grid', () => toggleLayer('grid'), { active: grid }),
+          null,
+          rowItem('info', 'Reading the map', explain),
+          ...(studio.canOpen('keyboard') && !session
+            ? [null, rowItem('keystats', 'Keyboard Stats', () => workspace('keyboard'))]
+            : []),
+        ],
+        { width: 218 }
+      )
+    }
+    function explain() {
+      dialog({
+        title: 'Reading the map',
+        body: `<div class="tp-guide">
+        <p>Brighter glass means more gestures passed within 5 mm of that spot on the model. The scale runs from zero to the busiest spot in the current view.</p>
+        <p>Dots show clicks, rings show secondary clicks, and lines show the direction of swipes. Busy maps show a sample of the marks. All gestures contribute to the shading.</p>
+        <p>Each gesture belongs to the zone where it started. Select a zone to see its activity. Drag across the chart to narrow the time range.</p>
+        <p>Browser sessions cover this surface only. Open a Mac recording to see physical contact positions.</p></div>`,
+        accept: 'Done',
+        actions: '<button class="btn solid" data-dismiss>Done</button>',
+      })
+    }
+    function sortZones(button) {
+      menu(
+        button,
+        [
+          ['Top zones', false],
+          ['By position', true],
+        ].map(([label, order]) =>
+          rowItem(
+            order ? 'grid' : 'daily',
+            label,
+            () => {
+              byPosition = order
+              rankZones(true)
+            },
+            { active: byPosition === order }
+          )
+        )
+      )
+    }
+    function resize() {
+      if (!active || !facts) return
+      probe = null
+      reading.hidden = bubble.hidden = true
+      updateDates()
+      drawSurface()
+      drawActivity(false)
+    }
+    const observer = new ResizeObserver(resize)
+    studio.events(host, {
+      view: (_, v) => view(v),
+      graph: (_, v) => graph(v),
+      span: (_, v) => setRange(v),
+      'graph-menu': button =>
+        menu(
+          button,
+          graphs.map(([k, label, glyph]) => rowItem(glyph, label, () => graph(k), { active: chart === k }))
+        ),
+      period: button =>
+        menu(button, [
+          ...ranges.map(([k, label]) => rowItem('', label, () => setRange(k), { active: span === k })),
+          null,
+          rowItem('calendar', 'Custom range', datesDialog, { active: span === 'custom' }),
+        ]),
+      prev: () => shiftDate(-1),
+      next: () => shiftDate(1),
+      'clear-zone': () => selectZone(null),
+      'clear-time': () => {
+        brush = null
+        refresh(true)
+      },
+      sort: sortZones,
+      grid: () => toggleLayer('grid'),
+      device: deviceMenu,
+      explain,
+      replay: playGestures,
+      expand: toggleExpanded,
+      start: startSession,
+      pause: togglePause,
+      finish: endSession,
+      options: sessionMenu,
+      export: exportMenu,
+      import: openData,
+    })
+    function key(e, k, mod) {
+      if (mod || e.altKey || e.shiftKey) return
+      if (k === 'escape') {
+        if (replay) stopReplay()
+        else if (recording()) togglePause()
+        else if (zone != null) selectZone(null)
+        else if (brush) {
+          brush = null
+          refresh(true)
+        } else if (expanded) toggleExpanded()
+        else return
+      } else if (['1', '2', '3'].includes(k)) view(views[+k - 1][0])
+      else if (k === 'g') toggleLayer('grid')
+      else if (k === 'f') toggleExpanded()
+      else if (k === 'r') playGestures()
+      else if (k === 'arrowleft' || k === 'arrowright') shiftDate(k === 'arrowleft' ? -1 : 1)
+      else return
+      e.preventDefault()
+    }
+    const commands = () => [
+      ...(session
+        ? [
+            rowItem(
+              recording() ? 'pause' : 'play',
+              recording() ? 'Pause session' : 'Resume session',
+              togglePause
+            ),
+            rowItem('square', 'End session', endSession),
+          ]
+        : [
+            rowItem('play', 'Start trackpad session', startSession),
+            rowItem('upload', 'Open trackpad data', openData),
+            rowItem('trackpad', 'Record on a Mac', macRecorder),
+          ]),
+      ...views.map(([k, label, glyph]) => rowItem(glyph, label + ' view', () => view(k))),
+      rowItem('grid', grid ? 'Hide zones' : 'Show zones', () => toggleLayer('grid')),
+      rowItem('expand', expanded ? 'Collapse trackpad' : 'Expand trackpad', toggleExpanded),
+      rowItem('info', 'Reading the trackpad map', explain),
+    ]
+    legendPaint()
+    return {
+      enter() {
+        active = true
+        observer.observe(pad)
+        observer.observe(plot)
+        window.addEventListener('blur', suspend)
+        document.addEventListener('visibilitychange', onVisibility)
+        if (source === 'sample' && span !== 'custom' && facts?.hi !== currentDay()) end = currentDay()
+        refresh()
+      },
+      leave() {
+        suspend()
+        active = false
+        forgetDrop()
+        observer.disconnect()
+        window.removeEventListener('blur', suspend)
+        document.removeEventListener('visibilitychange', onVisibility)
+        cancelAnimationFrame(animation)
+        stopTransition()
+        pulse = null
+        seriesDrag = null
+        stopReplay()
+      },
+      bar: updateSource,
+      resize,
+      key,
+      commands,
+      replay: playGestures,
+      keys: [
+        ['Trackpad view', '1 – 3'],
+        ['Show zones', 'G'],
+        ['Expand trackpad', 'F'],
+        ['Replay gestures', 'R'],
+        ['Previous or next period', '← →'],
+        ['Pause or clear selection', 'Esc'],
+      ],
+      sources: {
+        'Trackpad map': [contactField, contours, housing, paintPad, traceInk, drawOverlay, playGestures],
+        'Zone ranking': [zoneOf, summarize, rankZones, selectZone],
+        'Gesture breakdown': [bearing, updateBreakdown, compass],
+        'Activity timeline': [timeSeries, drawActivity, plotFocus],
+        'Trackpad session': [startSession, pointerDown, pointerUp, wheel, addGesture, parseData],
       },
     }
   },
@@ -72428,7 +75533,7 @@ function boot() {
     const action = e.target.closest('button')?.dataset.act
     if (action === 'undo' || action === 'redo') travel(action)
   })
-  window.addEventListener('hashchange', () => workspace(location.hash.slice(1) || (apps.some(a=>a.id==='keyboard')?'keyboard':''), false))
+  window.addEventListener('hashchange', () => workspace(location.hash.slice(1) || root.dataset.home || (apps.some(a=>a.id==='keyboard')?'keyboard':''), false))
   window.addEventListener('keydown', handleKey)
   let res
   window.addEventListener('resize', () => {
@@ -72441,7 +75546,7 @@ function boot() {
       activeApp?.resize?.()
     })
   })
-  workspace(location.hash.slice(1) || (apps.some(a=>a.id==='keyboard')?'keyboard':''), false)
+  workspace(location.hash.slice(1) || root.dataset.home || (apps.some(a=>a.id==='keyboard')?'keyboard':''), false)
   warmShell()
 }
 // Canvas text is rasterized. Unlike DOM text it won't reflow by itself

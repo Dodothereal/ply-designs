@@ -2,7 +2,11 @@
 
 The recordings and screenshots show the templates running with their bundled examples. The credits below apply to the examples and to their appearances in the recordings. Keep the relevant notices when reusing these materials. If you are building a product, bring your own portraits, footage and project data.
 
-## Ply, Ply Keyboard and Ply Mac
+## Ply, Ply Keyboard, Ply Mac and Ply Trackpad
+
+### Trackpad Stats
+
+The glass, housing, sensor field, gesture paths and direction chart are drawn in code. The proportions follow the 160 × 114.9 mm [Magic Trackpad](https://www.apple.com/shop/product/mxka3am/a/magic-trackpad-usb%E2%80%91c-black-multi-touch-surface). The optional Mac recorder uses [AppKit touch coordinates](https://developer.apple.com/documentation/appkit/nstouch/normalizedposition). The bundled examples, screenshots and walkthrough use generated data and scripted gestures.
 
 ### Integrated AULA F99 Pro model
 

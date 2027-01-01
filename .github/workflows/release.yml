@@ -11,6 +11,8 @@ on:
       - '.github/catalog.json'
       - '.github/check.cjs'
       - '.github/aula-integrated/qa.cjs'
+      - '.github/trackpad/**'
+      - 'ply-mac/TrackpadRecorder.swift'
       - '.github/package*.json'
       - '.github/release.py'
       - '.github/release-notes.md'

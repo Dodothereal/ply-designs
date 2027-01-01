@@ -10,6 +10,7 @@ import json
 import re
 import zipfile
 from pathlib import Path
+from trackpad.build import trackpad_edition
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -112,6 +113,11 @@ def read_inputs():
         if "kit" in item:
             require(item["kit"] == name[:-5] + "-app.zip", "Invalid kit name")
             files[item["kit"]] = installer(html)
+    require(
+        trackpad_edition(files["Ply-Mac.html"].decode("utf-8")).encode("utf-8")
+        == files["Ply-Trackpad.html"],
+        "Ply Mac and Ply Trackpad are out of sync. Rebuild both with .github/aula/integrate.py.",
+    )
     return files
 
 

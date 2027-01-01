@@ -20,7 +20,7 @@ BROWSER_CHANNEL=chrome node .github/check.cjs dist
 
 Use a fresh output directory for each build. Replace `dist` in both commands to keep prior outputs. In PowerShell, set `$env:BROWSER_CHANNEL = 'chrome'` before running `node .github/check.cjs dist`. Set `CHROME_BIN` to the executable path instead if using a portable Chrome installation.
 
-The package check compares the root folders with the catalog, checks the HTML and media, verifies both installers and compares every file in the combined ZIP. The browser checks open all six downloads offline. For each Tandem edition, two isolated Chromium processes exchange generated audio and video over local WebRTC, first with a manual invite and then with the packaged server. They check that both receivers decode changing camera and screen frames, and test messages, muting, stopping one share, restarting it and hanging up. The tests never request physical cameras or screen capture.
+The package check compares the root folders with the catalog, checks the HTML and media, verifies both installers and compares every file in the combined ZIP. The browser checks open all seven downloads offline. For each Tandem edition, two isolated Chromium processes exchange generated audio and video over local WebRTC, first with a manual invite and then with the packaged server. They check that both receivers decode changing camera and screen frames, and test messages, muting, stopping one share, restarting it and hanging up. The tests never request physical cameras or screen capture.
 
 ## Publish and verify
 
@@ -34,4 +34,4 @@ npm ci --prefix .github --ignore-scripts --no-audit --no-fund
 BROWSER_CHANNEL=chrome node .github/check.cjs release-files
 ```
 
-If you already have the ten assets, run `python3 -B .github/release.py --check release-files` to verify them and prepare both call kits for testing. The [latest release](https://github.com/Dodothereal/ply-designs/releases/latest) always lists the current tag.
+If you already have the eleven assets, run `python3 -B .github/release.py --check release-files` to verify them and prepare both call kits for testing. The [latest release](https://github.com/Dodothereal/ply-designs/releases/latest) always lists the current tag.

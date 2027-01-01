@@ -27,6 +27,15 @@
     "alt": "A dark Mac-style keyboard with an activity graph and ranked keys."
   },
   {
+    "folder": "ply-trackpad",
+    "name": "Ply Trackpad",
+    "file": "Ply-Trackpad.html",
+    "title": "Trackpad stats",
+    "blurb": "See where clicks land and follow swipe paths across a Magic Trackpad.",
+    "cue": "Inspect a spot, compare clicks and swipes, then select a zone or replay the latest gestures.",
+    "alt": "A dark glass trackpad with a silver heatmap, click marks, swipe arrows and a direction chart."
+  },
+  {
     "folder": "spris",
     "name": "Spris",
     "file": "Spris.html",

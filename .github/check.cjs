@@ -281,10 +281,18 @@ async function viewTest(b, item) {
     await p.evaluate(() => document.fonts.ready)
     assert.equal(await p.locator('#t3-usage').count(), 0)
     if (item.folder.startsWith('ply')) {
-      const keyboard = item.folder !== 'ply'
-      await p.locator(keyboard ? '.keyboard .kd-field' : '.tokens .tk-total').waitFor()
+      const trackpad = item.folder === 'ply-trackpad'
+      const keyboard = item.folder === 'ply-keyboard' || item.folder === 'ply-mac'
+      await p.locator(trackpad ? '.trackpad .tp-pad' : keyboard ? '.keyboard .kd-field' : '.tokens .tk-total').waitFor()
       assert.equal(await p.locator('#bar .context-btn').textContent(), 'Sample data')
-      if (keyboard) {
+      if (trackpad) {
+        await click(p, '.trackpad [data-act=view][data-value=swipes]')
+        await p.locator('.trackpad [data-value=swipes][aria-pressed=true]').waitFor()
+        await click(p, '#rail [data-app=keyboard]')
+        await p.locator('.keyboard .kd-field:visible').waitFor()
+        await p.goBack()
+        await p.locator('.trackpad .tp-pad:visible').waitFor()
+      } else if (keyboard) {
         await click(p, '[data-act=view][data-value=relief]')
         await p.waitForTimeout(650)
         const key = p.locator('button[data-cap="KeyA"]')
@@ -408,6 +416,10 @@ async function main() {
       const { aulaIntegratedTest } = require('./aula-integrated/qa.cjs')
       await withBrowsers(1, (b) => aulaIntegratedTest(b, file))
     }
+    if (item.folder === 'ply-mac' || item.folder === 'ply-trackpad') {
+      const { trackpadTest } = require('./trackpad/qa.cjs')
+      await withBrowsers(1, (b) => trackpadTest(b, file, item.folder === 'ply-trackpad'))
+    }
     if (item.kit) {
       await withBrowsers(2, (a, b) => callTest(a, b, pathToFileURL(file).href, false))
       if (folder) {
@@ -418,7 +430,7 @@ async function main() {
     }
     assert.deepEqual(concerns, [])
   }
-  console.log('All six browser checks passed')
+  console.log(`All ${catalog.length} browser checks passed`)
 }
 main().catch((e) => {
   console.error(

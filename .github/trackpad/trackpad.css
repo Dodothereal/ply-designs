@@ -1,0 +1,668 @@
+/* The instrument stays orthographic at every size. Only the glass receives
+   contacts. Independent overlay and base layers keep hover work bounded. */
+.trackpad .tp-page {
+  grid-template-areas: 'pad zones' 'plot lens';
+  grid-template-rows: clamp(436px, min(68.2%, 100% - 216px), 965px) minmax(216px, 1fr);
+}
+.tp-main {
+  grid-area: pad;
+}
+.tp-label {
+  font-size: 14px;
+  color: #c8c8c8;
+  font-weight: 460;
+}
+.tp-instrument {
+  flex: 1 1 0;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  min-width: 0;
+  container-type: size;
+  position: relative;
+  margin: clamp(12px, 2.45vh, 30px) 0 clamp(12px, 2.1vh, 26px);
+}
+.tp-pad {
+  width: min(100%, 139.25cqh);
+  aspect-ratio: 1600 / 1149;
+  position: relative;
+  border-radius: 5.8% / 8.08%;
+  background: #202020;
+  box-shadow:
+    0 1px 0 #848484,
+    0 2px 0 #363636,
+    0 3px 1.5px #000b,
+    0 5px 8px #0006,
+    0 12px 23px -6px #0006,
+    0 28px 64px -26px #0008;
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
+  outline-offset: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+.tp-pad:focus-visible {
+  outline: 1px solid #fff9;
+}
+.tp-file-target {
+  position: absolute;
+  inset: 3%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  border: 1.5px dashed #dedede;
+  border-radius: 4.5% / 6.25%;
+  background: #101010c9;
+  backdrop-filter: blur(7px);
+  font-size: 15px;
+  font-weight: 525;
+  pointer-events: none;
+  z-index: 4;
+}
+.tp-counting .tp-pad {
+  touch-action: none;
+  cursor: crosshair;
+}
+.tp-pad canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tp-idle,
+.tp-playing,
+.tp-reading,
+.tp-bubble {
+  position: absolute;
+  font-size: 12.5px;
+  letter-spacing: -0.01em;
+  pointer-events: none;
+  color: #d3d3d3;
+  white-space: nowrap;
+}
+.tp-idle {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #b7b7b7;
+  font-size: 14px;
+}
+.tp-reading,
+.tp-playing,
+.tp-bubble {
+  background: #272727f2;
+  box-shadow: var(--floating);
+  border: 1px solid #ffffff14;
+  border-radius: 8px;
+  padding: 6px 10px;
+  gap: 9px;
+  z-index: 3;
+  align-items: center;
+  display: flex;
+  font-variant-numeric: tabular-nums;
+}
+.tp-reading b,
+.tp-bubble b {
+  font-weight: 570;
+  color: var(--ink);
+}
+.tp-reading span,
+.tp-bubble span {
+  color: #bcbcbc;
+}
+.tp-playing {
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.tp-under {
+  min-height: 32px;
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  container: pad-tools / inline-size;
+}
+.tp-device {
+  color: #c5c5c5;
+  font-size: 13px;
+  min-width: 0;
+  height: 31px;
+  gap: 7px;
+  padding: 0 5px;
+  margin-left: -5px;
+  justify-self: start;
+}
+.tp-device .i-down {
+  color: var(--soft);
+}
+.tp-chip {
+  height: 26px;
+  border-radius: 7px;
+  padding: 0 7px;
+  background: #282828;
+  justify-self: start;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 12px;
+}
+.tp-chip span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tp-chip .i {
+  flex: none;
+}
+.tp-scale {
+  gap: 9px;
+  color: var(--soft);
+  font-size: 11.75px;
+  font-variant-numeric: tabular-nums;
+}
+.tp-scale canvas {
+  width: 104px;
+  height: 9px;
+}
+.tp-options,
+.tp-picks {
+  gap: 3px;
+  justify-self: end;
+  flex: none;
+}
+.tp-options .ib,
+.tp-picks .ib,
+.tp-head .ib {
+  color: #a6a6a6;
+}
+.tp-options .ib[aria-pressed='true'],
+.tp-picks .ib[aria-pressed='true'] {
+  background: #ffffff13;
+  color: #eee;
+}
+.tp-options .ib:hover,
+.tp-head .ib:hover {
+  color: #fff;
+}
+.tp-full.tp-page > .tp-main {
+  min-height: 355px;
+}
+.trackpad .tp-page.tp-full {
+  display: flex;
+  flex-direction: column;
+}
+.trackpad .tp-page.tp-full > :not(.tp-main) {
+  display: none;
+}
+.tp-page.tp-full .tp-main {
+  flex: 1;
+}
+/* Keep the activity baseline aligned with the direction instrument. */
+.tp-ranks,
+.tp-lens {
+  border-left: 1px solid var(--line);
+  background: #151515;
+}
+.tp-trend,
+.tp-lens {
+  position: relative;
+}
+.tp-trend:before,
+.tp-lens:before {
+  content: '';
+  border-top: 1px solid var(--line);
+  position: absolute;
+  inset: 0 var(--tp-pad) auto;
+}
+.tp-lens:before {
+  inset-inline: var(--tp-side);
+}
+.tp-head {
+  gap: 9px;
+  flex: none;
+  min-height: 33px;
+}
+.tp-head .tp-drop,
+.tp-head h2 {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  font-weight: 555;
+  line-height: 31px;
+  color: #ececec;
+  height: 31px;
+  gap: 8px;
+  margin-block: 0;
+  white-space: nowrap;
+}
+.tp-ranks {
+  grid-area: zones;
+  --align: minmax(119px, 1fr) minmax(24px, 0.48fr) 59px 47px;
+  --space: clamp(5px, 0.6vw, 14px);
+}
+.tp-ranks .tp-head {
+  padding: 0 var(--tp-side);
+  margin: calc(var(--tp-top) - 2px) 0 13px;
+}
+.tp-columns,
+.tp-line {
+  display: grid;
+  align-items: center;
+  grid-template-columns: var(--align);
+  gap: var(--space);
+}
+.tp-columns {
+  color: var(--soft);
+  font-weight: 500;
+  font-size: 12px;
+  padding: 0 var(--tp-side) 9px;
+  text-align: right;
+}
+.tp-columns span:first-child {
+  grid-column: span 2;
+  text-align: left;
+}
+.tp-rows {
+  display: grid;
+  grid-template-rows: repeat(9, minmax(36px, 1fr));
+  flex: 1;
+  min-height: 0;
+  padding: 0 calc(var(--tp-side) - 9px) clamp(10px, 1.9vh, 23px);
+  scrollbar-gutter: auto;
+}
+.tp-line {
+  width: 100%;
+  padding: 0 9px;
+  border-radius: 8px;
+  color: #ddd;
+  font-size: 13px;
+  text-align: right;
+  font-weight: 475;
+  transition: background var(--fast) var(--ease);
+}
+.tp-line:not(:disabled):hover {
+  background: #ffffff0c;
+}
+.tp-line[aria-pressed='true'] {
+  background: #ffffff15;
+}
+.tp-line:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.tp-place {
+  color: #d6d6d6;
+  gap: 9px;
+  font-weight: 475;
+  font-size: 12.5px;
+  letter-spacing: -0.017em;
+}
+.tp-place span {
+  text-align: left;
+  line-height: 1.18;
+  white-space: normal;
+}
+.tp-place svg {
+  flex: none;
+}
+.tp-line > i {
+  height: 4px;
+  background: #ffffff0a;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.tp-line > i i {
+  display: block;
+  background: #ebebeb;
+  opacity: calc(0.44 + var(--share) * 0.56);
+  border-radius: inherit;
+  height: 100%;
+  transform: scaleX(var(--share));
+  transform-origin: left center;
+  transition: transform var(--mid) var(--ease);
+}
+.tp-line > :last-child {
+  color: var(--soft);
+  font-size: 12px;
+}
+.tp-trend {
+  grid-area: plot;
+  padding: clamp(14px, 2vh, 28px) var(--tp-pad) clamp(17px, 2.4vh, 30px);
+  gap: 14px;
+}
+.tp-plot {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+}
+.tp-plot canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.tp-peak,
+.tp-lens-count {
+  color: #aaa;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.tp-peak:not(:empty) {
+  margin-right: 7px;
+}
+.tp-lens {
+  grid-area: lens;
+  padding: clamp(14px, 2vh, 28px) var(--tp-side) 16px;
+}
+.tp-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7%;
+  flex: 1;
+  min-height: 0;
+}
+.tp-compass {
+  height: 100%;
+  width: 51%;
+  max-height: 220px;
+  overflow: visible;
+}
+.tp-summary > div {
+  flex: 1;
+  min-width: 95px;
+  display: grid;
+  gap: clamp(5px, 1.05vh, 15px);
+}
+.tp-stat {
+  color: #afafaf;
+  gap: 6px;
+  justify-content: space-between;
+  font-size: 12.5px;
+}
+.tp-stat strong {
+  font-weight: 515;
+  color: #eee;
+  font-size: 14px;
+}
+.tp-announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.tp-guide {
+  display: grid;
+  gap: 13px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.tp-guide p {
+  margin: 0;
+}
+.tp-guide code {
+  font: 13px var(--mono);
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+@container pad-tools (max-width: 480px) {
+  .tp-device span {
+    display: none;
+  }
+  .tp-scale {
+    font-size: 11px;
+    gap: 5px;
+  }
+  .tp-scale canvas {
+    width: 75px;
+  }
+  .tp-options {
+    gap: 0;
+  }
+  .tp-chip {
+    font-size: 11.5px;
+  }
+}
+@container pad-tools (max-width: 330px) {
+  .tp-scale canvas {
+    width: 46px;
+  }
+  .tp-options .ib {
+    width: 26px;
+  }
+}
+@container (max-width: 1260px) {
+  .tp-overview {
+    gap: 23px;
+  }
+  .tp-readouts {
+    gap: 20px;
+  }
+  .tp-modes.segment button {
+    padding-inline: 9px;
+    gap: 5px;
+  }
+  .tp-read strong {
+    font-size: 18px;
+  }
+  .tp-ranks {
+    --align: minmax(125px, 1fr) minmax(18px, 0.36fr) 54px 43px;
+    --space: 5px;
+  }
+}
+@container (max-width: 1160px) {
+  .tp-modes.segment button {
+    width: 37px;
+  }
+  .tp-modes.segment button span {
+    display: none;
+  }
+  .tp-readouts {
+    gap: 13px;
+  }
+  .tp-summary {
+    gap: 4%;
+  }
+  .tp-line {
+    font-size: 12px;
+  }
+}
+@container (max-width: 1030px) {
+  .tp-overview {
+    gap: 15px;
+  }
+  .tp-number {
+    flex-basis: 167px;
+  }
+  .tp-total {
+    font-size: 34px;
+  }
+  .tp-current {
+    gap: 9px;
+  }
+  .tp-read {
+    min-width: 56px;
+  }
+  .tp-read span {
+    font-size: 12px;
+  }
+  .tp-peak {
+    display: none;
+  }
+  .tp-trend .tp-head {
+    gap: 5px;
+  }
+  .tp-main,
+  .tp-trend {
+    --tp-pad: 23px;
+  }
+}
+@container (max-width: 890px) {
+  .trackpad .tp-page:not(.tp-full) {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: max-content 236px 460px;
+    grid-template-areas: 'pad pad' 'plot plot' 'zones lens';
+  }
+  .tp-instrument {
+    height: clamp(191px, 63cqw, 394px);
+    flex: none;
+  }
+  .tp-full .tp-instrument {
+    height: auto;
+    flex: 1;
+  }
+  .tp-lens,
+  .tp-ranks {
+    border-top: 1px solid var(--line);
+  }
+  .tp-lens:before {
+    display: none;
+  }
+  .tp-ranks {
+    border-left: none;
+  }
+  .tp-ranks .tp-head,
+  .tp-lens {
+    --tp-top: 18px;
+  }
+  .tp-summary {
+    flex-direction: column;
+    justify-content: center;
+  }
+  .tp-compass {
+    width: 73%;
+  }
+  .tp-summary > div {
+    width: 80%;
+    max-width: 234px;
+    flex: none;
+    gap: 9px;
+  }
+}
+@container (max-width: 655px) {
+  .trackpad .tp-page:not(.tp-full) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: max-content 219px 466px 238px;
+    grid-template-areas: 'pad' 'plot' 'zones' 'lens';
+  }
+  .tp-readouts {
+    display: none;
+  }
+  .tp-instrument {
+    height: calc((100cqw - 36px) * 0.718125);
+    margin: 12px 0;
+  }
+  .tp-main,
+  .tp-trend,
+  .tp-lens,
+  .tp-ranks {
+    --tp-pad: 18px;
+    --tp-side: 18px;
+  }
+  .tp-lens {
+    border-left: none;
+  }
+  .tp-summary {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 7%;
+  }
+  .tp-compass {
+    width: 51%;
+  }
+  .tp-summary > div {
+    width: auto;
+    flex: 1;
+  }
+  .tp-page .tp-main {
+    padding-top: 13px;
+    padding-bottom: 10px;
+  }
+  .tp-trend {
+    gap: 9px;
+  }
+  .tp-label {
+    font-size: 13px;
+  }
+  .tp-total {
+    font-size: 30px;
+  }
+  .tp-number {
+    flex: 1 1 auto;
+  }
+  .tp-current {
+    gap: 7px;
+    margin-top: 1px;
+  }
+  .tp-modes.segment button {
+    width: 33px;
+  }
+  .tp-head .tp-drop {
+    gap: 4px;
+  }
+  .tp-ranks .tp-head {
+    margin-bottom: 7px;
+  }
+  .tp-picks {
+    gap: 0;
+  }
+  .tp-reading,
+  .tp-bubble {
+    font-size: 11.5px;
+    gap: 6px;
+  }
+}
+@container (max-width: 360px) {
+  .tp-main,
+  .tp-trend,
+  .tp-lens,
+  .tp-ranks {
+    --tp-pad: 13px;
+    --tp-side: 13px;
+  }
+  .tp-modes.segment button {
+    width: 30px;
+  }
+  .tp-total {
+    font-size: 27px;
+  }
+  .tp-change {
+    font-size: 11px;
+  }
+}
+@media (max-width: 1260px) {
+  .trackpad .tp-period .ib {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .trackpad .app-bar .tp-date {
+    font-size: 12.5px;
+    max-width: 155px;
+  }
+  .trackpad .tp-timer {
+    font-size: 12px;
+    padding-inline: 2px;
+  }
+}
+@media (max-width: 580px) {
+  .trackpad .app-bar .tp-date {
+    max-width: clamp(44px, 100vw - 325px, 155px);
+  }
+}
+@media (max-width: 360px) {
+  .trackpad .app-bar .tp-date {
+    padding-inline: 1px;
+  }
+  .trackpad .app-bar .tp-begin .ib {
+    width: 24px;
+  }
+}

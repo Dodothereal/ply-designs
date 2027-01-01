@@ -1,12 +1,20 @@
 # Ply Mac
 
-**Ply 2.0** · The newest iteration of Ply.
+**Ply 2.0** · Keyboard Stats and Trackpad Stats.
 
 [Download HTML](https://github.com/Dodothereal/ply-designs/releases/latest/download/Ply-Mac.html) · [Watch the recording](https://cdn.jsdelivr.net/gh/Dodothereal/ply-designs@main/ply-mac/demo.mp4) · [Source](index.html)
 
 [![A dark Mac-style keyboard with an activity graph and ranked keys.](preview.webp)](https://cdn.jsdelivr.net/gh/Dodothereal/ply-designs@main/ply-mac/demo.mp4)
 
 Pick a key to see its count and hold time, then replay the switch travel. Compare layouts and examine typing patterns across the day. The public copy uses sample data.
+
+## Trackpad Stats
+
+Select the trackpad icon beside Keyboard Stats or [open Trackpad Stats directly](https://ply-designs.dodothereal.chatgpt.site/ply-mac/#trackpad). Switch between the heatmap, click marks and swipe paths. Pick a zone or drag across the activity chart, then replay the selection.
+
+[![Trackpad Stats with a silver heatmap, gesture paths and direction compass](../ply-trackpad/preview.webp)](https://ply-designs.dodothereal.chatgpt.site/?watch=ply-trackpad)
+
+**Start session** records interactions on the illustrated pad. To map physical touch positions, follow the [Mac recorder instructions](../ply-trackpad/#record-physical-positions-on-a-mac). [Ply Trackpad](../ply-trackpad/) contains the same workspaces and opens on the trackpad.
 
 ## Switch keyboards
 
@@ -46,7 +54,7 @@ node .github/aula-integrated/qa-mac-regression.cjs _build/original-ply-mac.html 
 node .github/check.cjs
 ```
 
-The reproducible source layers live in `.github/aula/`. Run `node .github/aula-integrated/capture.cjs` to refresh the model gallery and switching video. The original Mac preview and walkthrough remain available. The release keeps the same six templates and `Ply-Mac.html` download name.
+The source layers live in `.github/aula/` and `.github/trackpad/`. Run `node .github/aula-integrated/capture.cjs` to refresh the model gallery and switching video. The original Mac preview and walkthrough remain available. The release keeps the `Ply-Mac.html` download name.
 
 Press **⌘ K** or **Ctrl K** to change workspaces. Press **I** to inspect the selected design. When porting this keyboard, preserve key widths, row offsets, the resting hit area and the press and release timing.
 
