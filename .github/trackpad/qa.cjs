@@ -353,6 +353,35 @@ async function exchange(p) {
   )
 }
 
+async function checkMacBookFinish(p, url) {
+  await p.goto(url + '#macbook')
+  const deck = p.locator('.macbook .tp-deck')
+  await deck.waitFor()
+  // Sample the uninterrupted metal just outside both grilles, averaging
+  // over the grain on either side of the original palm-rest crop.
+  const edges = await deck.evaluate(canvas => {
+    const { width, height } = canvas
+    const scale = Math.min(width / 1000, height / 722)
+    const left = (width - 1000 * scale) / 2
+    const seam = (height - 722 * scale) / 2 + 300 * scale
+    const ctx = canvas.getContext('2d')
+    function mean(x, y) {
+      const { data } = ctx.getImageData(
+        Math.round(left + x * scale), Math.round(seam + y * scale),
+        Math.round(16 * scale), Math.round(13 * scale)
+      )
+      let sum = 0
+      for (let i = 0; i < data.length; i += 4) sum += data[i] + data[i + 1] + data[i + 2]
+      return (sum * 4) / (data.length * 3)
+    }
+    return [6, 978].map(x => [mean(x, -15), mean(x, 2)])
+  })
+  for (const [above, below] of edges) {
+    assert.ok(above > 0 && Math.abs(above - below) < 3, `MacBook frame seam: ${above} to ${below}`)
+  }
+  console.log('MacBook frame lighting is continuous on both sides')
+}
+
 async function mobile(p, url) {
   await p.goto(url + '#trackpad')
   await pad(p).waitFor()
@@ -500,6 +529,7 @@ async function trackpadTest(
         await explore(p, url)
         await record(p)
         await exchange(p)
+        await checkMacBookFinish(p, url)
       }
     } finally {
       await p.context().close()

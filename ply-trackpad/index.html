@@ -44878,7 +44878,10 @@ register({
         [0.84, '#00000006'],
         [1, '#ffffff0d'],
       ])
-      ctx.fillRect(0, 0, 1000, 415)
+      // The full chassis extends above the palm-rest origin. Light the
+      // entire clipped shell so neither speaker has a seam at y = 0.
+      const top = full ? -300 : 0
+      ctx.fillRect(0, top, book.width, 415 - top)
       ctx.fillStyle = fade(0, 330, 0, 414, [
         [0, '#00000000'],
         [0.88, '#00000005'],

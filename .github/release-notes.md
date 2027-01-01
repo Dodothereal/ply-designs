@@ -1,5 +1,7 @@
 ## Ply 2.0
 
+The MacBook frame now has a continuous finish from the hinge to the palm rest. This fixes a horizontal color change across both speaker grilles.
+
 **[MacBook](https://ply-designs.dodothereal.chatgpt.site/ply-mac/#macbook)** brings key presses, clicks and swipes together on one MacBook. Select a key or a spot on the glass to change the detail panel. Both surfaces share a date range, session controls and PNG export. Use the buttons below the MacBook to open either close-up.
 
 **[Ply Trackpad](https://ply-designs.dodothereal.chatgpt.site/ply-trackpad/)** now opens on a MacBook palm rest. The switch below the glass moves the same heatmap to a Magic Trackpad. Dots show where clicks cluster and short lines follow your swipes.
